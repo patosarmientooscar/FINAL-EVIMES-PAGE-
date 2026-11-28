@@ -122,8 +122,20 @@ export function createSoftIso({ THREE, renderer, RoomEnvironment, RoundedBoxGeom
   const apps = new THREE.Group(); demo.add(apps); apps.visible = false;
   const codC = document.createElement('canvas'); codC.width = 1024; codC.height = 760; const codG = codC.getContext('2d');
   const codT = new THREE.CanvasTexture(codC); codT.colorSpace = THREE.SRGBColorSpace; codT.anisotropy = 8;
-  const panelCod = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08 * 760 / 1024), new THREE.MeshBasicMaterial({ map: codT, toneMapped: false, transparent: true }));
+  // el código entero se pinta UNA vez; lo que aún no se ha escrito lo tapa el shader (fondo del editor), así no se
+  // vuelve a subir la textura con cada letra (subirla 10 veces por segundo dejaba la demo a 17 fps)
+  const COD = { x0: 48, y0: 74, lh: 39, cw: 15 }, revela = { uFila: { value: -1 }, uCol: { value: 0 } };
+  const codM = new THREE.MeshBasicMaterial({ map: codT, toneMapped: false, transparent: true });
+  codM.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, revela);
+    sh.fragmentShader = 'uniform float uFila, uCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float px = vMapUv.x * 1024.0, py = (1.0 - vMapUv.y) * 760.0, li = floor((py - ${(COD.y0 - 30).toFixed(1)}) / ${COD.lh.toFixed(1)});
+        if (px > ${(COD.x0 - 4).toFixed(1)} && py > ${(COD.y0 - 30).toFixed(1)} && py < 744.0 && (li > uFila || (li == uFila && px > uCol))) diffuseColor.rgb = vec3(.0060, .0065, .0080); }`);
+  };
+  const panelCod = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08 * 760 / 1024), codM);
   panelCod.position.set(-.42, 0, 0); apps.add(panelCod);
+  const cursor = new THREE.Mesh(new THREE.PlaneGeometry(1.08 * 3 / 1024, 1.08 * 28 / 1024), new THREE.MeshBasicMaterial({ color: NARANJA, toneMapped: false, transparent: true }));
+  cursor.position.z = .001; panelCod.add(cursor);
   const movil = new THREE.Group(); movil.position.set(.62, 0, 0); movil.rotation.y = -.32; apps.add(movil);
   caja(.44, .88, .045, M.oscuro, 0, 0, 0, movil);
   const lienzo = (w, h, dibuja) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); dibuja(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -145,23 +157,27 @@ export function createSoftIso({ THREE, renderer, RoomEnvironment, RoundedBoxGeom
   }
   listas.then(montarMovil);
 
-  // el texto que se escribe: solo se redibuja cuando cambia
-  let escritos = -1;
-  function dibujarCodigo(n) {
-    if (n === escritos) return; escritos = n;
+  // el código, pintado una vez (tras las fuentes); la letra es monoespaciada: cada carácter mide cw
+  function pintarCodigo() {
     const g = codG, W = codC.width, Hh = codC.height;
     g.clearRect(0, 0, W, Hh); g.fillStyle = '#121317'; redondo(g, 0, 0, W, Hh, 28); g.fill();
     g.strokeStyle = 'rgba(241,239,234,.08)'; g.lineWidth = 2; redondo(g, 1, 1, W - 2, Hh - 2, 28); g.stroke();
-    g.font = `500 25px ${MONO}`; g.textBaseline = 'alphabetic';
-    let quedan = n, y = 74; const lh = 39;
-    for (let i = 0; i < RESERVAS.length; i++) {
-      const linea = RESERVAS[i]; let x = 48;
+    g.font = `500 25px ${MONO}`; g.textBaseline = 'alphabetic'; COD.cw = g.measureText('M').width;
+    RESERVAS.forEach((linea, i) => { const y = COD.y0 + i * COD.lh; let x = COD.x0;
       g.fillStyle = '#4a4e56'; g.fillText(String(i + 1).padStart(2, ' '), 14, y);
-      for (const [t, c] of tokens(linea)) { if (quedan <= 0) break; const parte = t.slice(0, quedan); g.fillStyle = c; g.fillText(parte, x, y); x += g.measureText(parte).width; quedan -= parte.length; }
-      if (quedan <= 0 && n < TOTAL) { g.fillStyle = '#ff7a22'; g.fillRect(x + 2, y - 22, 3, 28); break; }   // el cursor
-      quedan -= 1; y += lh;
-    }
+      for (const [t, c] of tokens(linea)) { g.fillStyle = c; g.fillText(t, x, y); x += t.length * COD.cw; } });
     codT.needsUpdate = true;
+  }
+  pintarCodigo(); listas.then(pintarCodigo);
+  // n letras escritas → la línea y la columna que se ven, y el cursor detrás
+  let escritos = -1;
+  function dibujarCodigo(n) {
+    if (n === escritos) return; escritos = n;
+    let i = 0; while (i < RESERVAS.length - 1 && n >= FIN_LINEA[i]) i++;
+    const col = Math.min(RESERVAS[i].length, n - (i ? FIN_LINEA[i - 1] : 0)), x = COD.x0 + col * COD.cw;
+    revela.uFila.value = n >= TOTAL ? 99 : i; revela.uCol.value = x;
+    const k = 1.08 / 1024;
+    cursor.visible = n < TOTAL; cursor.position.set((x + 4 - 512) * k, (380 - (COD.y0 + i * COD.lh - 8)) * k, .001);
   }
   const TOTAL = RESERVAS.reduce((n, l) => n + l.length + 1, 0);
   const FIN_LINEA = []; { let n = 0; RESERVAS.forEach(l => { n += l.length + 1; FIN_LINEA.push(n); }); }
@@ -303,7 +319,7 @@ export function createSoftIso({ THREE, renderer, RoomEnvironment, RoundedBoxGeom
     const pon = (m, k) => { const e = ease(k) * (1 - sale); m.visible = e > .002; m.material.opacity = e; m.position.z = .026 + (reduce ? 0 : (1 - e) * .12); };
     pon(P_MOVIL.boton, montadas.boton); P_MOVIL.horas.forEach((m, i) => pon(m, Math.min(1, Math.max(0, montadas.horas * 1.6 - i * .2)))); pon(P_MOVIL.marca, montadas.marca);
     P_MOVIL.boton.material.map = montadas.marca > .5 ? P_MOVIL.texNaranja : P_MOVIL.texGris;
-    panelCod.material.opacity = 1 - sale * .6;
+    panelCod.material.opacity = 1 - sale * .6; cursor.material.opacity = panelCod.material.opacity;
     movil.rotation.y = -.32 + (reduce ? 0 : Math.sin(T * .5) * .05);
   }
 

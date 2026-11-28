@@ -96,7 +96,7 @@ export function createSoftCodigo({ THREE, renderer, at, ancho, alto, rotY, cerca
     if (on) { panel.hidden = false; requestAnimationFrame(() => panel.classList.add('is-on')); }
     else { panel.classList.remove('is-on'); setTimeout(() => { if (!focused) panel.hidden = true; }, 450); if (pausa) bPausa.click(); }
   }
-  const ray = new THREE.Raycaster(), golpe = new THREE.Mesh(new THREE.PlaneGeometry(4.2, ALTO_RIO + .2), new THREE.MeshBasicMaterial({ visible: false })); golpe.position.z = -.3; rig.add(golpe);
+  const ray = new THREE.Raycaster(), golpe = new THREE.Mesh(new THREE.PlaneGeometry(3.1, ALTO_RIO), new THREE.MeshBasicMaterial({ visible: false })); golpe.position.z = -.3; rig.add(golpe);
   function pick(e, cam) {
     ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), cam);
     if (focused) return ray.intersectObject(golpe, false).length > 0;
