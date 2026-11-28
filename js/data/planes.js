@@ -1,8 +1,9 @@
 /* ==========================================================================
-   Planes. EDITABLE. De aquí salen los planes de planes.html (los de la home
-   están escritos a mano en index.html: si cambias una lista, cámbiala allí).
+   Planes. EDITABLE. De aquí salen el índice de planes.html (generado con estos
+   datos y escrito en el HTML), el formulario y Farol. Las listas están escritas a
+   mano en planes.html e index.html: si cambias una, cámbiala también allí.
    · incluye: lo PROPIO de cada plan (es lo que enseñan las cards).
-   · hereda + quita: la tabla es acumulativa. Inmersión tiene todo lo de
+   · hereda + quita: la lista acumulada (EVIMES_PLANES_TODO; ya no hay tabla). Inmersión tiene todo lo de
      Fundamento menos la landing y el SEO básico; Impacto, todo lo de Inmersión
      con SEO, AEO y GEO en lugar del SEO completo.
      EVIMES_PLANES_TODO(plan) devuelve la lista completa de un plan.

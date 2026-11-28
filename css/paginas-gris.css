@@ -1,0 +1,376 @@
+/* ==========================================================================
+   paginas-gris.css — planes.html y contacto.html (desde antes-planes-contacto).
+   El gris liso de #lateral (var(--gris)), su letra (Schibsted 800 en mayúsculas,
+   la familia "Schibsted Lateral" de css/lateral.css) y sus etiquetas pequeñas,
+   pero en VERTICAL: scroll normal, sin pin ni pista.
+   · Los títulos con [data-letras] se escriben con las franjas de #lateral
+     (js/paginas/letras.js → EV.recorrido.Bloque; las reglas .sw/.sc están en
+     css/lateral.css). La línea fina de cada plan cruza al entrar (.is-dentro).
+   · Nada más se mueve. El formulario de contacto, quieto.
+   · La cabecera y el pie, los de siempre: el pie sigue en el negro de la web.
+   ========================================================================== */
+.gp {
+  --gp-tinta: #121317;
+  --gp-2: rgb(18 19 23 / .64);                  /* secundario: 5:1 sobre el gris */
+  --gp-3: rgb(18 19 23 / .78);
+  --gp-linea: rgb(18 19 23 / .14);
+  --gp-linea-2: rgb(18 19 23 / .3);
+  --gp-naranja: #ff7a22;                       /* solo rayas y franjas, nunca texto (2,2:1) */
+  --gp-error: #a3261b;                         /* 5,6:1 sobre el gris */
+  --gp-g: clamp(16px, 4vw, 56px);
+  --gp-col: clamp(16px, 2vw, 32px);
+  --gp-ease: cubic-bezier(.16, 1, .3, 1);
+  position: relative;
+  padding: 0 var(--gp-g);
+  background: var(--gris);
+  color: var(--gp-tinta);
+  font-family: "Schibsted Lateral", var(--font-text);
+  caret-color: var(--gp-tinta);
+}
+.gp :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; }
+.gp :where(h1, h2, h3) { font-family: inherit; }   /* base.css les pone la serif de titulares */
+.gp ::selection { background: var(--gp-tinta); color: var(--gris); }
+html:has(.pag--gris) { scrollbar-color: rgb(18 19 23 / .32) var(--gris); }
+.gp :focus-visible { outline: 2px solid var(--gp-tinta); outline-offset: 4px; }
+
+/* ---------- piezas comunes ---------- */
+.gp-et {                                        /* la etiqueta pequeña de #lateral (.lat-kick) */
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gp-2);
+}
+.gp-display {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.04em;
+  line-height: .92;
+  text-wrap: balance;
+  font-kerning: none;                           /* las letras van una a una: así mide igual escrito y sin escribir */
+}
+/* el botón de los planes y el de enviar: tinta sobre el gris */
+.gp-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gp-tinta);
+  color: var(--gris);
+  font: 600 15px/1 var(--font-text);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), background-color .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.gp-boton:hover { background: #000; transform: translateY(-1px); }
+.gp-boton:active { transform: scale(.98); }
+.gp-boton:focus-visible { outline: 2px solid var(--gp-tinta); outline-offset: 3px; }
+/* el enlace grande (CTA general): subrayado fino y la flecha dibujada */
+.gp-enlace {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px;
+  padding-bottom: .18em;
+  color: var(--gp-tinta);
+  font-size: clamp(22px, 2.4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.gp-enlace::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform .6s var(--gp-ease);
+}
+.gp-enlace svg { width: .8em; height: .72em; fill: none; stroke: currentColor; stroke-width: 9; transition: transform .5s var(--gp-ease); }
+.gp-enlace:hover svg { transform: translateX(.18em); }
+.gp-enlace:hover::after { transform: scaleX(.94); }
+
+/* hasta que js/paginas/letras.js las monta, los títulos con letras no se ven (si no llega, salen a los 2,5 s) */
+.is-cine [data-letras]:not(.is-montada) { visibility: hidden; animation: gp-ver 0s 2.5s forwards; }
+@keyframes gp-ver { to { visibility: visible; } }
+
+/* ==========================================================================
+   planes.html
+   ========================================================================== */
+.gp-intro {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gp-col);
+  row-gap: 40px;
+  align-items: end;
+  padding: calc(64px + env(safe-area-inset-top) + clamp(72px, 16vh, 168px)) 0 clamp(64px, 12vh, 128px);
+}
+.gp-intro__cab { grid-column: 1 / span 7; }
+.gp-intro__cab .gp-et { margin-bottom: 22px; }
+.gp-intro__linea { font-size: clamp(30px, 3.9vw, 64px); max-width: 14ch; }
+/* el índice de los tres planes: un vistazo a los precios y un salto a cada uno */
+.gp-indice { grid-column: 9 / -1; border-top: 1px solid var(--gp-linea); }
+.gp-indice ul { padding: 0; list-style: none; }
+.gp-indice a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--gp-linea);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .3s;
+}
+.gp-indice a span:last-child { color: var(--gp-2); font-weight: 500; }
+.gp-indice a:hover { border-bottom-color: var(--gp-tinta); }
+
+.gp-planes { padding: 0; list-style: none; }
+.gp-plan {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gp-col);
+  row-gap: 40px;
+  padding: clamp(48px, 9vh, 104px) 0 clamp(64px, 12vh, 136px);
+  scroll-margin-top: 64px;
+}
+/* la línea de arriba: 1 px de tinta (Inmersión: 2 px de naranja), cruza de izquierda a derecha al entrar */
+.gp-plan::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--gp-linea-2);
+  transform-origin: left;
+}
+.gp-plan--rec::before { height: 2px; background: var(--gp-naranja); }
+.letras-vivas .gp-plan::before { transform: scaleX(0); transition: transform 1.1s var(--gp-ease); }
+.letras-vivas .gp-plan.is-dentro::before { transform: none; }
+
+.gp-plan__cab { grid-column: 1 / span 7; }
+.gp-nombre { font-size: clamp(52px, 7.4vw, 124px); }
+.gp-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.gp-rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gp-naranja); }
+
+.gp-plan__datos { grid-column: 8 / -1; padding-top: .55em; }
+.gp-ficha > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: var(--gp-col);
+  align-items: baseline;
+}
+.gp-ficha > div + div { margin-top: 36px; }
+.gp-ficha dt { font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gp-2); }
+.gp-para { font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; line-height: 1.35; max-width: 24ch; }
+.gp-precio {
+  display: flex;
+  align-items: baseline;
+  gap: .3em;
+  font-size: clamp(44px, 4.6vw, 76px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: .9;
+  text-transform: uppercase;
+}
+.gp-desde { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--gp-2); }
+/* la lista: fina, editorial. Un guion naranja de 1 px y líneas separadoras */
+.gp-lista { padding: 0; list-style: none; border-top: 1px solid var(--gp-linea); }
+.gp-lista li {
+  position: relative;
+  padding: 13px 0 13px 30px;
+  border-bottom: 1px solid var(--gp-linea);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.gp-lista li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24px;                                   /* en px enteros: con decimales, la raya de 1 px salía de dos grosores */
+  width: 14px;
+  height: 1px;
+  background: var(--gp-naranja);
+}
+.gp-plan__cta { margin-top: 40px; padding-left: calc(104px + var(--gp-col)); }
+
+/* ---------- el CTA general ---------- */
+.gp-fin {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gp-col);
+  row-gap: 40px;
+  align-items: end;
+  padding: clamp(88px, 16vh, 176px) 0;
+  border-top: 1px solid var(--gp-linea-2);
+}
+.gp-fin__titulo { grid-column: 1 / span 8; font-size: clamp(44px, 6.4vw, 108px); }
+.gp-fin__accion { grid-column: 9 / -1; }
+.gp-fin__accion p { margin-bottom: 22px; font-size: 18px; line-height: 1.45; color: var(--gp-2); max-width: 30ch; }
+
+/* ---------- preguntas frecuentes (el marcado lo pinta js/paginas/faq.js) ---------- */
+.gp-faq {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gp-col);
+  row-gap: 40px;
+  padding: clamp(72px, 12vh, 136px) 0 clamp(96px, 18vh, 200px);
+  border-top: 1px solid var(--gp-linea-2);
+}
+.gp-faq__titulo { grid-column: 1 / span 5; font-size: clamp(36px, 4vw, 64px); }
+.gp-faq .faq__lista { grid-column: 7 / -1; border-top: 1px solid var(--gp-linea); }
+.gp-faq .faq__item { border-bottom: 1px solid var(--gp-linea); }
+.gp-faq .faq__item h3 { margin: 0; font: inherit; }
+.gp-faq .faq__p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 64px;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 clamp(17px, 1.4vw, 20px)/1.35 "Schibsted Lateral", var(--font-text);
+  text-align: left;
+  cursor: pointer;
+}
+.gp-faq .faq__p i { position: relative; flex: none; width: 14px; height: 14px; }
+.gp-faq .faq__p i::before,
+.gp-faq .faq__p i::after { content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 1px; background: currentColor; transition: transform .45s var(--gp-ease); }
+.gp-faq .faq__p i::after { transform: rotate(90deg); }
+.gp-faq .faq__p[aria-expanded="true"] i::after { transform: none; }
+.gp-faq .faq__p:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: var(--gp-linea-2); }
+.gp-faq .faq__r p { max-width: 60ch; padding: 0 0 24px; font-size: 17px; line-height: 1.6; color: var(--gp-3); }
+
+/* ==========================================================================
+   contacto.html
+   ========================================================================== */
+.gp-contacto {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gp-col);
+  row-gap: 56px;
+  align-items: start;
+  min-height: 100svh;
+  padding: calc(64px + env(safe-area-inset-top) + clamp(64px, 14vh, 152px)) 0 clamp(96px, 16vh, 176px);
+}
+.gp-contacto__cab { grid-column: 1 / span 6; position: sticky; top: calc(64px + clamp(40px, 9vh, 96px)); }
+.gp-contacto__cab .gp-et { margin-bottom: 22px; }
+.gp-contacto__titulo { font-size: clamp(44px, 5.6vw, 96px); max-width: 9.5ch; }
+.gp-contacto__texto { margin-top: 32px; max-width: 30ch; font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; line-height: 1.4; color: var(--gp-2); }
+.gp-directo { margin-top: 48px; display: grid; gap: 14px; }
+.gp-directo a { display: inline-flex; flex-direction: column; gap: 4px; min-height: 44px; color: inherit; text-decoration: none; font-size: 18px; font-weight: 600; }
+.gp-directo a span:last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: var(--gp-linea-2); }
+.gp-directo a:hover span:last-child { text-decoration-color: currentColor; }
+
+.gp-contacto__form { grid-column: 8 / -1; }
+/* "Plan elegido: …" (solo con ?plan=) y su × */
+.gp-elegido {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 4px 4px 4px 18px;
+  border: 1px solid var(--gp-linea-2);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.gp-elegido[hidden] { display: none; }
+.gp-elegido b { font-weight: 700; }
+.gp-elegido button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .25s;
+}
+.gp-elegido button:hover { background: rgb(18 19 23 / .08); }
+.gp-elegido svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+/* el formulario de siempre (css/contacto.css + js/contacto/form.js), en tinta sobre el gris y sin card */
+.gp-contacto .contacto__form { --f-line: rgb(18 19 23 / .28); --f-err: var(--gp-error); }
+.gp-contacto .campo { padding-top: 18px; }
+.gp-contacto .campo__label { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gp-3); }
+.gp-contacto .campo__opc { font-size: 12px; letter-spacing: .04em; text-transform: none; color: var(--gp-2); }
+.gp-contacto .campo__input { color: var(--gp-tinta); font-family: "Schibsted Lateral", var(--font-text); font-weight: 500; border-bottom-color: var(--f-line); }
+.gp-contacto .campo__input:hover { border-bottom-color: rgb(18 19 23 / .5); }
+.gp-contacto .campo__input:focus { border-bottom-color: var(--gp-tinta); box-shadow: 0 1px 0 0 var(--gp-tinta); }
+.gp-contacto .campo__input:-webkit-autofill { -webkit-text-fill-color: var(--gp-tinta); box-shadow: inset 0 0 0 40px var(--gris); }
+.gp-contacto .campo:focus-within .campo__label { color: var(--gp-tinta); }
+.gp-contacto .is-mal .campo__input { border-bottom-color: var(--f-err); }
+.gp-contacto .is-mal .campo__label { color: var(--f-err); }
+.gp-contacto .campo__error { color: var(--f-err); }
+.gp-contacto .casilla { margin-top: 22px; color: var(--gp-3); }
+.gp-contacto .casilla input { accent-color: var(--gp-tinta); }
+.gp-contacto .casilla a { color: var(--gp-tinta); text-decoration-color: var(--gp-linea-2); }
+.gp-contacto .casilla a:hover { text-decoration-color: currentColor; }
+.gp-contacto .form__pie { margin-top: 28px; }
+.gp-contacto .form__nota { color: var(--gp-2); }
+.gp-contacto .form__estado { border-radius: 0; border: 0; border-top: 1px solid var(--gp-linea-2); background: none; padding: 16px 0 0; color: var(--gp-tinta); }
+.gp-contacto .form__estado.is-error { border-top-color: var(--gp-error); }
+.gp-contacto .form__estado a { color: var(--gp-tinta); text-decoration-color: var(--gp-tinta); }
+.gp-contacto .form__ok svg * { stroke: var(--gp-tinta); }
+.gp-contacto .form__ok h3 { font-family: "Schibsted Lateral", var(--font-text); font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; line-height: .95; }
+
+/* ==========================================================================
+   Móvil
+   ========================================================================== */
+@media (max-width: 860px) {
+  .gp-intro, .gp-plan, .gp-fin, .gp-faq, .gp-contacto { grid-template-columns: minmax(0, 1fr); }
+  .gp-intro > *, .gp-plan > *, .gp-fin > *, .gp-faq > *, .gp-contacto > * { grid-column: 1 / -1 !important; }
+  .gp-intro { padding-bottom: 56px; }
+  .gp-intro__linea { font-size: clamp(30px, 9vw, 44px); }
+  .gp-nombre { font-size: min(12.2vw, 76px); }   /* FUNDAMENTO cabe en 390 */
+  .gp-plan { row-gap: 28px; padding: 44px 0 72px; }
+  .gp-plan__datos { padding-top: 0; }
+  .gp-rec { margin-top: 18px; }
+  .gp-ficha > div { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .gp-ficha > div + div { margin-top: 28px; }
+  .gp-precio { font-size: clamp(44px, 13vw, 60px); }
+  .gp-plan__cta { padding-left: 0; margin-top: 32px; }
+  .gp-plan__cta .gp-boton { width: 100%; }
+  .gp-fin { padding: 88px 0; }
+  .gp-fin__titulo { font-size: clamp(40px, 12vw, 64px); }
+  .gp-faq { row-gap: 28px; }
+  .gp-contacto { row-gap: 48px; padding-top: calc(64px + env(safe-area-inset-top) + 56px); min-height: 0; }
+  .gp-contacto__cab { position: static; }
+  .gp-contacto__titulo { font-size: clamp(40px, 12.4vw, 64px); }
+  .gp-contacto__texto { margin-top: 22px; }
+  .gp-directo { margin-top: 32px; }
+  .gp-contacto .form__enviar { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-boton, .gp-enlace::after, .gp-enlace svg, .gp-faq .faq__p i::before, .gp-faq .faq__p i::after { transition: none; }
+}
