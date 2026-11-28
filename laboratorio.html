@@ -72,6 +72,9 @@
         <circle class="z" data-z="4" cx="0" cy="16.2" r="1.35" stroke="#ff7a22" fill="rgba(255,122,34,.06)"/>
         <circle id="me" r=".45" fill="#ff7a22" stroke="none"/><path id="cone" fill="rgba(255,122,34,.22)" stroke="none"/>
       </g></svg></div>
+      <!-- Volver (la zona anterior; también Esc, Retroceso y el atrás del navegador) y "Habla con Farol" (lleva a la zona 04, donde se abre el chat). Debajo de la cabecera. -->
+      <button class="back" id="back" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H6M11 6l-6 6 6 6"/></svg>Volver</button>
+      <button class="ask" id="ask" type="button"><i aria-hidden="true"></i>Habla con Farol</button>
       <nav class="sala-nav" id="sala-nav" aria-label="Zonas de la sala"></nav>
       <div class="load" id="load">Abriendo la puerta…</div>
     </section>
@@ -176,6 +179,9 @@
   </footer>
 
   <script defer src="js/ui/menu.js"></script>
+  <!-- antes de la sala: el contacto y la url del agente (config.js) y lo que sabe Farol sin IA -->
+  <script src="js/config.js"></script>
+  <script src="js/data/agente-conocimiento.js"></script>
   <script type="module" src="js/lab/sala.js"></script>
   <script type="module" src="js/ui/scramble.js"></script>
 </body>

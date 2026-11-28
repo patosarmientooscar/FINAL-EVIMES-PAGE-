@@ -8,6 +8,9 @@
    · una zona por gesto mientras la sala está arriba; en la última zona, un
      gesto nuevo hacia abajo baja al texto (y la rueda es de la página);
    · sin WebGL: html.sala-sin-3d y se ve el texto; fuera de pantalla no pinta.
+   · desde antes-chat-farol: Farol se ve desde todas las zonas (farol.js), el
+     chat (js/lab/chat.js, se abre en la zona 04; "Habla con Farol" lleva ahí) y
+     la vuelta atrás: Volver, Esc/Retroceso y el atrás del navegador (pushState).
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
    Estilos: css/lab-sala.css
    ========================================================================== */
@@ -15,6 +18,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createFarol } from './farol.js';
+import { createChat } from './chat.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -288,6 +292,9 @@ const wash = new THREE.SpotLight(0xff8a30, 45, 7, .5, .9, 1.4); wash.position.co
 
 // Farol, the AI agent, floating over the platform (its own scene, drawn after the room and the 360° photo)
 const farol = createFarol({ THREE, RoundedBoxGeometry, RoomEnvironment, renderer, at: P(0, 16.2, .18), scale: 1.5 });
+// el chat con Farol (js/lab/chat.js): sin url en js/config.js → agente.url, responde con js/data/agente-conocimiento.js
+const chat = createChat({ farol, saber: window.EVIMES_AGENTE, endpoint: (window.EVIMES_CONFIG && EVIMES_CONFIG.agente && EVIMES_CONFIG.agente.url) || '', contacto: 'contacto.html' });
+sala.insertBefore(chat.el, document.getElementById('load'));   // dentro de la sala (absoluto, como el resto), no fijo a la ventana
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -344,8 +351,10 @@ HIT.forEach(h => { h.box = new THREE.Box3(h.min.clone().min(h.max), h.min.clone(
 let cur = 0, fly = null, yaw = 0, pitch = 0, yawT = 0, pitchT = 0;
 const camPos = STOPS[0].pos.clone(), camLook = STOPS[0].look.clone();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function go(i) {
+function go(i, fromHistory) {
   if (i === cur && !fly) return;
+  if (!fromHistory) history.pushState({ z: i }, '', '#zona-' + STOPS[i].n);   // the browser's back button goes to the previous zone
+  if (chat.abierto) chat.cerrar();
   const a = camPos.clone(), b = STOPS[i].pos.clone(), la = camLook.clone(), lb = STOPS[i].look.clone();
   // one curve over the open centre of the room, slightly raised, so the camera never cuts through furniture
   const mid = a.clone().lerp(b, .5); mid.x = THREE.MathUtils.lerp(mid.x, .6, .6); mid.y = Math.max(a.y, b.y) + .35;
@@ -357,8 +366,17 @@ function go(i) {
 const zoneEl = document.getElementById('zone'), nav = document.getElementById('sala-nav');
 const btns = STOPS.map((s, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${s.n}</b>${s.k}`; b.onclick = () => go(i); nav.appendChild(b); return b; });
 document.querySelectorAll('.map .z').forEach(el => el.addEventListener('click', () => go(+el.dataset.z)));
-function ui() { btns.forEach((b, k) => b.classList.toggle('on', k === cur)); zoneEl.classList.add('out'); }
-function showZone() { document.getElementById('zn').textContent = STOPS[cur].n; document.getElementById('zh').textContent = STOPS[cur].h; zoneEl.classList.remove('out'); }
+const backEl = document.getElementById('back'), askEl = document.getElementById('ask');
+function ui() { btns.forEach((b, k) => b.classList.toggle('on', k === cur)); zoneEl.classList.add('out'); backEl.hidden = cur === 0; askEl.classList.add('out'); document.body.classList.remove('chat-on'); }
+function showZone() { document.getElementById('zn').textContent = STOPS[cur].n; document.getElementById('zh').textContent = STOPS[cur].h; zoneEl.classList.remove('out');
+  if (cur === STOPS.length - 1) { chat.abrir(); document.body.classList.add('chat-on'); if (innerWidth <= 720) pitchT = -.2; } else askEl.classList.remove('out'); }
+// "Volver" (and Esc / Backspace) = the zone before this one. The browser's back button = the zone you were in before.
+backEl.onclick = () => go(Math.max(0, cur - 1));
+// solo las entradas de la sala ({ z }): las anclas de la página (#sin-3d, #webs…) no mueven la cámara
+addEventListener('popstate', e => { if (e.state && typeof e.state.z === 'number') go(e.state.z, true); else if (!location.hash) go(0, true); });
+askEl.onclick = () => go(STOPS.length - 1);
+// la entrada = zona 0; un #zona-XX que se quedó de antes se quita, las anclas del texto (#webs… desde servicios.html) se quedan
+history.replaceState({ z: 0 }, '', /^#zona-/.test(location.hash) ? location.pathname + location.search : location.href);
 ui(); showZone();
 
 const cv = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -386,7 +404,8 @@ addEventListener('wheel', e => {
   wheelLock = now + 400; go(Math.max(0, Math.min(STOPS.length - 1, cur + Math.sign(e.deltaY))));
 }, { passive: false });
 addEventListener('keydown', e => {
-  if (!enSala() || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) return;
+  if (!enSala() || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .cabecera'))) return;
+  if (e.key === 'Backspace' || e.key === 'Escape') { if (cur > 0) { e.preventDefault(); backEl.click(); } return; }
   if (cur === STOPS.length - 1 && e.key === 'ArrowDown') return;   // al final, la flecha baja al texto
   if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); go(Math.min(STOPS.length - 1, cur + 1)); }
   if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); go(Math.max(0, cur - 1)); } });

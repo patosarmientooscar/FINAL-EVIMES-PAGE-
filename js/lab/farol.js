@@ -80,7 +80,6 @@ export function createFarol({ THREE, RoundedBoxGeometry, RoomEnvironment, render
   const ac = renderer.autoClear;
 
   function render(cam, dt) {
-    if (cam.position.distanceTo(root.position) > 12) return;  // far away: skip (it can't be seen)
     t += dt; const k = 1 - Math.exp(-dt * 4);
     const amp = reduce ? 0 : (state === 'think' ? .05 : .035);
     bot.position.y = HOVER + Math.sin(t * 1.3) * amp; bot.rotation.z = reduce ? 0 : Math.sin(t * .9) * .03;
