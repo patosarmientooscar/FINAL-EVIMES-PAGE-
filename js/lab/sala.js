@@ -16,6 +16,9 @@
      el edificio en foco se gira y se entra en el piso; tocar una = foco sobre negro
      (el velo), su card (.movs) a la derecha; ×, Esc, clic fuera o cambiar de zona
      la devuelven a su peana.
+   · desde antes-coche: el superdeportivo en el sitio de la derecha (js/lab/coche3d.js, el
+     modelo GLB de Higgsfield con GLTFLoader; se descarga al acercarse a la mesa): en foco,
+     la rueda o deslizar en vertical lo desmonta y lo monta; arrastrar a los lados lo gira.
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
    Estilos: css/lab-sala.css
    ========================================================================== */
@@ -26,6 +29,8 @@ import { createFarol } from './farol.js';
 import { createChat } from './chat.js';
 import { createOndas } from './ondas3d.js';
 import { createEdificio } from './edificio3d.js';
+import { createCoche } from './coche3d.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -307,7 +312,9 @@ sala.insertBefore(chat.el, document.getElementById('load'));   // dentro de la s
 const MESA = P(-1.95, 8.6, .45), CAM2 = P(.4, 8.6, 1.2);
 const ondas = createOndas({ THREE, renderer, at: P(-1.95, 8.32, .45), faceTo: CAM2, center: MESA });
 const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceTo: CAM2, center: MESA, RoomEnvironment });
-const PIEZAS = [ondas, edificio];   // the right-hand spot (P(-1.95, 8.9)) is kept free for the next piece
+const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/3477a770-4c66-42fd-b542-abcaff8eeae4.glb';
+const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
+const PIEZAS = [ondas, edificio, coche];
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -315,7 +322,7 @@ const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, 
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
 // sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
 // (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
-document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -515,8 +522,8 @@ renderer.setAnimationLoop(() => {
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt); edificio.render(cam, dt);
+  ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, mesa, cam };
 }   // sala3d

@@ -152,6 +152,11 @@
 .sala .fundido { position: absolute; inset: 0; background: #07080a; opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: calc(var(--z-header, 20) + 2); } .sala .fundido.on { opacity: 1; }
 .sala .movs__dentro ol { margin-bottom: 4px; } .sala .movs__go { background: #16130f; color: #f7f5f1; border-color: #16130f; } .sala .movs__go i { background: var(--or); }
 @media (prefers-reduced-motion: reduce) { .sala .fundido { transition-duration: .2s; } }
+/* el superdeportivo (js/lab/coche3d.js): la barra de la card y los nombres de las piezas. Las líneas y los nombres van
+   POR ENCIMA de la cabecera (z 20), como la etiqueta del piso; en la sala iban bajo el fundido (5) y las cards (6): aquí también. */
+.sala .coche-barra { height: 2px; margin: 2px 0 4px; background: rgba(22,19,15,.12); border-radius: 2px; overflow: hidden; } .sala .coche-barra i { display: block; height: 100%; background: var(--or); transform-origin: left; transform: scaleX(0); }
+.sala .piezas-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; z-index: calc(var(--z-header, 20) + 1); } .sala .piezas-svg line { stroke: rgba(241,239,234,.5); stroke-width: 1; } .sala .piezas-svg circle { fill: var(--or); }
+.sala .pieza-tag { position: absolute; left: 0; top: 0; z-index: calc(var(--z-header, 20) + 1); color: #f1efea; font: 700 10px/1 "Schibsted Grotesk", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.8); transition: opacity .3s; }
 @media (max-width: 720px) {
   .sala .movs { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(76px + var(--sala-bottom)); max-height: none; transform: translateY(16px); padding: 14px; }
   .sala .movs.is-on { transform: none; } .sala .movs header span { display: none; }
