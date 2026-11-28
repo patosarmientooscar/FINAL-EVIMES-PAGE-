@@ -204,13 +204,13 @@ html:has(.pag--gris) { scrollbar-color: rgb(18 19 23 / .32) var(--gris); }
   border-bottom: 1px solid var(--gp-linea);
   font-size: 16px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 22px;                            /* en px enteros: cada fila mide lo mismo y la raya cae igual en todas */
 }
 .gp-lista li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 24px;                                   /* en px enteros: con decimales, la raya de 1 px salía de dos grosores */
+  top: 24px;
   width: 14px;
   height: 1px;
   background: var(--gp-naranja);
