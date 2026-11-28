@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Planes. EDITABLE. De aquí salen las cards de la home, las de planes.html y
-   la tabla comparativa.
+   Planes. EDITABLE. De aquí salen los planes de planes.html (los de la home
+   están escritos a mano en index.html: si cambias una lista, cámbiala allí).
    · incluye: lo PROPIO de cada plan (es lo que enseñan las cards).
    · hereda + quita: la tabla es acumulativa. Inmersión tiene todo lo de
-     Fundamento menos "Landing de una página"; Impacto, todo lo de Inmersión.
+     Fundamento menos la landing y el SEO básico; Impacto, todo lo de Inmersión
+     con SEO, AEO y GEO en lugar del SEO completo.
      EVIMES_PLANES_TODO(plan) devuelve la lista completa de un plan.
    · unica: una frase destacada en la card (solo la card, no la tabla).
    precio: texto tal cual se muestra ("Desde 150 €" → "desde" pequeño + cifra).
@@ -15,7 +16,7 @@ window.EVIMES_PLANES = [
     nombre: 'Fundamento',
     precio: 'Desde 150 €',
     para: 'Una landing para conseguir clientes.',
-    incluye: ['Landing de una página', 'Con tu marca y tus colores', 'Formulario y botón de WhatsApp', 'Adaptada a móvil', 'Dominio y SSL'],
+    incluye: ['Landing page de una página', 'Con tu marca y tus colores', 'Formulario y botón de WhatsApp', 'Adaptada a móvil', 'SEO básico', 'Dominio y SSL'],
     boton: 'Empezar'
   },
   {
@@ -25,7 +26,7 @@ window.EVIMES_PLANES = [
     para: 'Para destacar y captar clientes.',
     incluye: ['Todas las páginas que necesites', 'Diseño web a medida', 'Animaciones y experiencia inmersiva', 'Pensada para convertir', 'SEO completo'],
     hereda: 'fundamento',
-    quita: ['Landing de una página'],
+    quita: ['Landing page de una página', 'SEO básico'],
     boton: 'Empezar',
     recomendado: true
   },
@@ -34,8 +35,9 @@ window.EVIMES_PLANES = [
     nombre: 'Impacto',
     precio: 'A medida',
     para: 'Lo que nunca se ha hecho.',
-    incluye: ['Concepto creado desde cero', 'Nuestro trabajo más creativo', 'UX y animaciones avanzadas', 'Tienda online, SEO, AEO y GEO si lo necesitas'],
+    incluye: ['Concepto creado desde cero', 'Nuestro trabajo más creativo', 'UX y animaciones avanzadas', 'SEO, AEO y GEO', 'Tienda online si la necesitas'],
     hereda: 'inmersion',
+    quita: ['SEO completo'],
     unica: 'Una web única, diseñada desde cero solo para tu marca. No existe otra igual.',
     boton: 'Pide presupuesto'
   }

@@ -8,11 +8,11 @@
 window.EVIMES_AGENTE = {
   planes: [
     { id: 'fundamento', nombre: 'Fundamento', precio: 'Desde 150 €',
-      que: 'Una landing de una página para negocios, pensada para conseguir clientes. Directa a lo que necesitan, con su marca y sus colores, formulario y botón de WhatsApp, adaptada a móvil.' },
+      que: 'Una landing de una página para negocios, pensada para conseguir clientes. Directa a lo que necesitan, con su marca y sus colores, formulario y botón de WhatsApp, adaptada a móvil, SEO básico, dominio y SSL.' },
     { id: 'inmersion', nombre: 'Inmersión', precio: '499 €',
       que: 'Una web a medida con todas las páginas que el negocio necesite, animaciones y experiencia inmersiva para destacar y captar clientes. SEO completo.' },
     { id: 'impacto', nombre: 'Impacto', precio: 'A medida',
-      que: 'Nuestro trabajo más creativo, para lo que nunca se ha hecho. Una presencia online única, creada desde cero para esa marca. Puede incluir tienda online, SEO, AEO y GEO si lo necesita.' }
+      que: 'Nuestro trabajo más creativo, para lo que nunca se ha hecho. Una presencia online única, creada desde cero para esa marca, con UX y animaciones avanzadas. SEO, AEO y GEO, y tienda online si la necesita.' }
   ],
   todos: 'Todos los planes se personalizan a lo que necesita el cliente: su marca, sus colores y su estilo.',
   cambios: 'Antes de lanzar, los cambios no tienen límite: seguimos hasta que el cliente esté contento.',
