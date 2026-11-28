@@ -11,8 +11,8 @@
    · desde antes-chat-farol: Farol se ve desde todas las zonas (farol.js), el
      chat (js/lab/chat.js, se abre en la zona 04; "Habla con Farol" lleva ahí) y
      la vuelta atrás: Volver, Esc/Retroceso y el atrás del navegador (pushState).
-   · desde antes-mesa-3d: la mesa de la zona 02 con las ondas y el destello
-     (js/lab/ondas3d.js, destello3d.js, peana.js); tocar una = foco sobre negro
+   · desde antes-mesa-3d: la mesa de la zona 02 con las ondas
+     (js/lab/ondas3d.js, peana.js); tocar una = foco sobre negro
      (el velo), su card (.movs) a la derecha; ×, Esc, clic fuera o cambiar de zona
      la devuelven a su peana.
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
@@ -24,7 +24,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createFarol } from './farol.js';
 import { createChat } from './chat.js';
 import { createOndas } from './ondas3d.js';
-import { createDestello } from './destello3d.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -301,12 +300,11 @@ const farol = createFarol({ THREE, RoundedBoxGeometry, RoomEnvironment, renderer
 // el chat con Farol (js/lab/chat.js): sin url en js/config.js → agente.url, responde con js/data/agente-conocimiento.js
 const chat = createChat({ farol, saber: window.EVIMES_AGENTE, endpoint: (window.EVIMES_CONFIG && EVIMES_CONFIG.agente && EVIMES_CONFIG.agente.url) || '', contacto: 'contacto.html' });
 sala.insertBefore(chat.el, document.getElementById('load'));   // dentro de la sala (absoluto, como el resto), no fijo a la ventana
-// the round table of zone 02: the waves (left) and the destello (right), each on its base. Touch one: it comes to the
+// the round table of zone 02: the waves on their base (the right-hand spot, P(-1.95, 8.9), is kept free). Touch one: it comes to the
 // centre, the room fades to black and it floats on its own.
 const MESA = P(-1.95, 8.6, .45), CAM2 = P(.4, 8.6, 1.2);
 const ondas = createOndas({ THREE, renderer, at: P(-1.95, 8.32, .45), faceTo: CAM2, center: MESA });
-const destello = createDestello({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, ehUrl: 'assets/logo/evimes-eh.svg' });
-const PIEZAS = [ondas, destello];
+const PIEZAS = [ondas];
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -513,8 +511,8 @@ renderer.setAnimationLoop(() => {
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt); destello.render(cam, dt);
+  ondas.render(cam, dt);
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, destello, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, mesa, cam };
 }   // sala3d

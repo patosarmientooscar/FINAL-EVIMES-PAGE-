@@ -121,7 +121,7 @@
 @media (prefers-reduced-motion: reduce) { .sala .chat { transition: opacity .2s; transform: none; } }
 
 /* ---------- la mesa de la zona 02 (desde antes-mesa-3d): la card de cada pieza en foco ----------
-   js/lab/ondas3d.js y destello3d.js la crean; sala.js la mete en la sala. Centrada en lo que queda bajo la
+   js/lab/ondas3d.js (y las piezas que vengan) la crean; sala.js la mete en la sala. Centrada en lo que queda bajo la
    cabecera (no la toca) y con tope de alto; nunca coincide con el chat (zona 04: go() cierra el foco). */
 .sala .movs { position: absolute; right: var(--sala-r); top: calc(50% + var(--sala-top) / 2); width: 280px; max-height: calc(100% - var(--sala-top) - 32px - 96px - var(--sala-bottom)); overflow-y: auto; overscroll-behavior: contain;
   transform: translate(16px, -50%); opacity: 0; background: #f7f5f1; color: #16130f; border-radius: 22px;
