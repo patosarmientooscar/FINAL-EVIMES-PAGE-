@@ -11,8 +11,9 @@
    · desde antes-chat-farol: Farol se ve desde todas las zonas (farol.js), el
      chat (js/lab/chat.js, se abre en la zona 04; "Habla con Farol" lleva ahí) y
      la vuelta atrás: Volver, Esc/Retroceso y el atrás del navegador (pushState).
-   · desde antes-mesa-3d: la mesa de la zona 02 con las ondas
-     (js/lab/ondas3d.js, peana.js); tocar una = foco sobre negro
+   · desde antes-mesa-3d: la mesa de la zona 02 con las ondas y el edificio
+     (js/lab/ondas3d.js, edificio3d.js, peana.js; el sitio de la derecha, libre);
+     el edificio en foco se gira y se entra en el piso; tocar una = foco sobre negro
      (el velo), su card (.movs) a la derecha; ×, Esc, clic fuera o cambiar de zona
      la devuelven a su peana.
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
@@ -24,6 +25,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createFarol } from './farol.js';
 import { createChat } from './chat.js';
 import { createOndas } from './ondas3d.js';
+import { createEdificio } from './edificio3d.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -300,18 +302,20 @@ const farol = createFarol({ THREE, RoundedBoxGeometry, RoomEnvironment, renderer
 // el chat con Farol (js/lab/chat.js): sin url en js/config.js → agente.url, responde con js/data/agente-conocimiento.js
 const chat = createChat({ farol, saber: window.EVIMES_AGENTE, endpoint: (window.EVIMES_CONFIG && EVIMES_CONFIG.agente && EVIMES_CONFIG.agente.url) || '', contacto: 'contacto.html' });
 sala.insertBefore(chat.el, document.getElementById('load'));   // dentro de la sala (absoluto, como el resto), no fijo a la ventana
-// the round table of zone 02: the waves on their base (the right-hand spot, P(-1.95, 8.9), is kept free). Touch one: it comes to the
+// the round table of zone 02: the waves and the building, each on its base (the right-hand spot, P(-1.95, 8.9), is kept free). Touch one: it comes to the
 // centre, the room fades to black and it floats on its own.
 const MESA = P(-1.95, 8.6, .45), CAM2 = P(.4, 8.6, 1.2);
 const ondas = createOndas({ THREE, renderer, at: P(-1.95, 8.32, .45), faceTo: CAM2, center: MESA });
-const PIEZAS = [ondas];
+const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceTo: CAM2, center: MESA, RoomEnvironment });
+const PIEZAS = [ondas, edificio];   // the right-hand spot (P(-1.95, 8.9)) is kept free for the next piece
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
-// sus cards (.movs) las crean los módulos en <body>: a la sala, como el chat (absolutas, no fijas a la ventana)
-document.querySelectorAll('body > .movs').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+// sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
+// (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -507,12 +511,12 @@ renderer.setAnimationLoop(() => {
   fwd.applyAxisAngle(up, yaw); const right = new THREE.Vector3().crossVectors(fwd, up).normalize(); fwd.applyAxisAngle(right, pitch);
   cam.position.copy(camPos); cam.position.y += Math.sin(breathe * 1.3) * .006;   // tiny hand-held breathing
   look.copy(cam.position).addScaledVector(fwd, dist); cam.lookAt(look);
-  updatePanos(dt); map(); renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) PIEZAS.forEach(o => o.setAway(false));
+  updatePanos(dt); map(); if (!edificio.dentro) renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) PIEZAS.forEach(o => o.setAway(false));
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt);
+  ondas.render(cam, dt); edificio.render(cam, dt);
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, mesa, cam };
 }   // sala3d

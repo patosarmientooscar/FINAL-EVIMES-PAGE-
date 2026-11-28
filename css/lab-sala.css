@@ -125,7 +125,8 @@
    cabecera (no la toca) y con tope de alto; nunca coincide con el chat (zona 04: go() cierra el foco). */
 .sala .movs { position: absolute; right: var(--sala-r); top: calc(50% + var(--sala-top) / 2); width: 280px; max-height: calc(100% - var(--sala-top) - 32px - 96px - var(--sala-bottom)); overflow-y: auto; overscroll-behavior: contain;
   transform: translate(16px, -50%); opacity: 0; background: #f7f5f1; color: #16130f; border-radius: 22px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .45); padding: 18px; transition: opacity .45s cubic-bezier(.2, .7, .2, 1), transform .55s cubic-bezier(.2, .7, .2, 1); z-index: 6; }
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45); padding: 18px; transition: opacity .45s cubic-bezier(.2, .7, .2, 1), transform .55s cubic-bezier(.2, .7, .2, 1);
+  z-index: calc(var(--z-header, 20) + 3); }   /* como en la sala (6 sobre el fundido, 5): aquí el fundido sube por encima de la cabecera y la card con él */
 .sala .movs.is-on { opacity: 1; transform: translate(0, -50%); } .sala .movs[hidden] { display: none; }
 .sala .movs header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; } .sala .movs header div { flex: 1; }
 .sala .movs header b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.01em; } .sala .movs header span { display: block; margin-top: 5px; font-size: 12px; line-height: 1.4; color: #7b746b; }
@@ -140,6 +141,17 @@
 .sala .movs__auto i { width: 8px; height: 8px; border-radius: 50%; background: #cfc8bd; } .sala .movs__auto[aria-pressed="true"] i { background: var(--or); box-shadow: 0 0 0 4px rgba(255, 122, 34, .2); }
 .sala .movs button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 .movs-on .sala .map, .movs-on .sala .map .z, .movs-on .sala .zone, .movs-on .sala .ask { opacity: 0; pointer-events: none; } .sala .zone { transition: opacity .4s; }   /* .ask ya lleva su transición */
+/* el edificio (js/lab/edificio3d.js): las vistas de dentro, "Entrar en el piso", la etiqueta sobre la ventana y el fundido.
+   La etiqueta y el fundido van POR ENCIMA de la cabecera (z 20): el fundido tapa toda la pantalla al entrar y salir del
+   piso, y la etiqueta nunca queda escondida debajo de ella. */
+.sala .piso-tag { position: absolute; left: 0; top: 0; z-index: calc(var(--z-header, 20) + 1); padding: 8px 13px; border-radius: 999px; border: 0; background: var(--or); color: #fff; cursor: pointer;
+  font: 700 11px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(255, 122, 34, .45); }
+.sala .piso-tag::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 16px; background: var(--or); }
+.sala .piso-tag[hidden] { display: none; }
+.sala .piso-tag:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sala .fundido { position: absolute; inset: 0; background: #07080a; opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: calc(var(--z-header, 20) + 2); } .sala .fundido.on { opacity: 1; }
+.sala .movs__dentro ol { margin-bottom: 4px; } .sala .movs__go { background: #16130f; color: #f7f5f1; border-color: #16130f; } .sala .movs__go i { background: var(--or); }
+@media (prefers-reduced-motion: reduce) { .sala .fundido { transition-duration: .2s; } }
 @media (max-width: 720px) {
   .sala .movs { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(76px + var(--sala-bottom)); max-height: none; transform: translateY(16px); padding: 14px; }
   .sala .movs.is-on { transform: none; } .sala .movs header span { display: none; }
