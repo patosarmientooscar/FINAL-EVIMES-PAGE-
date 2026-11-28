@@ -327,6 +327,7 @@ html:has(.pag--gris) { scrollbar-color: rgb(18 19 23 / .32) var(--gris); }
 .gp-contacto .campo__input { color: var(--gp-tinta); font-family: "Schibsted Lateral", var(--font-text); font-weight: 500; border-bottom-color: var(--f-line); }
 .gp-contacto .campo__input:hover { border-bottom-color: rgb(18 19 23 / .5); }
 .gp-contacto .campo__input:focus { border-bottom-color: var(--gp-tinta); box-shadow: 0 1px 0 0 var(--gp-tinta); }
+.gp-contacto .campo__input:focus-visible { outline: none; }   /* el foco es la línea de 2 px, como en la home */
 .gp-contacto .campo__input:-webkit-autofill { -webkit-text-fill-color: var(--gp-tinta); box-shadow: inset 0 0 0 40px var(--gris); }
 .gp-contacto .campo:focus-within .campo__label { color: var(--gp-tinta); }
 .gp-contacto .is-mal .campo__input { border-bottom-color: var(--f-err); }

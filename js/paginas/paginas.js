@@ -40,7 +40,7 @@
     var hay = false, wa = cont.querySelector('[data-whatsapp]'), em = cont.querySelector('[data-email]'), tel = cont.querySelector('[data-telefono]');
     if (wa && cfg.whatsapp) { wa.href = 'https://wa.me/' + cfg.whatsapp; wa.hidden = false; hay = true; }
     if (em && cfg.email) { em.href = 'mailto:' + cfg.email; (em.querySelector('[data-valor]') || em).textContent = cfg.email; em.hidden = false; hay = true; }
-    if (tel && cfg.telefono) { tel.href = cfg.telefonoHref || ('tel:' + cfg.telefono.replace(/\s/g, '')); tel.textContent = cfg.telefono; tel.hidden = false; hay = true; }
+    if (tel && cfg.telefono) { tel.href = cfg.telefonoHref || ('tel:' + cfg.telefono.replace(/\s/g, '')); (tel.querySelector('[data-valor]') || tel).textContent = cfg.telefono; tel.hidden = false; hay = true; }
     cont.hidden = !hay;
   });
 

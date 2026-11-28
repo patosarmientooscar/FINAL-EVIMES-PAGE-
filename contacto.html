@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://evimesweb.com/contacto.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0b0c0f">
+  <meta name="theme-color" content="#e6e4df">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -54,9 +54,6 @@
       if (window.matchMedia) matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { if (!q) location.reload(); });
     })();
   </script>
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-movil.webp" media="(max-width: 719px)">
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-escritorio.webp" media="(min-width: 720px)">
-  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -64,24 +61,15 @@
   <link rel="stylesheet" href="css/fondo.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/contacto.css">
-  <link rel="stylesheet" href="css/paginas-evimes.css">
+  <link rel="stylesheet" href="css/lateral.css">
+  <link rel="stylesheet" href="css/paginas-gris.css">
 </head>
-<body class="inicio pag pag--contacto" data-fondo-op="0.5">
+<body class="inicio pag pag--contacto pag--gris">
   <div class="bg-grid" aria-hidden="true"></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <!-- ===== Fondo global (el mismo de la home): negro con líneas finas + la onda de cromo (Three.js) + grano ===== -->
-  <div class="fondo" aria-hidden="true">
-    <picture class="fondo__fija">
-      <source media="(max-width: 719px)" type="image/webp" srcset="assets/onda/onda-movil.webp">
-      <img src="assets/onda/onda-escritorio.webp" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
-    </picture>
-    <canvas class="fondo__onda"></canvas>
-  </div>
-  <div class="grano" aria-hidden="true"></div>
-
-  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y los enlaces centrados en una píldora de cristal. En móvil, "Menú" a la derecha ===== -->
-  <header class="cabecera">
+  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y los enlaces centrados en una píldora de cristal. En móvil, "Menú" a la derecha. Sobre el gris, is-clara (js/paginas/gris.js) ===== -->
+  <header class="cabecera is-clara">
     <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio">EVIMES</a>
     <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav">Menú</button>
     <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
@@ -93,18 +81,25 @@
     </nav>
   </header>
 
-  <main id="contenido">
-    <!-- BORRADOR: textos en js/data/contacto-pagina.js -->
-    <!-- 1 · Cabecera -->
-    <section class="pag-hero pag-hero--contacto" aria-labelledby="h1">
-      <h1 class="display pag-hero__titulo" id="h1" data-ct="hero.titulo" data-lineas>¿Hacemos que se te vea?</h1>
-      <p class="pag-hero__texto" data-ct="hero.texto">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
-    </section>
+  <!-- Página gris y vertical (desde antes-planes-contacto): css/paginas-gris.css. El formulario es el de siempre
+       (js/contacto/form.js + css/contacto.css), en tinta y quieto. -->
+  <main id="contenido" class="gp gp--contacto">
+    <div class="gp-contacto">
+      <div class="gp-contacto__cab">
+        <h1 class="gp-display gp-contacto__titulo" data-letras>¿Hacemos que se te vea?</h1>
+        <p class="gp-contacto__texto">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
+        <!-- email, teléfono y WhatsApp salen de js/config.js (js/paginas/paginas.js); vacíos, no se pintan -->
+        <div class="gp-directo" data-directo hidden>
+          <a data-email href="#" hidden><span class="gp-et">Email</span><span data-valor></span></a>
+          <a data-telefono href="#" hidden><span class="gp-et">Teléfono</span><span data-valor></span></a>
+          <a data-whatsapp href="#" target="_blank" rel="noopener" hidden><span class="gp-et">WhatsApp</span><span>Escríbenos</span></a>
+        </div>
+      </div>
 
-    <!-- 2 · Formulario: el mismo de la home (Web3Forms, clave en js/config.js), en su card de cristal -->
-    <section class="contacto contacto--pagina" id="formulario" aria-label="Formulario de contacto">
-      <div class="contacto__form form-card con-luz" data-form-caja>
-        <form class="form" data-form data-form-ir="formulario" novalidate aria-describedby="form-nota">
+      <section class="gp-contacto__form contacto__form" id="formulario" aria-label="Formulario de contacto" data-form-caja>
+        <!-- solo con ?plan=… (los botones de planes.html): js/paginas/gris.js lo enseña; la × lo quita -->
+        <p class="gp-elegido" data-plan-elegido hidden>Plan elegido: <b data-plan-nombre></b><button type="button" aria-label="Quitar el plan elegido"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 1l10 10M11 1L1 11"/></svg></button></p>
+        <form class="form" data-form novalidate aria-describedby="form-nota">
           <!-- trampa para bots (Web3Forms): oculta para personas y lectores de pantalla -->
           <input class="form__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <!-- plan (?plan=… o los botones de los planes) y perfil (los CTA de Con quién): ocultos -->
@@ -144,18 +139,13 @@
           </div>
 
           <div class="form__pie">
-            <button class="pastilla pastilla--grande form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
+            <button class="gp-boton form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
             <p class="form__nota" id="form-nota">Los campos con * son obligatorios.</p>
           </div>
           <div class="form__estado" data-form-estado role="status" aria-live="polite"></div>
         </form>
-      </div>
-      <!-- WhatsApp y email salen de js/config.js; vacíos, no se muestran -->
-      <p class="contacto__directo contacto__directo--linea" data-directo hidden>
-        <a data-whatsapp href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
-        <a data-email href="#" hidden></a>
-      </p>
-    </section>
+      </section>
+    </div>
   </main>
 
   <!-- ===== Pie ===== -->
@@ -174,18 +164,15 @@
     </nav>
   </footer>
 
-  <!-- Librerías (diferidas). Three.js 0.160.0 lo importa js/fondo/onda.js al primer gesto. -->
+  <!-- Sin Three.js ni Lenis: scroll normal. GSAP solo para el bucle (gsap.ticker) de las letras del título. -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
   <script defer src="js/config.js"></script>
-  <script defer src="js/brand.js"></script>
-  <script defer src="js/engine/util.js"></script>
-  <script defer src="js/escenas.js"></script>
-  <script defer src="js/fondo/onda.js"></script>
-  <script defer src="js/fondo/fondo.js"></script>
-  <script defer src="js/data/contacto-pagina.js"></script>
+  <script defer src="js/ui/menu.js"></script>
   <script defer src="js/contacto/form.js"></script>
   <script defer src="js/paginas/paginas.js"></script>
+  <script defer src="js/recorrido.js"></script>
+  <script defer src="js/paginas/letras.js"></script>
+  <script defer src="js/paginas/gris.js"></script>
   <script type="module" src="js/ui/scramble.js"></script>
 </body>
 </html>
