@@ -19,6 +19,9 @@
    · desde antes-coche: el superdeportivo en el sitio de la derecha (js/lab/coche3d.js, el
      modelo GLB de Higgsfield con GLTFLoader; se descarga al acercarse a la mesa): en foco,
      la rueda o deslizar en vertical lo desmonta y lo monta; arrastrar a los lados lo gira.
+   · desde antes-software-v2: la zona 03 viva en la sala, sin abrir nada (js/lab/software3d.js, tal
+     cual): la plataforma de cuatro capas que sale del portátil y los cuatro monitores con contenido.
+     Lo que se ajusta desde aquí, sin tocar el módulo, va junto a su creación (softEtiquetas).
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
    Estilos: css/lab-sala.css
    ========================================================================== */
@@ -31,6 +34,7 @@ import { createOndas } from './ondas3d.js';
 import { createEdificio } from './edificio3d.js';
 import { createCoche } from './coche3d.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createSoftware } from './software3d.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -315,6 +319,97 @@ const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceT
 const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/3477a770-4c66-42fd-b542-abcaff8eeae4.glb';
 const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
 const PIEZAS = [ondas, edificio, coche];
+// zona 03: la plataforma isométrica que sale del portátil y las cuatro pantallas vivas (no se abre nada: está viva en la sala)
+const SOFT_DATOS_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/e64b4f81-1939-47b1-b6c4-1896b802043c.glb';   // la losa DATOS (Higgsfield 3D)
+// sus lienzos (las pantallas), en CPU: subir a WebGL un lienzo 2D acelerado por GPU lo lee de vuelta (≈ 20 ms por subida)
+const getCtx = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (t, o) { return getCtx.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); };
+const software = createSoftware({ THREE, renderer, P, RoundedBoxGeometry, RoomEnvironment, GLTFLoader, datosUrl: SOFT_DATOS_GLB });
+HTMLCanvasElement.prototype.getContext = getCtx;
+// Ajustes desde fuera (js/lab/software3d.js se queda tal cual):
+const softReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const softEtiquetas = (() => {
+  const sc = software.scene, grupos = sc.children.filter(o => o.isGroup);
+  const tilt = grupos.find(g => g.rotation.z), stack = tilt.children[0], capas = stack.children.slice(0, 4);   // las 4 losas, en el orden de sus nombres
+  // 1 · las pantallas, sobre las de la foto 360° de la zona 03. Medidas en la foto desde la parada (scratchpad soft-medir.js):
+  //     salen 4,5–7 cm a la derecha y ~2 cm más arriba que el 3D, y su negro (con el marco) mide esto; el plano lo cubre.
+  //     Solo mientras se ve la foto (su opacidad): en el 3D (los vuelos, de cerca) cada pantalla vuelve a su monitor.
+  const FOTO = { 10.9: [.0556, .0258, .566, .3447], 10.2: [.047, .0215, .5845, .3466], 8.6: [.0528, .0156, .6469, .352], 7.9: [.0677, .0147, .6883, .3537] };
+  const aFoto = [];   // { m, p0, d, s }: posición del 3D, desplazamiento y escala de la foto
+  grupos.forEach(g => { const f = FOTO[(-g.position.z).toFixed(1)], m = g.children[0];
+    if (!f || g === tilt || !m.isMesh) return; const pr = m.geometry.parameters;
+    aFoto.push({ m, p0: m.position.clone(), d: new THREE.Vector3(f[0], f[1], 0), s: new THREE.Vector3((f[2] - .006) / pr.width, (f[3] - .006) / pr.height, 1) }); });
+  // el portátil: casi todo queda detrás de la plataforma y de la silla; lo que asoma, 3 cm a la derecha y 2 cm arriba, un 8 % mayor
+  const lap = grupos.find(g => Math.abs(g.position.x - 7.25) < .01), scr = lap && lap.children[0].children[0];
+  if (scr) aFoto.push({ m: scr, p0: scr.position.clone(), d: new THREE.Vector3(.033, .02, 0), s: new THREE.Vector3(1.08, 1.08, 1) });
+  let kFoto = -1; const uno = new THREE.Vector3(1, 1, 1);
+  const casarFoto = () => { const p = panos.find(q => q.z === 3), k = p ? p.m.opacity : 0; if (Math.abs(k - kFoto) < .002) return; kFoto = k;
+    aFoto.forEach(a => { a.m.position.copy(a.p0).addScaledVector(a.d, k); a.m.scale.lerpVectors(uno, a.s, k); }); };
+  // 2 · la silla de la parada tapaba la losa de abajo: la plataforma, 3 cm más arriba y 7 cm hacia el portátil (lejos de la
+  //     cámara también sube en pantalla). Subirla 6 cm sin más dejaba la losa de arriba fuera en 16:9 (1440×810).
+  tilt.position.y += .03; tilt.position.x += .07;
+  // 3 · movimiento reducido: sin puntos que suben ni el pulso del haz (el giro ya lo quita el módulo)
+  if (softReduce) stack.children.forEach(o => {
+    if (o.isPoints) o.visible = false;
+    if (o.material && o.material.uniforms && o.material.uniforms.uT) Object.defineProperty(o.material.uniforms.uT, 'value', { get: () => 0, set() {} });
+  });
+  // 4 · las pantallas se redibujan cada fotograma y subir sus lienzos a la GPU (5 de 1024×562) todos a la vez dejaba la zona 03
+  //     a 27 fps (en CPU; acelerados, 10). Cada lienzo avisa de que ha cambiado y aquí se suben como mucho 2 por fotograma, por turnos, cada
+  //     uno a ≤ 24 por segundo; con movimiento reducido, uno cada medio segundo.
+  const lienzos = new Set(); sc.traverse(o => { const m = o.material; if (m) for (const k of ['map', 'emissiveMap']) if (m[k] && m[k].isCanvasTexture) lienzos.add(m[k]); });
+  const cola = [...lienzos].map(t => { const c = { t, sucio: false, ultima: -1e9 }; Object.defineProperty(t, 'needsUpdate', { set(v) { if (v === true) c.sucio = true; }, configurable: true }); return c; });
+  software.ritmo = { n: 2, hueco: softReduce ? 500 : 1000 / 24 };
+  // la losa DATOS (el modelo de Higgsfield): su placa base, generada, no es plana del todo y con el reflejo de la sala se veía
+  // ondulada y mojada. Al llegar el modelo: menos reflejo (.9 → .5) y la rugosidad de su mapa × 1,5.
+  const datosS = capas[1].children[0]; let datosListo = false;
+  const datosMate = () => { const o = datosS.children.find(c => !c.isMesh); if (!o) return; datosListo = true;
+    const mats = new Set(); o.traverse(m => { if (m.isMesh && m.material) mats.add(m.material); });
+    mats.forEach(m => { m.envMapIntensity = .5; m.roughness *= 1.5; }); };
+  // 5 · el módulo solo dibuja las pantallas cerca del despacho (a < 4,2 de la plataforma): desde las otras paradas salían en negro
+  //     encima de los monitores de la foto. Lejos, monitores y portátil se ocultan (se ven los de la foto); y al empezar, unos
+  //     pasos fuera de pantalla para que las losas ya tengan su contenido vistas desde la entrada.
+  const pantallas = aFoto.map(a => a.m); let cercaAntes = null, calentado = false;
+  const calentar = () => { calentado = true; const c = new THREE.PerspectiveCamera(50, 1, .05, 50), rt = new THREE.WebGLRenderTarget(4, 4), prev = renderer.getRenderTarget();
+    tilt.getWorldPosition(c.position); c.position.x -= 1.6; c.lookAt(tilt.getWorldPosition(new THREE.Vector3())); c.updateMatrixWorld();
+    renderer.setRenderTarget(rt); for (let k = 0; k < 8; k++) software.render(c, .5, false); renderer.setRenderTarget(prev); rt.dispose(); };
+  software.subir = () => {
+    if (!calentado) calentar();
+    const cerca = cam.position.distanceTo(tilt.getWorldPosition(v)) < 4.2;
+    if (cerca !== cercaAntes) { cercaAntes = cerca; pantallas.forEach(m => { m.visible = cerca; }); }
+    if (!datosListo) datosMate();
+    casarFoto();
+    const ahora = performance.now(); let n = 0;
+    cola.filter(c => c.sucio && ahora - c.ultima >= software.ritmo.hueco).sort((a, b) => a.ultima - b.ultima).forEach(c => {
+      if (n++ >= software.ritmo.n) return; c.sucio = false; c.ultima = ahora; c.t.version++; c.t.source.needsUpdate = true; });
+  };
+  // 6 · los nombres: a la derecha (como en la sala); si no caben, a la izquierda; si tampoco, solo el nombre
+  const tags = [...document.querySelectorAll('.soft-tag')], svg = document.querySelector('.soft-svg');
+  const lineas = svg ? [...svg.querySelectorAll('polyline')] : [], puntos = svg ? [...svg.querySelectorAll('circle')] : [];
+  let anchos = null; const v = new THREE.Vector3(), M = 12;
+  const medir = () => { anchos = tags.map(t => { t.classList.remove('solo-nombre'); const a = t.offsetWidth; t.classList.add('solo-nombre'); const b = t.offsetWidth; t.classList.remove('solo-nombre'); return [a, b]; }); };
+  addEventListener('resize', () => { anchos = null; });
+  return () => {
+    if (!tags.length || tags[0].style.opacity === '0' || tags[0].style.opacity === '') return;
+    if (!anchos) medir();
+    const W = innerWidth;
+    capas.forEach((g, i) => {
+      const t = tags[i]; let xd = -1e9, yd = 0, xi = 1e9, yi = 0;
+      for (const [cx, cz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { v.set(cx * .25, 0, cz * .25); g.localToWorld(v); v.project(cam);
+        const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * innerHeight; if (sx > xd) { xd = sx; yd = sy; } if (sx < xi) { xi = sx; yi = sy; } }
+      if (xd < 0 || xi > W) { t.classList.remove('solo-nombre'); return; }   // la losa fuera de la vista (mirando a otro lado): como la deja el módulo
+      const [lleno, nombre] = anchos[i];
+      const der = w => xd + 78 + w <= W - M, izq = w => xi - 78 - w >= M;
+      let lado = 1, solo = false;
+      // sin sitio a ningún lado (un móvil en vertical): pegados al borde izquierdo, que a la derecha están el mapa y "Habla con Farol"
+      if (der(lleno)) lado = 1; else if (izq(lleno)) lado = -1; else { solo = true; lado = der(nombre) ? 1 : -1; }
+      t.classList.toggle('solo-nombre', solo);
+      if (lado === 1 && !solo) return;                                   // lo de siempre: lo ha colocado el módulo
+      const w = solo ? nombre : lleno, x = lado === 1 ? xd : xi, y = lado === 1 ? yd : yi, lx = x + lado * 70;
+      lineas[i].setAttribute('points', `${x},${y} ${x + lado * 24},${y} ${lx},${y}`); puntos[i].setAttribute('cx', x); puntos[i].setAttribute('cy', y);
+      t.style.transform = `translate(${Math.max(M, Math.min(W - M - w, lado === 1 ? lx + 8 : lx - 8 - w))}px, ${y}px) translateY(-50%)`;
+    });
+  };
+})();
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -322,7 +417,7 @@ const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, 
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
 // sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
 // (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
-document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .soft-tag').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -516,6 +611,9 @@ renderer.setAnimationLoop(() => {
   yaw += (yawT - yaw) * (1 - Math.exp(-dt * 8)); pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 8));
   fwd.subVectors(camLook, camPos); const dist = fwd.length(); fwd.normalize();
   fwd.applyAxisAngle(up, yaw); const right = new THREE.Vector3().crossVectors(fwd, up).normalize(); fwd.applyAxisAngle(right, pitch);
+  // zona 03 en vertical: la cámara abre el plano para que quepan la plataforma y, al lado, los nombres de sus capas
+  const fovT = cur === 3 && cam.aspect < 1 ? Math.min(90, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) / cam.aspect))) : 58;
+  if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * (1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix(); }
   cam.position.copy(camPos); cam.position.y += Math.sin(breathe * 1.3) * .006;   // tiny hand-held breathing
   look.copy(cam.position).addScaledVector(fwd, dist); cam.lookAt(look);
   updatePanos(dt); map(); if (!edificio.dentro) renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) PIEZAS.forEach(o => o.setAway(false));
@@ -523,7 +621,8 @@ renderer.setAnimationLoop(() => {
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
   ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
+  if (veloK < .5) { software.subir(); software.render(cam, softReduce ? dt * .3 : dt, cur === 3 && !fly); softEtiquetas(); }   // movimiento reducido: las pantallas, más despacio
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, software, mesa, cam };
 }   // sala3d

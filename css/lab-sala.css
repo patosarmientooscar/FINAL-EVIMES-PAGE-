@@ -157,6 +157,14 @@
 .sala .coche-barra { height: 2px; margin: 2px 0 4px; background: rgba(22,19,15,.12); border-radius: 2px; overflow: hidden; } .sala .coche-barra i { display: block; height: 100%; background: var(--or); transform-origin: left; transform: scaleX(0); }
 .sala .piezas-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; z-index: calc(var(--z-header, 20) + 1); } .sala .piezas-svg line { stroke: rgba(241,239,234,.5); stroke-width: 1; } .sala .piezas-svg circle { fill: var(--or); }
 .sala .pieza-tag { position: absolute; left: 0; top: 0; z-index: calc(var(--z-header, 20) + 1); color: #f1efea; font: 700 10px/1 "Schibsted Grotesk", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.8); transition: opacity .3s; }
+/* la zona 03 (desde antes-software-v2; js/lab/software3d.js): los nombres de las cuatro capas de la plataforma, con su línea.
+   Los estilos de la sala aprobada; absolutos dentro de .sala (no fijos a la ventana) y a la altura de las de la mesa. */
+.sala .soft-svg polyline { fill: none; stroke: rgba(241,239,234,.55); stroke-width: 1; }
+.sala .soft-tag { position: absolute; left: 0; top: 0; z-index: calc(var(--z-header, 20) + 1); pointer-events: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 9px; border-radius: 10px; background: rgba(11,12,15,.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; transition: opacity .35s, background .35s; }
+.sala .soft-tag.on { background: rgba(11,12,15,.82); }
+.sala .soft-tag b { font: 800 11px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .2em; color: #f1efea; } .sala .soft-tag span { font: 500 11px/1.2 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; color: rgba(241,239,234,.62); }
+.sala .soft-tag.on b { color: var(--or); } body.soft-hot .sala canvas { cursor: pointer; }
+.sala .soft-tag.solo-nombre span { display: none; }
 @media (max-width: 720px) {
   .sala .movs { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(76px + var(--sala-bottom)); max-height: none; transform: translateY(16px); padding: 14px; }
   .sala .movs.is-on { transform: none; } .sala .movs header span { display: none; }
