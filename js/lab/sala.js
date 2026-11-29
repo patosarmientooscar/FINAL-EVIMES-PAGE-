@@ -19,9 +19,6 @@
    · desde antes-coche: el superdeportivo en el sitio de la derecha (js/lab/coche3d.js, el
      modelo GLB de Higgsfield con GLTFLoader; se descarga al acercarse a la mesa): en foco,
      la rueda o deslizar en vertical lo desmonta y lo monta; arrastrar a los lados lo gira.
-   · desde antes-software: las dos pantallas de la zona 03 (js/lab/software-iso.js y
-     software-codigo.js) con el mismo foco que la mesa; en vertical, la cámara de la zona 03
-     abre el plano para que quepan los dos monitores.
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
    Estilos: css/lab-sala.css
    ========================================================================== */
@@ -34,8 +31,6 @@ import { createOndas } from './ondas3d.js';
 import { createEdificio } from './edificio3d.js';
 import { createCoche } from './coche3d.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createSoftIso } from './software-iso.js';
-import { createSoftCodigo } from './software-codigo.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -319,16 +314,9 @@ const ondas = createOndas({ THREE, renderer, at: P(-1.95, 8.32, .45), faceTo: CA
 const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceTo: CAM2, center: MESA, RoomEnvironment });
 const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/3477a770-4c66-42fd-b542-abcaff8eeae4.glb';
 const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
-const PIEZAS = [ondas, edificio, coche];   // la mesa de la zona 02
-// zona 03: las dos pantallas del despacho (mismo sistema de foco que la mesa). Su sitio está medido sobre la foto 360°
-// de la zona (los dos monitores del centro; en la foto salen 1–2 cm más grandes que en el 3D).
-const SOFT = { ancho: .605, alto: .336, rotY: -Math.PI / 2, cerca: P(5.4, 9.4, 1.5) };
-const softIso = createSoftIso({ THREE, renderer, RoomEnvironment, RoundedBoxGeometry, at: P(7.6, 10.156, 1.112), ...SOFT });
-const softCod = createSoftCodigo({ THREE, renderer, at: P(7.6, 8.55, 1.112), ...SOFT });
-const PANTALLAS = [softIso, softCod], TODAS = [...PIEZAS, ...PANTALLAS];
-const piezasDe = z => z === 2 ? PIEZAS : z === 3 ? PANTALLAS : [];
-const mesaFoco = () => TODAS.find(o => o.focused) || null;
-function mesa(obj) { TODAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
+const PIEZAS = [ondas, edificio, coche];
+const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
+function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
@@ -402,7 +390,7 @@ function go(i, fromHistory) {
   const dist = a.distanceTo(b);
   fly = { a, b, mid, la, lb, t: 0, dur: Math.min(2.4, Math.max(1.3, dist * .16)) };
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));   // after a full 360° look, return the short way
-  cur = i; yawT = 0; pitchT = 0; ui(); ensurePano(i); PANTALLAS.forEach(o => o.hover(false));   // start loading the destination's photo during the flight
+  cur = i; yawT = 0; pitchT = 0; ui(); ensurePano(i);   // start loading the destination's photo during the flight
 }
 const zoneEl = document.getElementById('zone'), nav = document.getElementById('sala-nav');
 const btns = STOPS.map((s, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${s.n}</b>${s.k}`; b.onclick = () => go(i); nav.appendChild(b); return b; });
@@ -428,11 +416,10 @@ cv.addEventListener('pointermove', e => {
     const fo = mesaFoco(); if (fo) { fo.drag(e.clientX - (drag.lx ?? drag.x), e.clientY - (drag.ly ?? drag.y)); drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 4) cv.classList.add('drag'); return; }   // in focus, dragging turns the piece
     const free = !!panoAt();   // inside a 360° photo: look all the way round
     yawT = free ? drag.yaw - dx * .004 : THREE.MathUtils.clamp(drag.yaw - dx * .004, -1.1, 1.1); pitchT = THREE.MathUtils.clamp(drag.pitch - dy * .003, free ? -1.1 : -.45, free ? 1.1 : .45); if (drag.moved > 4) cv.classList.add('drag'); return; }
-  let toca = false; for (const o of fly ? [] : piezasDe(cur)) { const h = !toca && o.pick(e, cam); if (o.hover) o.hover(h); toca = toca || h; }   // zona 03: el borde naranja de la pantalla
-  cv.classList.toggle('hot', hitZone(e) >= 0 || toca);
+  cv.classList.toggle('hot', hitZone(e) >= 0 || (cur === 2 && !fly && PIEZAS.some(o => o.pick(e, cam))));
 });
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; cv.classList.remove('drag'); if (was && was.moved < 5) {
-  if ((cur === 2 || cur === 3) && !fly) { const hit = piezasDe(cur).find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
+  if (cur === 2 && !fly) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
     if (hit) { if (hit.focused && hit.click) hit.click(e, cam); else mesa(hit); return; } if (mesaFoco()) { mesa(null); return; } }       // click on the dark around it: back to the table
   const z = hitZone(e); if (z >= 0) go(z); } });
 function hitZone(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3(); for (const h of HIT) if (ray.ray.intersectBox(h.box, p)) return h.z; return -1; }
@@ -529,17 +516,14 @@ renderer.setAnimationLoop(() => {
   yaw += (yawT - yaw) * (1 - Math.exp(-dt * 8)); pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 8));
   fwd.subVectors(camLook, camPos); const dist = fwd.length(); fwd.normalize();
   fwd.applyAxisAngle(up, yaw); const right = new THREE.Vector3().crossVectors(fwd, up).normalize(); fwd.applyAxisAngle(right, pitch);
-  // zona 03 en vertical: la cámara abre el plano hasta que caben los dos monitores (en 58° solo se veía el del medio)
-  const fovT = cur === 3 && cam.aspect < 1 ? Math.min(96, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / cam.aspect))) : 58;
-  if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * (1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix(); }
   cam.position.copy(camPos); cam.position.y += Math.sin(breathe * 1.3) * .006;   // tiny hand-held breathing
   look.copy(cam.position).addScaledVector(fwd, dist); cam.lookAt(look);
-  updatePanos(dt); map(); if (!edificio.dentro) renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) TODAS.forEach(o => o.setAway(false));
+  updatePanos(dt); map(); if (!edificio.dentro) renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) PIEZAS.forEach(o => o.setAway(false));
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt); softIso.render(cam, dt); softCod.render(cam, dt);
+  ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, softIso, softCod, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, mesa, cam };
 }   // sala3d

@@ -214,22 +214,3 @@
 /* ---------- sin JS o sin WebGL: solo el texto ---------- */
 html:not(.js) .sala, .sala-sin-3d .sala { display: none; }
 html:not(.js) .sala-texto, .sala-sin-3d .sala-texto { padding-top: calc(64px + clamp(48px, 10vh, 120px)); }
-
-/* ---------- la zona 03 (desde antes-software): las cards de las dos pantallas (js/lab/software-iso.js y software-codigo.js) ----------
-   Las mismas .movs de la mesa; aquí solo lo propio: el campo que cifra una palabra y la nota de la demo de apps. */
-.sala .soft-cifra { display: grid; gap: 8px; margin-top: 14px; }
-.sala .soft-cifra[hidden], .sala .soft-apps[hidden] { display: none; }
-.sala .soft-cifra label { font: 700 10px/1.2 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6f685f; }
-.sala .soft-cifra input { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid rgba(22, 19, 15, .16); border-radius: 12px; background: #fff; color: #16130f;
-  font: 500 16px "Schibsted Lateral", "Schibsted Grotesk", sans-serif; caret-color: var(--or); outline: none; }
-.sala .soft-cifra input:focus-visible { border-color: var(--or); box-shadow: 0 0 0 1px var(--or); }
-.sala .soft-cifra__out { display: block; min-height: 4.4em; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; background: #16130f; color: #f1efea;
-  font: 500 13px/1.45 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; word-break: break-all; }
-.sala .soft-cifra__out:empty::before { content: "AES-GCM · base64"; color: rgba(241, 239, 234, .5); }
-.sala .soft-cifra small { font-size: 11.5px; line-height: 1.4; color: #6f685f; }
-.sala .soft-apps { margin: 12px 2px 0; font-size: 12.5px; line-height: 1.45; color: #6f685f; }
-.sala .movs--soft .movs__go[hidden] { display: none; }
-@media (max-width: 720px) {
-  .sala .movs--soft .soft-cifra { gap: 6px; margin-top: 10px; } .sala .movs--soft .soft-cifra small { font-size: 11px; }
-  .sala .movs--soft .soft-cifra__out { min-height: 3.2em; font-size: 12.5px; }
-}
