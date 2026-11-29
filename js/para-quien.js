@@ -2,15 +2,10 @@
    para-quien.js — #para-quien, "Con quién trabajamos y nuestro trabajo"
    (desde backup-pre-para-quien; prototipo aprobado Downloads/evimes-para-quien).
    Script clásico, después de js/recorrido.js.
-   · LA FRASE ES EL INTERRUPTOR: los dos públicos son <button aria-pressed>;
-     clic o flechas izquierda/derecha. Por defecto, agencias. La frase no se anima.
-   · La anotación del público en gris (.pq-tip): "¿Tienes un negocio? Toca
-     aquí" / "¿Eres una agencia? Toca aquí" y una flecha que baja hasta la
-     esquina de arriba a la derecha de la palabra (si no cabe, encima de ella,
-     alineada a su izquierda; nunca sobre el texto de la frase). Se recoloca al
-     cambiar el tamaño y al cargar las fuentes; al cambiar de público salta a la
-     otra palabra con un fundido (.3 s). La flecha se dibuja una vez al entrar
-     la sección en pantalla. Pulsar su frase es pulsar la palabra.
+   · LA FRASE ES EL INTERRUPTOR (desde antes-para-quien-v2, el único): los dos
+     públicos son <button aria-pressed>; clic o flechas izquierda/derecha. Por
+     defecto, agencias. El activo, en tinta con su subrayado naranja; el otro,
+     en gris (css/para-quien.css). Sin nota "Toca aquí" ni pestañas.
    · Los dos públicos están en el HTML (el que no toca, con hidden, maquetado
      encima y fuera del flujo: css/para-quien.css): cambiar no mueve el scroll.
      Se iguala el alto de sus dos columnas, para que las ventanas empiecen a la
@@ -25,9 +20,12 @@
        anillos  cuando la ventana termina de abrirse, cada arco se rellena de 0 a
                 su valor real (1,1 s, ease-out) mientras su número cuenta; uno
                 tras otro (120 ms). Solo la primera vez.
-   · Al cambiar de público (por tiempo, sin mover el scroll): los textos se
-     borran (.35 s) y la ventana se cierra en línea; se cambia el contenido y
-     todo vuelve a escribirse y abrirse (.8 s).
+   · Al cambiar de público (desde antes-para-quien-v2): el contenido se desliza
+     de lado (guiño a #lateral). El actual sale hacia un lado con un fundido
+     (.4 s) y el nuevo entra desde el otro (.8 s, ease-out): hacia "negocios
+     locales" (la palabra de la derecha) sale a la izquierda; al volver, al
+     revés. .pq-auds mide lo del más alto de los dos: cambiar no mueve el
+     scroll ni la altura. Movimiento reducido: cambio directo.
    · El relevo (desde backup-pre-para-quien-planes): cuando se suelta el panel
      de #lateral, su "¿PARA QUIÉN?" (EV.lateralRelevo) pasa a .pq-relevo, fijo a
      la pantalla en el mismo sitio, y al bajar se encoge (ligado al scroll, con
@@ -47,6 +45,7 @@
   var R = EV.recorrido || null;
   var quieto = EV.mode !== 'cine' || !R;
   var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var sale = function (t) { return 1 - Math.pow(1 - t, 3); };                                     // ease-out
   var io = R ? R.util.suaviza : function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };   // ease-in-out
   var escritor = R ? R.util.escritor : function (el, p) { return function (v) { el.style[p] = v; }; };
@@ -55,25 +54,8 @@
   var arriba = function (el) { var y = 0, n = el; while (n) { y += n.offsetTop; n = n.offsetParent; } return y; };
   var C = 339.292;                                // el perímetro de los anillos (r 54)
 
-  var botones = $$('.pq-aud'), frase = sec.querySelector('.pq-switch');
-  // la pestaña pegada a cada ventana (una por panel, sincronizadas con la frase)
-  var tabs = $$('.pq-tab').map(function (el) {
-    return { el: el, l: el.querySelector('.pq-tab__l'), bs: $$('.pq-tab__b', el), op: escritor(el, 'opacity'), tr: escritor(el, 'transform'), letras: {} };
-  });
-  var radios = [].concat.apply([], tabs.map(function (t) { return t.bs; }));
-  var tabAnim = null;                             // { n, t }: las letras del nombre que pasa a activo (.5 s)
-  // la línea naranja, bajo la opción activa (del punto al final del nombre)
-  function linea(t, n) {
-    var b = t.bs.filter(function (b) { return b.dataset.for === n; })[0];
-    if (!b) return;
-    // medido sobre el texto (un Range): si el nombre se parte en dos líneas (móvil estrecho), la línea va bajo él
-    var p = b.querySelector('.pq-tab__p'), rg = document.createRange();
-    rg.selectNodeContents(b.querySelector('.pq-tab__t'));
-    var tb = t.el.getBoundingClientRect(), a = p.getBoundingClientRect().left - tb.left, w = rg.getBoundingClientRect().right - tb.left - a;
-    if (w > 0) t.l.style.transform = 'translate3d(' + a.toFixed(2) + 'px,0,0) scaleX(' + (w / 100).toFixed(4) + ')';
-  }
-  var panelDe = function (el) { return el.closest('[data-aud]'); };
-  var aud = 'ag', pendiente = null;
+  var botones = $$('.pq-aud'), frase = sec.querySelector('.pq-switch'), audsEl = sec.querySelector('.pq-auds');
+  var aud = 'ag', cambio = null, siguiente = null;
 
   sec.classList.add('pq-viva');
   if (!quieto) sec.classList.add('pq-vivo');
@@ -114,171 +96,60 @@
   function reiniciar(A) {
     if (A.fase < 0) return;
     A.fase = -1; A.t = 0;
-    A.win.classList.remove('is-sube', 'is-info', 'is-sale');
+    A.win.classList.remove('is-sube', 'is-info');
     if (A === (cuenta && cuenta.A)) cuenta = null;
     A.contado = false;
     A.anillos.forEach(function (d) { if (d.ponB) { d.ponB('0'); d.ponArco(C + 'px'); d.li.classList.add('is-contando'); } });
   }
 
-  /* ---------- el interruptor ---------- */
-  var swap = 1, meta = 1;                         // 1: escrito y abierto · 0: borrado y cerrado (el cambio)
+  /* ---------- el interruptor: el contenido se desliza de lado ---------- */
   function aplicar(n) {
-    aud = n; pendiente = null;
-    var foco = document.activeElement;
+    aud = n;
     Object.keys(auds).forEach(function (k) { auds[k].panel.hidden = k !== n; });
-    // el foco estaba en el interruptor del panel que se va: pasa al mismo botón del que entra
-    if (foco && radios.indexOf(foco) >= 0) {
-      var otro = radios.filter(function (r) { return panelDe(r).dataset.aud === n && r.dataset.for === foco.dataset.for; })[0];
-      if (otro) otro.focus({ preventScroll: true });
-    }
     sec.dataset.active = n;
     if (EV.home && EV.home.lenis) EV.home.lenis.resize();
     sucio = true;
   }
+  // el que sale, borrado del todo (sus letras a medio cruzar llevan visibility: visible) y su ventana, al principio
+  function vaciar(A) {
+    A.bloques.forEach(function (b) { b.b.escribir(0); b.lleno = false; if (b.flecha) b.flecha('0'); if (b.linea) b.linea('0'); });
+    reiniciar(A);
+  }
   function elegir(n, foco) {
     botones.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.for === n)); });
-    tabs.forEach(function (t) { t.el.dataset.on = n; linea(t, n); });
-    radios.forEach(function (r) { var si = r.dataset.for === n; r.setAttribute('aria-checked', String(si)); r.tabIndex = si ? 0 : -1; });
-    if (foco === 'tab') {
-      var r = radios.filter(function (r) { return !panelDe(r).hidden && r.dataset.for === n; })[0];
-      if (r) r.focus({ preventScroll: true });
-    } else if (foco) botones.filter(function (b) { return b.dataset.for === n; })[0].focus({ preventScroll: true });
-    if (n === (pendiente || aud)) return;
-    tip.cambio();
-    // el nombre que pasa a activo se escribe otra vez con las franjas
-    if (!quieto && tabs.some(function (t) { return t.letras[n]; })) {
-      tabAnim = { n: n, t: 0 };
-      tabs.forEach(function (t) { if (t.letras[n]) t.letras[n].escribir(0); });
-    }
-    if (quieto) { aplicar(n); return; }
-    if (n === aud) {                                // vuelve antes de que dé tiempo a cambiar
-      pendiente = null; meta = 1;
-      if (enSitio) { enSitio = null; auds[aud].win.classList.remove('is-sale'); }
-      return;
-    }
-    pendiente = n;
-    // con la ventana del caso a la vista: el scroll no se mueve, la ventana se queda en su sitio (abierta) y su
-    // contenido se va (.25 s); el caso nuevo entra con su orden (dispositivo, texto, anillos). Más arriba (en la
-    // frase), los textos se borran y se reescriben y la ventana se cierra en línea y se abre.
-    var w = auds[aud].win.getBoundingClientRect();
-    if (w.top < M.vh * .7 && w.bottom > M.vh * .3) { enSitio = { t: 0 }; auds[aud].win.classList.add('is-sale'); }
-    else meta = 0;
+    if (foco) botones.filter(function (b) { return b.dataset.for === n; })[0].focus({ preventScroll: true });
+    if (cambio) { siguiente = n; return; }                  // a media transición: cuando acabe
+    if (n === aud) return;
+    if (quieto || reduce) { if (listas) vaciar(auds[aud]); aplicar(n); return; }
+    var dir = n === 'nl' ? 1 : -1, sal = auds[aud], ent = auds[n];
+    cambio = { n: n };
+    sal.panel.style.setProperty('--pq-dir', dir);
+    sal.panel.classList.add('is-sale');
+    setTimeout(function () {
+      vaciar(sal);
+      sal.panel.classList.remove('is-sale');
+      ent.panel.style.setProperty('--pq-dir', dir);
+      ent.panel.classList.add('is-entra');                 // fuera, al otro lado, sin transición
+      ent.completar = true;                                // lo que ya tendría empezado entra escrito (no a medias)
+      aplicar(n);
+      void ent.panel.offsetWidth;                          // se coloca antes de entrar
+      requestAnimationFrame(function () {
+        ent.panel.classList.remove('is-entra');            // entra (.8 s)
+        setTimeout(function () {
+          cambio = null;
+          var otro = siguiente; siguiente = null;
+          if (otro && otro !== aud) elegir(otro);
+          else botones.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.for === aud)); });
+        }, 800);
+      });
+    }, 400);
   }
   botones.forEach(function (b) { b.addEventListener('click', function () { elegir(b.dataset.for); }); });
-  radios.forEach(function (r) { r.addEventListener('click', function () { elegir(r.dataset.for); }); });
-  tabs.forEach(function (t) {
-    t.el.addEventListener('keydown', function (e) {
-      if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].indexOf(e.key) < 0) return;
-      e.preventDefault();
-      elegir((pendiente || aud) === 'ag' ? 'nl' : 'ag', 'tab');
-    });
-  });
   frase.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    elegir((pendiente || aud) === 'ag' ? 'nl' : 'ag', true);
+    elegir((siguiente || (cambio && cambio.n) || aud) === 'ag' ? 'nl' : 'ag', true);
   });
-
-  /* ---------- la anotación del público en gris ---------- */
-  var tip = (function () {
-    var el = sec.querySelector('.pq-tip'), cabeza = sec.querySelector('.pq-cabeza');
-    var nada = { cambio: function () {}, colocar: function () {} };
-    if (!el || !cabeza) return nada;
-    var texto = el.querySelector('.pq-tip__t'), svg = el.querySelector('.pq-tip__f');
-    var cuerpo = svg.querySelector('.pq-tip__c'), punta = svg.querySelector('.pq-tip__p');
-    var TEXTOS = { nl: '¿Tienes un negocio?<br>Toca aquí', ag: '¿Eres una agencia?<br>Toca aquí' };
-    var para = null, salto = null;
-    texto.addEventListener('click', function () { if (para) elegir(para); });
-
-    // los rectángulos de cada línea de texto de un nodo, relativos a la cabeza. Solo los nodos de texto: un
-    // Range sobre el elemento devuelve también la caja entera de cada botón (en móvil, todo el ancho)
-    function lineas(nodo, c) {
-      var out = [], r = document.createRange(), tw = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT), t;
-      while ((t = tw.nextNode())) {
-        if (!t.textContent.trim()) continue;
-        r.selectNodeContents(t);
-        [].forEach.call(r.getClientRects(), function (q) {
-          if (q.width > 1 && q.height > 1) out.push({ l: q.left - c.left, t: q.top - c.top, r: q.right - c.left, b: q.bottom - c.top });
-        });
-      }
-      return out;
-    }
-    // -1 si la caja no toca el texto de la frase; si lo toca, el borde derecho de lo que toca
-    function choca(caja, texto) {
-      var m = -1;
-      texto.forEach(function (q) { if (caja.l < q.r + 10 && caja.r > q.l - 10 && caja.t < q.b && caja.b > q.t) m = Math.max(m, q.r); });
-      return m;
-    }
-    function colocar() {
-      var b = botones.filter(function (k) { return k.getAttribute('aria-pressed') === 'false'; })[0];
-      if (!b) return;
-      para = b.dataset.for;
-      texto.innerHTML = TEXTOS[para] || '';
-      var c = cabeza.getBoundingClientRect(), W = c.width;
-      var todo = lineas(frase, c), suyas = lineas(b, c);
-      if (!suyas.length) return;
-      // la primera línea de la palabra (arriba y, en ella, la de la izquierda)
-      var pri = suyas.reduce(function (a, q) { return q.t < a.t - 2 || (Math.abs(q.t - a.t) <= 2 && q.l < a.l) ? q : a; });
-      var ult = suyas.reduce(function (a, q) { return q.t > a.t + 2 || (Math.abs(q.t - a.t) <= 2 && q.l < a.l) ? q : a; });
-      var yT = pri.t + (pri.b - pri.t) * .2;            // a la altura de lo alto de las mayúsculas
-      // la frase va 36 px por encima de la punta (o por debajo); se aparta a la derecha de lo que toque y, si hace falta, se estrecha
-      function prueba(T, x, abajo, aire) {
-        aire = aire || 36;
-        texto.style.maxWidth = '';
-        for (var i = 0; i < 5; i++) {
-          var w = texto.offsetWidth, h = texto.offsetHeight;
-          var caja = abajo ? { l: x, r: x + w, t: T.y + aire, b: T.y + aire + h } : { l: x, r: x + w, t: T.y - aire - h, b: T.y - aire };
-          var m = choca(caja, todo);
-          if (m < 0 && caja.r <= W + 1 && caja.t >= -h) return { T: T, x: x, y: caja.t, h: h, abajo: abajo };
-          if (m >= 0) x = Math.ceil(m + 14);
-          if (x + w > W + 1) { if (W - x < 96) return null; texto.style.maxWidth = Math.floor(W - x) + 'px'; }
-        }
-        return null;
-      }
-      // en móvil, siempre encima de la palabra
-      var P = (window.innerWidth > 860 && prueba({ x: pri.r + 3, y: yT }, pri.r + 24)) ||   // arriba a la derecha
-              prueba({ x: pri.l + Math.min(28, (pri.r - pri.l) * .2), y: yT }, pri.l) ||      // encima, alineada a su izquierda
-              prueba({ x: pri.l + Math.min(28, (pri.r - pri.l) * .2), y: yT }, pri.l, false, 20) ||   // encima, más pegada (titular grande: no pisa la línea de arriba)
-              // pantallas muy estrechas (320 px), donde la línea de encima llena el ancho: debajo, la flecha sube a la palabra
-              prueba({ x: ult.l + Math.min(28, (ult.r - ult.l) * .2), y: ult.b - (ult.b - ult.t) * .2 }, ult.l, true);
-      if (!P) { el.classList.remove('is-lista'); return; }
-      texto.style.transform = 'translate3d(' + Math.round(P.x) + 'px,' + Math.round(P.y) + 'px,0)';
-
-      // la flecha: sale de la frase (por debajo o, si va debajo de la palabra, por encima) y entra en la palabra
-      var S = { x: P.x + 14, y: P.abajo ? P.y - 4 : P.y + P.h + 4 }, T = P.T;
-      var c1 = { x: S.x, y: S.y + (T.y - S.y) * .75 }, c2 = { x: T.x + (S.x - T.x) * .5, y: T.y };
-      var ox = Math.min(S.x, T.x) - 10, oy = Math.min(S.y, T.y) - 8, an = Math.abs(S.x - T.x) + 20, al = Math.abs(T.y - S.y) + 16;
-      var p = function (q) { return (q.x - ox).toFixed(1) + ' ' + (q.y - oy).toFixed(1); };
-      cuerpo.setAttribute('d', 'M' + p(S) + 'C' + p(c1) + ' ' + p(c2) + ' ' + p(T));
-      var dx = T.x - c2.x, dy = T.y - c2.y;
-      if (Math.abs(dx) + Math.abs(dy) < 1) { dx = T.x - c1.x; dy = T.y - c1.y; }
-      var L = Math.hypot(dx, dy) || 1, ux = -dx / L, uy = -dy / L, k = Math.cos(.6), s = Math.sin(.6), n = 6.5;
-      var a1 = { x: T.x + n * (ux * k - uy * s), y: T.y + n * (ux * s + uy * k) }, a2 = { x: T.x + n * (ux * k + uy * s), y: T.y + n * (-ux * s + uy * k) };
-      punta.setAttribute('d', 'M' + p(a1) + 'L' + p(T) + 'L' + p(a2));
-      svg.setAttribute('viewBox', '0 0 ' + an.toFixed(1) + ' ' + al.toFixed(1));
-      svg.setAttribute('width', an.toFixed(1)); svg.setAttribute('height', al.toFixed(1));
-      svg.style.transform = 'translate3d(' + Math.round(ox) + 'px,' + Math.round(oy) + 'px,0)';
-      el.classList.add('is-lista');
-    }
-    function cambio() {
-      // salta a la otra palabra con un fundido (.3 s) y cambia su texto
-      el.classList.add('is-fuera');
-      clearTimeout(salto);
-      salto = setTimeout(function () { colocar(); el.classList.remove('is-fuera'); }, 300);
-    }
-    // la flecha se dibuja una vez, cuando la frase está a la vista
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return;
-        io.disconnect();
-        (function espera() {
-          el.classList.add('is-dibuja');
-        })();
-      }, { threshold: .6 });
-      io.observe(frase);
-    } else el.classList.add('is-dibuja');
-    return { cambio: cambio, colocar: colocar };
-  })();
 
   /* ---------- el relevo de "¿Para quién?" y el cierre del gris (desde backup-pre-puente) ----------
      El cierre (.pq-fin): un pin de una pantalla + 25vh (el subrayado) + 60vh (el cierre). Se engancha con el
@@ -296,7 +167,7 @@
     if (!caja || !fin) return { medir: function () {} };
     var grande = caja.querySelector('.pq-relevo__g'), chico = caja.querySelector('.pq-relevo__t'), banda = caja.querySelector('.pq-relevo__banda');
     var gris = fin.querySelector('.pq-fin__gris'), pin = fin.querySelector('.pq-fin__pin'), lin = fin.querySelector('.pq-fin__l');
-    var audsEl = sec.querySelector('.pq-auds'), ondas = document.getElementById('ondas');
+    var ondas = document.getElementById('ondas');
     var pon = {
       g: escritor(grande, 'transform'), gO: escritor(grande, 'opacity'), cO: escritor(chico, 'opacity'),
       bO: escritor(banda, 'opacity'), cajaO: escritor(caja, 'opacity'),
@@ -420,6 +291,9 @@
     els.forEach(function (e) { e.style.minHeight = ''; });
     var alto = Math.max.apply(null, els.map(function (e) { return e.offsetHeight; }));
     els.forEach(function (e) { e.style.minHeight = alto + 'px'; });
+    // .pq-auds, del alto del público más alto: al cambiar, la sección no crece ni encoge
+    audsEl.style.minHeight = '';
+    audsEl.style.minHeight = Math.max.apply(null, Object.keys(auds).map(function (k) { return auds[k].panel.offsetHeight; })) + 'px';
   }
   // los sticky de lectura: centrados en lo que queda bajo la franja del título fijo (64 px de cabecera + 44)
   function fijar() {
@@ -431,9 +305,8 @@
       var A = auds[k];
       if (A.talk) A.talk.style.top = libre(A.talk.offsetHeight) + 'px';
       if (A.caso) {
-        var tab = A.caso.querySelector('.pq-tab'), th = tab ? tab.offsetHeight : 0;
         A.caso.style.top = libre(A.caso.offsetHeight) + 'px';
-        A.fin = libre(A.caso.offsetHeight) + th;             // donde se queda la ventana: ahí termina de abrirse
+        A.fin = libre(A.caso.offsetHeight);                  // donde se queda la ventana: ahí termina de abrirse
       }
       A.winH = A.win.offsetHeight;
     });
@@ -450,15 +323,10 @@
   }
   function medir() {
     igualar();
-    tip.colocar();
     M.vh = window.innerHeight;
     fijar();
     posiciones();
     if (listas) Object.keys(auds).forEach(function (k) { auds[k].bloques.forEach(function (b) { b.b.ordenar(); }); });
-    tabs.forEach(function (t) {
-      Object.keys(t.letras).forEach(function (k) { t.letras[k].ordenar(); if (!tabAnim || tabAnim.n !== k) t.letras[k].escribir(1); });
-      linea(t, pendiente || aud);
-    });
   }
 
   /* ---------- montar las letras (en reposo) ---------- */
@@ -478,63 +346,41 @@
         d.ponB('0'); d.ponArco(C + 'px');
       });
     });
-    tabs.forEach(function (t) {
-      $$('.pq-tab__t', t.el).forEach(function (el) {
-        var b = new R.Bloque({ el: el, W: 3 });
-        b.partir(); b.ordenar(); b.escribir(1);
-        t.letras[el.parentNode.dataset.for] = b;
-      });
-    });
     medir();
   }
 
   /* ---------- el bucle ---------- */
-  var sucio = true, ultimaY = null, o = 0, oMeta = 0, ot = 0, otMeta = 0, cuenta = null, enSitio = null;
+  var sucio = true, ultimaY = null, o = 0, oMeta = 0, cuenta = null;
   function vuelta(t, dms) {
     if (document.hidden || quieto || !listas) return;
     var dt = Math.min(.1, (dms || 16.7) / 1000);
     var y = scrollY();
     var A = auds[aud];
-    var anima = pendiente !== null || swap !== meta || cuenta !== null || tabAnim !== null || enSitio !== null ||
-      Math.abs(oMeta - o) > 1e-4 || Math.abs(otMeta - ot) > 1e-4 || (A.fase >= 0 && A.fase < 3);
+    var anima = cambio !== null || cuenta !== null || Math.abs(oMeta - o) > 1e-4 || (A.fase >= 0 && A.fase < 3);
     var cerca = M.top - y < M.vh * 1.2 && M.top + M.alto - y > -M.vh * .2;
     if (!cerca && !anima && !sucio) return;
     if (!sucio && !anima && y === ultimaY) return;
     ultimaY = y; sucio = false;
-
-    // el cambio de público, más arriba: borrar deprisa (.35 s), cambiar, escribir otra vez (.8 s)
-    if (swap > meta) swap = Math.max(meta, swap - dt / .35);
-    else if (swap < meta) swap = Math.min(meta, swap + dt / .8);
-    var cambia = pendiente && (enSitio ? (enSitio.t += dt) >= .25 : swap <= 0);
-    if (cambia) {
-      // el que sale, borrado del todo: sus letras a medio cruzar llevan visibility: visible y se verían en el panel oculto
-      A.bloques.forEach(function (b) { b.b.escribir(0); b.lleno = false; if (b.flecha) b.flecha('0'); if (b.linea) b.linea('0'); });
-      reiniciar(A);
-      var quieta = !!enSitio;
-      enSitio = null;
-      aplicar(pendiente); meta = 1;
-      A = auds[aud];
-      // con la ventana a la vista: el caso nuevo, ya abierto en el mismo sitio (sin la línea); su orden empieza ya
-      if (quieta) { o = oMeta = 1; reiniciar(A); }
-    }
 
     var vh = M.vh;
     // los textos: empiezan con su arriba al 98 % de la pantalla (la respuesta, al 94 %) y terminan al 70 %. Una vez
     // completos se quedan completos; solo se deshacen si el bloque vuelve a bajar del punto en que empezó.
     A.bloques.forEach(function (b) {
       var arr = b.top - y, raw = cl((vh * b.start - arr) / (vh * (b.start - .7)));
+      if (A.completar && raw > 0) b.lleno = true;
       if (b.lleno) { if (raw <= 0) b.lleno = false; } else if (raw >= 1) b.lleno = true;
-      var P = Math.min(swap, b.lleno ? 1 : raw);
+      var P = b.lleno ? 1 : raw;
       b.b.escribir(P);
       if (b.flecha) { var f = cl((P - .82) / .18); b.flecha((f * f * (3 - 2 * f)).toFixed(3)); }
       if (b.linea) b.linea(io(cl((P - .6) / .4)).toFixed(3));
     });
 
+    A.completar = false;
     // la ventana: la línea aparece cuando su arriba entra por abajo y termina de abrirse al llegar a donde se queda
     // quieta (centrada): se abre entera a la vista. La línea cruza (la) y se abre (lb).
     // termina un 8 % de pantalla antes de engancharse: con el suavizado, ya está abierta del todo al quedarse quieta
     var wTop = A.winTop - y, abre = cl((vh - wTop) / Math.max(1, vh - A.fin - vh * .08));
-    oMeta = Math.min(swap, abre);
+    oMeta = abre;
     o += (oMeta - o) * (1 - Math.exp(-dt * 12));
     if (Math.abs(oMeta - o) <= 1e-4) o = oMeta;
     var la = io(cl(o / .3)), lb = io(cl((o - .24) / .76));
@@ -552,21 +398,7 @@
       if (A.fase === 2 && (!A.anillos.length || A.contado)) A.fase = 3;
       if (A.fase === 2 && A.ve70 && !A.contado) { A.contado = true; cuenta = { t: 0, A: A }; A.fase = 3; }
     }
-    if (o < .02 && !pendiente) reiniciar(A);     // cerrada del todo (al volver a subir): el orden, otra vez
-
-    // la pestaña: aparece al terminar de abrirse la ventana (por el scroll, no por el cambio: mientras la
-    // ventana se cierra para cambiar de caso, se queda)
-    otMeta = abre;
-    ot += (otMeta - ot) * (1 - Math.exp(-dt * 8));
-    if (Math.abs(otMeta - ot) <= 1e-4) ot = otMeta;
-    var rv = cl((ot - .9) / .1); rv = rv * rv * (3 - 2 * rv);
-    tabs.forEach(function (t) { t.op(rv.toFixed(3)); t.tr(rv >= 1 ? 'none' : 'translate3d(0,' + ((1 - rv) * 6).toFixed(2) + 'px,0)'); });
-    if (tabAnim) {
-      tabAnim.t += dt;
-      var tp = cl(tabAnim.t / .5);
-      tabs.forEach(function (t) { var b = t.letras[tabAnim.n]; if (b) b.escribir(tp); });
-      if (tp >= 1) tabAnim = null;
-    }
+    if (o < .02 && !cambio) reiniciar(A);     // cerrada del todo (al volver a subir): el orden, otra vez
 
     // los anillos: de 0 a su valor (1,1 s, ease-out), uno tras otro (120 ms)
     if (cuenta) {

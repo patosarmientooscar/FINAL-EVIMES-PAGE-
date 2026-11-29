@@ -2,18 +2,21 @@
    para-quien.css — "Con quién trabajamos y nuestro trabajo" (#para-quien,
    desde backup-pre-para-quien; prototipo aprobado Downloads/evimes-para-quien).
    Gris liso, vertical, sin scroll secuestrado.
-   · LA FRASE ES EL INTERRUPTOR: "Somos el estudio de [agencias creativas] y de
-     [negocios locales]." El público activo en tinta; el otro, a .2, se subraya
-     al pasar por encima.
-   · Por público (data-aud): el problema y lo que hacemos (dos columnas), la
-     ventana negra del caso y el cierre. El oculto ([hidden]) sigue maquetado
-     encima del activo, invisible y fuera del flujo: no se ve ni se lee y la
-     sección mide lo del que se ve. js/para-quien.js iguala el alto de las dos
-     columnas (las ventanas empiezan a la misma altura). La ventana avisa a la
-     cabecera (data-nav="dark", js/home.js): sobre ella, cristal oscuro.
-   · La ventana: una línea de 1 px que cruza y se abre (clip-path, js).
-     Agencias: el portátil 3D de Disco (js/trabajo-selecto.js) y sus 4 anillos
-     reales de PageSpeed. Negocios locales: EVIMES Reservas en un iPhone, en
+   · LA FRASE ES EL INTERRUPTOR (desde antes-para-quien-v2, propuesta aprobada
+     Downloads/evimes-para-quien/para-quien-propuesta.html): "Somos el estudio de
+     [agencias creativas] y de [negocios locales]." en minúscula, a la mitad del
+     titular de #lateral. El activo, en tinta con un subrayado naranja que se
+     dibuja de izquierda a derecha; el otro, en gris, con un subrayado corto al
+     pasar. Es el único interruptor (sin nota ni pestañas).
+   · Por público (data-aud): el problema (pequeño, gris, columna estrecha) y lo
+     que hacemos (grande, negrita, con el final en naranja), la ficha del caso
+     (gris muy oscuro #141519: el negro de verdad empieza en #como) y el cierre.
+     El oculto ([hidden]) sigue maquetado encima del activo, invisible; .pq-auds
+     mide lo del más alto (js): cambiar no mueve nada. Al cambiar, el contenido
+     se desliza de lado (.is-sale / .is-entra, js/para-quien.js).
+   · La ficha: una línea de 1 px que cruza y se abre (clip-path, js). Agencias:
+     el portátil 3D de Disco (js/trabajo-selecto.js) y sus 4 anillos reales de
+     PageSpeed, en naranja. Negocios locales: EVIMES Reservas en un iPhone, en
      HTML y CSS (datos de ejemplo: una demostración de la interfaz).
    · .pq-vivo (lo pone js/para-quien.js): los estados de partida de las
      animaciones. Sin JS o con movimiento reducido, todo se ve desde el principio.
@@ -23,7 +26,9 @@
   --pq-tinta: #121317;
   --pq-2: rgb(18 19 23 / .64);                  /* cartelas: 5:1 sobre el gris */
   --pq-linea: rgb(18 19 23 / .14);
-  --pq-negro: #141518;                          /* el de la escena 3D del portátil: la ventana y el render, sin costura */
+  --pq-negro: #141519;                          /* la ficha: el fondo del portátil (render y captura); su borde va fundido (máscara) */
+  --pq-or: #ff7a22;
+  --pq-or-texto: #cc560c;                       /* el naranja para texto sobre el gris: 3,3:1 (texto grande); #ff7a22 da 2,2 */
   --pq-claro: #ecebe7;
   --pq-ease: cubic-bezier(.2, .75, .15, 1);
   position: relative;                           /* sin z-index: el contenido, bajo #lateral (2) y las ondas (5) */
@@ -34,18 +39,18 @@
   color: var(--pq-tinta);
   font-family: "Schibsted Lateral", var(--font-text);
 }
-/* el tramo del cierre (desde backup-pre-puente): pin de una pantalla + 25vh (el subrayado se alarga) + 60vh (el
+/* el tramo del cierre (desde backup-pre-puente): pin de una pantalla + 35vh (el subrayado se alarga) + 60vh (el
    gris se cierra). #como (css/como.css) sube por detrás todo el tramo: empieza donde empieza el pin. */
-.inicio { --pq-tramo: 85vh; --pq-fin: calc(100vh + var(--pq-tramo)); }
+.inicio { --pq-tramo: 95vh; --pq-fin: calc(100vh + var(--pq-tramo)); }   /* 35vh el subrayado (el aire entre el CTA y el cierre) + 60vh el cierre */
 @supports (height: 100lvh) { .inicio { --pq-fin: calc(100lvh + var(--pq-tramo)); } }
 .pq :where(h3, p, ul, small) { margin: 0; }
 .pq :focus-visible { outline: 2px solid var(--pq-tinta); outline-offset: 4px; }
-.pq-switch, .pq-talk p, .pq-info__h, .pq-cta { font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; }
+.pq-switch, .pq-info__h, .pq-cta { font-weight: 800; letter-spacing: -.035em; }
 
 /* ---------- la frase es el interruptor ---------- */
 .pq-cabeza { position: relative; }
-/* la misma escala que el titular de #lateral (css/lateral.css: .is-viva .lat-h) */
-.pq-switch { font-size: min(clamp(64px, 11.2vw, 200px), (100svh - 230px) / 4); line-height: .98; }
+/* la mitad del titular de #lateral: unas tres líneas en escritorio */
+.pq-switch { max-width: 15ch; font-size: clamp(2.2rem, 1.2rem + 4.2vw, 5.4rem); line-height: .98; text-wrap: balance; }
 .pq-aud {
   position: relative;
   margin: 0;
@@ -55,65 +60,33 @@
   background: none;
   font: inherit;
   letter-spacing: inherit;
-  text-transform: inherit;
   text-align: left;
-  color: rgb(18 19 23 / .2);
+  white-space: nowrap;
+  color: rgb(18 19 23 / .5);                    /* el otro público: 3,3:1 (texto grande) */
   cursor: pointer;
-  transition: color .6s var(--pq-ease);
+  transition: color .45s var(--pq-ease);
   -webkit-tap-highlight-color: transparent;
 }
 .pq-aud[aria-pressed="true"] { color: var(--pq-tinta); cursor: default; }
+/* el subrayado: naranja y entero en el activo (se dibuja de izquierda a derecha); corto y gris al pasar por el otro */
 .pq-aud::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: .04em;
-  height: .06em;
+  bottom: .02em;
+  height: .07em;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .6s var(--pq-ease);
+  transition: transform .6s var(--pq-ease), background-color .3s var(--pq-ease);
 }
+.pq-aud[aria-pressed="true"]::after { background: var(--pq-or); transform: scaleX(1); }
 @media (hover: hover) {
-  .pq-aud[aria-pressed="false"]:hover { color: rgb(18 19 23 / .45); }
-  .pq-aud[aria-pressed="false"]:hover::after { transform: scaleX(1); }
+  .pq-aud[aria-pressed="false"]:hover { color: rgb(18 19 23 / .72); }
+  .pq-aud[aria-pressed="false"]:hover::after { transform: scaleX(.35); }
 }
-.pq-aud:focus-visible { outline-offset: 6px; }
-/* la anotación del público en gris (js/para-quien.js la coloca y traza la flecha; la frase también cambia de público) */
-.pq-tip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: 0;
-  height: 0;
-  color: #ff7a22;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .3s var(--pq-ease);
-}
-.pq-tip.is-lista { opacity: 1; }
-.pq-tip.is-lista.is-fuera { opacity: 0; }
-.pq-tip__t {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: max-content;
-  font: 500 12px / 1.35 var(--font-text);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-}
-.pq-tip:not(.is-lista) .pq-tip__t, .pq-tip.is-fuera .pq-tip__t { pointer-events: none; }
-.pq-tip__f { position: absolute; top: 0; left: 0; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-/* la flecha se dibuja una vez al entrar la sección en pantalla (.6 s: el trazo y después la punta) */
-.pq-tip__f path { stroke-dasharray: 1 3; stroke-dashoffset: 1.02; }
-.pq-tip.is-dibuja .pq-tip__c { stroke-dashoffset: 0; transition: stroke-dashoffset .45s cubic-bezier(.65, 0, .35, 1); }
-.pq-tip.is-dibuja .pq-tip__p { stroke-dashoffset: 0; transition: stroke-dashoffset .15s cubic-bezier(.2, .75, .15, 1) .45s; }
+.pq-aud:focus-visible { outline-offset: 6px; border-radius: 4px; }
 
 /* ---------- el relevo de "¿Para quién?" (fijo a la pantalla; js/para-quien.js lo mueve) ---------- */
 .pq-relevo { position: fixed; top: 0; left: 0; right: 0; z-index: 6; height: 0; pointer-events: none; visibility: hidden; }
@@ -160,7 +133,7 @@
    contenido). El contenido (.pq-auds, z 2) va por encima del pin (z 1), con el gris del fondo, y se queda quieto
    mientras dura: el subrayado del CTA pasa a ser .pq-fin__l (mismo sitio y grosor), que se alarga a todo el
    ancho; después el gris se cierra hacia ella. El contenido se desvanece al empezar a cerrarse. */
-.pq-fin { position: relative; height: var(--pq-fin); margin: calc(-50vh - clamp(19px, 2.7vw, 50px)) calc(-1 * var(--pq-g)) 0; pointer-events: none; }
+.pq-fin { position: relative; height: var(--pq-fin); margin: calc(-50vh - clamp(17px, 2.1vw, 38px)) calc(-1 * var(--pq-g)) 0; pointer-events: none; }
 .pq-vivo .pq-auds { z-index: 2; }
 .pq-cerrando .pq-auds { pointer-events: none; }
 .pq-fijo .pq-cta::after { visibility: hidden; }          /* enganchado: el subrayado lo lleva el pin */
@@ -174,21 +147,26 @@
 .pq:not(.pq-vivo) { --pq-fin: 0px; padding-bottom: clamp(90px, 14vh, 150px); }
 .pq:not(.pq-vivo) .pq-fin { display: none; }
 
-/* las ondas: en el aire de debajo de la frase, a la derecha (la frase ocupa casi todo el ancho) */
-.pq-ondas { position: absolute; top: calc(100% + 8px); right: 0; width: min(30vw, 460px); height: clamp(90px, 16vh, 170px); pointer-events: none; }
+/* las ondas: en el aire a la derecha de la frase (la frase ocupa algo más de la mitad del ancho) */
+.pq-ondas { position: absolute; top: 0; bottom: 0; right: 0; width: min(36vw, 520px); pointer-events: none; }
 
 /* ---------- los dos públicos, en el mismo sitio ----------
    El oculto sigue maquetado (se mide y se ordenan sus letras), pero fuera del flujo e invisible: la
    sección mide lo del público que se ve (sin hueco bajo el más corto). El cambio de alto queda por
    debajo de lo que se está leyendo: el scroll no se mueve. */
 .pq-auds { position: relative; }
-.pq-aud-panel { min-width: 0; }
-.pq .pq-aud-panel[hidden] { display: block !important; position: absolute; top: 0; left: 0; right: 0; visibility: hidden; }
+.pq-aud-panel { display: flow-root; min-width: 0; }   /* el margen de arriba de .pq-talk, dentro: visible (en el flujo) y oculto (absoluto) miden igual */
+.pq .pq-aud-panel[hidden] { display: flow-root !important; position: absolute; top: 0; left: 0; right: 0; visibility: hidden; }
 /* sin JS no hay interruptor: los dos, uno debajo del otro */
 .pq:not(.pq-viva) .pq-aud-panel[hidden] { position: static; visibility: visible; }
+/* el cambio de público se desliza de lado (js/para-quien.js; --pq-dir: 1 hacia "negocios locales", -1 de vuelta):
+   el que sale se va con un fundido (.4 s) y el nuevo entra desde el otro lado (.8 s, ease-out). Solo transform y opacidad. */
+.pq-vivo .pq-aud-panel { transition: transform .8s cubic-bezier(.16, 1, .3, 1), opacity .6s cubic-bezier(.16, 1, .3, 1); }
+.pq-vivo .pq-aud-panel.is-sale { opacity: 0; transform: translate3d(calc(var(--pq-dir, 1) * -7%), 0, 0); transition-duration: .4s, .32s; transition-timing-function: cubic-bezier(.55, 0, .7, .3); }
+.pq-vivo .pq-aud-panel.is-entra { opacity: 0; transform: translate3d(calc(var(--pq-dir, 1) * 7%), 0, 0); transition: none; }
 
-/* ---------- el problema y lo que hacemos ---------- */
-.pq-talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 96px); margin-top: clamp(90px, 16vh, 170px); }
+/* ---------- el problema y lo que hacemos: una conversación, sin mayúsculas ---------- */
+.pq-talk { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 96px); align-items: start; margin-top: clamp(72px, 12vh, 140px); }
 .pq-talk small {
   display: block;
   margin-bottom: 18px;
@@ -199,8 +177,9 @@
   text-transform: uppercase;
   color: var(--pq-2);
 }
-.pq-talk p { max-width: 22ch; font-size: clamp(22px, 2.5vw, 42px); line-height: 1.02; text-wrap: balance; }   /* unos 22 caracteres por línea: se lee de un vistazo */
-.pq-talk__pro p { color: rgb(18 19 23 / .58); }      /* el problema, apagado (4:1, texto grande) */
+.pq-talk__pro p { max-width: 26ch; font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); font-weight: 400; line-height: 1.4; color: rgb(18 19 23 / .64); }   /* 5:1 */
+.pq-talk__ans p { max-width: 22ch; font-size: clamp(1.7rem, 1.1rem + 2.1vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -.028em; text-wrap: balance; }
+.pq-talk__ans em, .pq-talk__ans .sw--em .m { font-style: normal; color: var(--pq-or-texto); }
 
 /* ---------- el ritmo de lectura (desde backup-pre-ritmo; solo con .pq-vivo) ----------
    El problema y lo que hacemos: ya escritos, se quedan quietos (sticky, centrados bajo la franja del título) 50vh.
@@ -212,67 +191,15 @@
 .pq-vivo .pq-caso-pista::after { height: 70vh; }
 .pq-vivo .pq-caso { position: sticky; }
 
-/* ---------- la pestaña del caso (desde backup-pre-pestana; sustituye al interruptor pequeño) ----------
-   Una solapa negra pegada al borde de arriba de la ventana, a su izquierda: las dos son una sola forma. Una en
-   cada panel, en el mismo sitio (los .pq-talk se igualan de alto): al cambiar de público no se mueve.
-   Sincronizada con la frase (js/para-quien.js): punto naranja en la activa, línea naranja de 1 px que se desliza
-   (.45 s) y las letras del nombre que pasa a activo con las franjas de los titulares (.5 s). Se revela al
-   terminar de abrirse la ventana (fundido + 6 px) y se queda mientras la ventana se cierra para cambiar. */
-.pq-tab {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  width: fit-content;
-  height: 44px;
-  padding: 0 18px;
-  background: var(--pq-negro);                  /* el negro de la ventana (#141518): sin costura */
-  font: 600 12px / 1.2 var(--font-text);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.pq-tab__b {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  white-space: nowrap;
-  color: rgb(236 235 231 / .38);
-  cursor: pointer;
-  transition: color .35s var(--pq-ease);
-  -webkit-tap-highlight-color: transparent;
-}
-.pq-tab__b[aria-checked="true"] { color: var(--pq-claro); cursor: default; }
-@media (hover: hover) { .pq-tab__b[aria-checked="false"]:hover { color: rgb(236 235 231 / .7); } }
-.pq .pq-tab__b:focus-visible { outline: 1px solid #ecebe7; outline-offset: 3px; }
-.pq-tab__p { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff7a22; opacity: 0; transform: scale(.4); transition: opacity .35s var(--pq-ease), transform .35s var(--pq-ease); }
-.pq-tab__b[aria-checked="true"] .pq-tab__p { opacity: 1; transform: none; }
-.pq-tab__t { display: inline-block; }
-.pq-tab__sep { display: flex; align-items: center; margin: 0 14px; color: rgb(236 235 231 / .2); }
-/* la línea: 100 px escalados al ancho de la opción activa (solo transform) */
-.pq-tab__l { position: absolute; z-index: 1; left: 0; bottom: 0; width: 100px; height: 1px; background: #ff7a22; transform-origin: 0 0; transform: scaleX(0); transition: transform .45s var(--pq-ease); pointer-events: none; }
-.pq-tab::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .2; background: url("../assets/onda/grano.png") 0 0 / 200px 200px repeat; }
-.pq-tab .sc .s2 { color: var(--pq-claro); }   /* la franja del medio, clara (la tinta no se vería en el negro) */
-/* las letras ya escritas llevan visibility: visible en línea: en el panel oculto no deben verse */
-.pq .pq-aud-panel[hidden] .pq-tab .sc > * { visibility: hidden !important; }
-.pq-tab + .pq-window { margin-top: 0; }
-.pq-vivo .pq-tab { opacity: 0; transform: translate3d(0, 6px, 0); }
-/* sin JS no hay pestaña (los dos públicos se ven uno debajo del otro) */
-.pq:not(.pq-viva) .pq-tab { display: none; }
-
 /* ---------- la ventana del caso ---------- */
 .pq-window {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: auto minmax(0, 1fr);
   align-items: center;
-  align-content: center;
-  gap: clamp(24px, 4vw, 72px);
+  column-gap: clamp(24px, 4vw, 72px);
+  row-gap: 0;
   /* cabe entera en la pantalla, bajo la franja del título fijo (108 px) y con su pestaña (44 px): nunca más alta */
   --pq-wmax: min(82svh, 100svh - 64px - env(safe-area-inset-top, 0px) - 44px - 44px - 24px);
   --pq-wpad: clamp(28px, 5vw, 80px);
@@ -284,11 +211,11 @@
   background: var(--pq-negro);
   color: var(--pq-claro);
 }
+/* las etiquetas, arriba de la imagen (en su columna): nunca la pisan */
 .pq-window__tag {
-  position: absolute;
-  top: clamp(20px, 3vw, 36px);
-  left: clamp(28px, 5vw, 80px);
-  right: clamp(28px, 5vw, 80px);
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -297,9 +224,11 @@
   text-transform: uppercase;
   color: rgb(236 235 231 / .6);
 }
-.pq-stage { display: grid; place-items: center; min-width: 0; }
-.pq-stage .ts-card__escena { width: min(100%, (var(--pq-wmax) - 2 * var(--pq-wpad)) * 16 / 11); }   /* el portátil, de alto como mucho lo que cabe */
-.pq-info { min-width: 0; }
+.pq-stage { grid-column: 1; grid-row: 2; display: grid; place-items: center; min-width: 0; min-height: 0; }
+/* el borde del portátil (render y captura), fundido con la ficha: no se ve el recorte */
+.pq-stage .ts-card__escena { -webkit-mask-image: radial-gradient(75% 75% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(75% 75% at 50% 50%, #000 62%, transparent 100%); }
+.pq-stage .ts-card__escena { width: min(100%, (var(--pq-wmax) - 2 * var(--pq-wpad) - 40px) * 16 / 11); }   /* el portátil, de alto como mucho lo que cabe (40: las etiquetas) */
+.pq-info { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-width: 0; padding-left: clamp(24px, 3vw, 48px); border-left: 1px solid rgb(255 255 255 / .07); }
 .pq-info__h { margin-bottom: 22px !important; font-family: inherit; font-variation-settings: normal; font-size: clamp(26px, 2.6vw, 44px); line-height: 1; }
 .pq-info p:not(.pq-info__src) { max-width: 36ch; font: 400 15px / 1.55 var(--font-text); color: rgb(236 235 231 / .7); }
 .pq-info p + p { margin-top: 14px; }
@@ -312,17 +241,17 @@
 /* los 4 datos reales de PageSpeed (js/data/pagespeed.js): anillos, el arco de 0 a su valor */
 .pq-psi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); margin-top: 8px !important; padding: 0; list-style: none; }
 .pq-psi__g { display: grid; justify-items: center; align-content: start; gap: 12px; text-align: center; }
-.pq-psi__g svg { grid-area: 1 / 1; width: 100%; max-width: 120px; aspect-ratio: 1; transform: rotate(-90deg); overflow: visible; }
+.pq-psi__g svg { grid-area: 1 / 1; width: clamp(56px, 5.8vw, 92px);   /* fijo: con 100 % la columna de "ACCESIBILIDAD" (sin espacios) lo agrandaba */ aspect-ratio: 1; transform: rotate(-90deg); overflow: visible; }
 .pq-psi__g b { grid-area: 1 / 1; align-self: center; font: 700 clamp(22px, 2.05vw, 30px) / 1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #fff; }
-.pq-psi__g span { font: 500 11px / 1.3 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: rgb(236 235 231 / .62); }
+.pq-psi__g span { font: 500 11px / 1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: rgb(236 235 231 / .62); }
 .pq-psi__pista, .pq-psi__arco { fill: none; stroke-width: 5; }
-.pq-psi__pista { stroke: rgb(255 255 255 / .08); }
-.pq-psi__arco { stroke: #00b8d4; stroke-linecap: round; stroke-dasharray: 339.292; stroke-dashoffset: calc(339.292 * (1 - var(--v, 100) / 100)); }
+.pq-psi__pista { stroke: rgb(255 255 255 / .1); }
+.pq-psi__arco { stroke: var(--pq-or); stroke-linecap: round; stroke-dasharray: 339.292; stroke-dashoffset: calc(339.292 * (1 - var(--v, 100) / 100)); }
 
 /* EVIMES Reservas en un iPhone: todo en --u (1 px con el móvil a 300 px), para que encoja entero */
 .pq-movil { display: flex; align-items: center; gap: clamp(20px, 3vw, 48px); }
 .pq-phone {
-  --w: min(300px, 62vw, (var(--pq-wmax) - 2 * var(--pq-wpad)) * 9 / 19.3);   /* el iPhone, de alto como mucho lo que cabe */
+  --w: min(300px, 62vw, (var(--pq-wmax) - 2 * var(--pq-wpad) - 56px) * 9 / 19.3);   /* el iPhone, de alto como mucho lo que cabe (56: las etiquetas de arriba) */
   --u: calc(var(--w) / 300);
   position: relative;
   flex: none;
@@ -402,8 +331,8 @@
 .pq-cta {
   position: relative;
   display: inline-block;
-  margin-top: clamp(80px, 14vh, 150px);
-  font-size: clamp(40px, 5.7vw, 104px);         /* así "¿Qué necesita tu negocio?" y su flecha caben en una línea desde 861 px */
+  margin-top: clamp(112px, 18vh, 200px);         /* más aire entre la ficha y el CTA: el CTA hace de separador */
+  font-size: clamp(36px, 4.4vw, 80px);         /* así "¿Qué necesita tu negocio?" y su flecha caben en una línea desde 861 px */
   line-height: .95;
   color: var(--pq-tinta);
   text-decoration: none;
@@ -427,40 +356,36 @@
 .pq-vivo .pq-window.is-sube .pq-stage { transform: none; }
 .pq-vivo .pq-info { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity .6s var(--pq-ease), transform .6s var(--pq-ease); }
 .pq-vivo .pq-window.is-info .pq-info { opacity: 1; transform: none; }
-/* al cambiar de caso con la ventana a la vista: se queda en su sitio y su contenido se va (.25 s) */
-.pq-vivo .pq-window.is-sale .pq-stage, .pq-vivo .pq-window.is-sale .pq-info { opacity: 0; transition: opacity .25s var(--pq-ease); }
 .pq-vivo .pq-cta__arr svg { opacity: 0; }
 
 @media (max-width: 860px) {
   .pq { padding-top: clamp(130px, 20vh, 180px); }
-  /* la escala del titular de #lateral en móvil, sin que "CREATIVAS" (5,7 em) se salga */
-  .pq-switch { font-size: min(17vw, (100svh - 190px) / 4, (100vw - 2 * var(--pq-g)) / 5.8); }
-  .pq-tip__t { font-size: 11px; }
-  .pq-ondas { top: calc(100% + 4px); right: 0; width: 56vw; height: clamp(84px, 16vh, 120px); }
+  .pq-switch { max-width: none; font-size: min(10.4vw, 3.4rem); }
+  .pq-ondas { top: calc(100% + 4px); bottom: auto; right: 0; width: 56vw; height: clamp(84px, 16vh, 120px); }
   .pq-talk { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .pq-window { --pq-wpad: 20px; grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: 0; padding: 56px 20px 24px; }
+  .pq-window { --pq-wpad: 20px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; min-height: 0; padding: 20px 20px 24px; }
+  .pq-window__tag, .pq-stage, .pq-info { grid-column: 1; grid-row: auto; }
+  .pq-info { padding: 18px 0 0; border-left: 0; border-top: 1px solid rgb(255 255 255 / .07); }
   .pq-vivo .pq-talk-pista::after, .pq-vivo .pq-caso-pista::after { height: 40vh; }
   /* en móvil, la información va debajo del dispositivo: el dispositivo, con el alto que le deja */
-  .pq-stage .ts-card__escena { width: min(100%, (var(--pq-wmax) - 80px - 380px) * 16 / 11); }   /* 380: el nombre, los anillos en 2 × 2 y los enlaces */
+  .pq-stage .ts-card__escena { width: min(100%, (var(--pq-wmax) - 80px - 300px) * 16 / 11); }   /* 300: las etiquetas, el nombre, los anillos en fila y los enlaces */
   .pq-phone { --w: min(62vw, (var(--pq-wmax) - 80px - 270px) * 9 / 19.3); }
   .pq-info p:not(.pq-info__src) { font-size: 14px; line-height: 1.5; }
   .pq-info__h { margin-bottom: 12px !important; }
   .pq-info__src { margin-top: 14px !important; }
   .pq-info__links { margin-top: 16px; }
-  /* la pestaña, a todo el ancho de la ventana: las dos opciones a partes iguales */
-  .pq-tab { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; padding: 0 10px; font-size: 11px; letter-spacing: .1em; }
-  .pq-tab__b { justify-content: center; gap: 6px; white-space: normal; text-align: center; }
-  .pq-tab__sep { margin: 0 6px; }
-  .pq-window__tag { left: 20px; right: 20px; flex-wrap: wrap; row-gap: 6px; font-size: 11px; letter-spacing: .12em; }
+  .pq-window__tag { flex-wrap: wrap; row-gap: 6px; font-size: 11px; letter-spacing: .12em; }
   .pq-movil { gap: 16px; }
   .pq-appicon { width: 64px; }
-  /* los anillos en 2 × 2, más pequeños: la ventana entera cabe en la pantalla y las etiquetas siguen a 11 px */
-  .pq-psi { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; column-gap: 12px; max-width: 300px; }
+  /* los cuatro anillos en una fila; las etiquetas a 11 px, en minúscula y sin espaciado (en mayúscula no cabían) */
+  .pq-psi { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 8px; }
   .pq-psi__g { gap: 8px; }
-  .pq-psi__g svg { max-width: 72px; }
-  .pq-psi__g b { font-size: 18px; }
+  .pq-psi__g svg { width: min(64px, 100%); }
+  .pq-psi__g b { font-size: 16px; }
+  .pq-psi__g span { letter-spacing: 0; text-transform: none; font-size: 11px; text-wrap: balance; hyphens: manual; }
+  .pq-talk__ans p { max-width: none; }
+  .pq-cta { margin-top: clamp(80px, 12vh, 120px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pq-aud, .pq-aud::after, .pq-tab__b, .pq-tab__p, .pq-tab__l, .pq-cta::after, .pq-cta__arr, .pq-info__links a, .pq-tip, .pq-tip__f path { transition: none !important; }
-  .pq-tip__f path { stroke-dashoffset: 0; }
+  .pq-aud, .pq-aud::after, .pq-aud-panel, .pq-cta::after, .pq-cta__arr, .pq-info__links a { transition: none !important; }
 }

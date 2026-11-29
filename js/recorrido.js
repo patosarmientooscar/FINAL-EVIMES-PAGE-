@@ -67,9 +67,10 @@
       sr.className = 'sr-only';
       sr.textContent = textos[fila];
       fr.appendChild(sr);
-      function palabra(texto, dibujo) {
+      // marca: la etiqueta de un hijo (p. ej. <em>): sus palabras llevan .sw--em para que el CSS las pinte aparte
+      function palabra(texto, dibujo, marca) {
         var w = document.createElement('span');
-        w.className = dibujo ? 'sw sw--dibujo' : 'sw';
+        w.className = dibujo ? 'sw sw--dibujo' : marca ? 'sw sw--' + marca : 'sw';
         w.setAttribute('aria-hidden', 'true');
         if (dibujo) w.appendChild(dibujo.cloneNode(true)); else w.textContent = texto;
         b.palabras.push({ w: w, texto: texto, dibujo: dibujo, fila: fila });
@@ -79,10 +80,11 @@
         if (nodo.nodeName === 'BR') { fr.appendChild(document.createElement('br')); return; }
         if (nodo.nodeName.toLowerCase() === 'svg') { palabra('', nodo); return; }   // una flecha cuenta como una letra
         // solo los espacios normales separan palabras: el &nbsp; de "150 €" no
+        var marca = nodo.nodeType === 1 ? nodo.nodeName.toLowerCase() : null;
         nodo.textContent.split(/([ \t\n\r]+)/).forEach(function (t) {
           if (!t) return;
           if (/^[ \t\n\r]+$/.test(t)) fr.appendChild(document.createTextNode(' '));
-          else palabra(t);
+          else palabra(t, null, marca);
         });
       });
       el.textContent = '';
