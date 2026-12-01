@@ -8,6 +8,9 @@
      bajan por debajo de ella; los safe-area de los móviles se respetan;
    · debajo, el texto sin 3D (.sala-texto) y el pie. Sin WebGL
      (html.sala-sin-3d) o sin JS, solo el texto.
+   · desde backup-antes-pantallas: sin minimapa ni Volver; la guía solo la primera vez; dos voces (la
+     Schibsted pesada en mayúsculas para los títulos y la misma, normal, para todo lo demás); el naranja,
+     solo para lo activo y lo que se toca; nada de cristal (oscuro sólido); el etalonaje (.sala-grado/.sala-foco).
    JS: js/lab/sala.js
    ========================================================================== */
 /* la Schibsted de la web con todo su eje de peso (el mismo archivo; ver css/lateral.css) */
@@ -40,23 +43,23 @@
 .sala :is(h1, h2), .sala-texto :is(h2, h3) { font-family: "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; font-variation-settings: normal; }
 .sala canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; cursor: grab; }
 .sala canvas.drag { cursor: grabbing; } .sala canvas.hot { cursor: pointer; }
-.sala .top { position: absolute; top: calc(var(--sala-top) + 14px); left: var(--sala-l); right: var(--sala-r); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-.sala .top h1 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-.sala .top h1 span { color: var(--mut); font-weight: 500; }
-.sala .top p { margin: 0; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mut); }
+.sala .top { position: absolute; top: calc(var(--sala-top) + 14px); left: var(--sala-l); pointer-events: none; }   /* la guía, arriba a la izquierda (a la derecha va Farol) */
+.sala .top p { margin: 0; font-size: 13px; font-weight: 500; color: var(--mut); }
+/* la guía ("Qué hay en cada zona" y "Arrastra para mirar"): solo hasta el primer gesto (sala.js pone .guiado) */
+.sala .top > * { transition: opacity .8s ease, transform .8s ease; }
+.sala.guiado .top > * { opacity: 0; transform: translateY(-6px); }
+.sala.guiado .top .sala-leer:focus-visible { opacity: 1; transform: none; }
 .sala .zone { position: absolute; left: var(--sala-l); bottom: calc(96px + var(--sala-bottom)); pointer-events: none; }
-.sala .zone .n { font-size: 11px; letter-spacing: .22em; color: var(--or); font-weight: 700; }
-.sala .zone h2 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 56px); font-weight: 800; line-height: .92; text-transform: uppercase; text-shadow: 0 2px 30px rgba(0, 0, 0, .5); transition: opacity .5s, transform .6s; }
+.sala .zone .n { font-size: 13px; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+.sala .zone h2 { margin: 6px 0 0; max-width: 14ch; font-size: clamp(28px, 4vw, 56px); font-weight: 800; line-height: .94; letter-spacing: -.015em; word-spacing: .14em; text-transform: uppercase; text-wrap: balance; transition: opacity .5s, transform .6s; }
 .sala .zone.out h2, .sala .zone.out .n { opacity: 0; transform: translateY(12px); }
 .sala-nav { position: absolute; left: var(--sala-l); right: var(--sala-r); bottom: calc(24px + var(--sala-bottom)); display: flex; border-top: 1px solid rgba(255, 255, 255, .18); }
-.sala-nav button { flex: 1; background: none; border: 0; color: var(--mut); padding: 14px 0 0; text-align: left; cursor: pointer; position: relative; font: 500 10.5px/1.2 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
-.sala-nav button b { display: block; font-weight: 700; margin-bottom: 5px; }
+.sala-nav button { flex: 1; min-height: 44px; background: none; border: 0; color: var(--mut); padding: 14px 0 0; text-align: left; cursor: pointer; position: relative; font: 500 13px/1.2 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; transition: color .3s; }
+.sala-nav button:hover { color: var(--ink); }
+.sala-nav button b { display: block; font-weight: 500; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
 .sala-nav button::before { content: ''; position: absolute; top: -1px; left: 0; height: 1px; width: 0; background: var(--or); transition: width .8s cubic-bezier(.6, 0, .2, 1); }
 .sala-nav button.on { color: var(--ink); } .sala-nav button.on b { color: var(--or); } .sala-nav button.on::before { width: 100%; }
 .sala-nav button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-.sala .map { position: absolute; right: var(--sala-r); bottom: calc(92px + var(--sala-bottom)); width: 120px; opacity: .92; }
-.sala .map svg { width: 100%; display: block; }
-.sala .map .z { cursor: pointer; pointer-events: all; }
 .sala .load { position: absolute; inset: 0; display: grid; place-items: center; background: #08090b; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--mut); transition: opacity .8s; }
 
 /* "Qué hay en cada zona": al texto de debajo (en móvil la sala no hace scroll: así se llega) */
@@ -66,10 +69,8 @@
   gap: .6em;
   min-height: 44px;
   margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--mut);
   text-decoration: none;
   pointer-events: auto;
@@ -79,48 +80,40 @@
 .sala-leer svg { width: .9em; height: 1em; fill: none; stroke: currentColor; stroke-width: 10; }
 .sala-leer:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-/* ---------- volver y hablar con Farol (desde antes-chat-farol) ----------
-   Los de la sala aprobada, bajo la cabecera de la web: Volver debajo de "Qué hay en cada zona";
-   "Habla con Farol" a la derecha, debajo de la pista (en móvil, abajo, encima de la barra). */
-.sala .back { position: absolute; top: calc(var(--sala-top) + 82px); left: var(--sala-l); display: flex; align-items: center; gap: 8px; min-height: 44px; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 8px 0;
-  font: 700 11px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .2em; text-transform: uppercase; transition: opacity .4s; }
-.sala .back svg { width: 18px; height: 18px; fill: none; stroke: var(--or); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
-.sala .back:hover svg { transform: translateX(-4px); } .sala .back[hidden] { display: none; }
-.sala .ask { position: absolute; top: calc(var(--sala-top) + 44px); right: var(--sala-r); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px; cursor: pointer;
-  background: #f7f5f1; color: #16130f; border: 0; font: 700 12px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .02em; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); transition: opacity .4s, transform .4s; }
-.sala .ask i { width: 8px; height: 8px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 4px rgba(255, 122, 34, .2); }
+/* ---------- "Habla con Farol": oscuro y con borde, a la derecha bajo la cabecera; está ahí sin mandar ---------- */
+.sala .ask { position: absolute; top: calc(var(--sala-top) + 14px); right: var(--sala-r); display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px 0 14px; border-radius: 999px; cursor: pointer;
+  background: #121316; color: var(--ink); border: 1px solid rgba(255, 255, 255, .16); font: 500 13px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; transition: opacity .4s, transform .4s, border-color .3s; }
+.sala .ask i { width: 7px; height: 7px; border-radius: 50%; background: rgba(241, 239, 234, .7); transition: background .3s; }
+.sala .ask:hover { border-color: rgba(255, 255, 255, .34); } .sala .ask:hover i { background: var(--or); }
 .sala .ask.out { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-.sala .back:focus-visible, .sala .ask:focus-visible { outline: 2px solid var(--or); outline-offset: 4px; }
-/* el chat: cristal (desde backup-antes-puestos; el de la sala aprobada). js/lab/chat.js lo crea; sala.js lo mete en la sala */
+.sala .ask:focus-visible { outline: 2px solid var(--or); outline-offset: 4px; }
+/* el chat: oscuro sólido, borde fino (desde backup-antes-pantallas; antes, cristal). js/lab/chat.js lo crea; sala.js lo mete en la sala */
 .sala .chat { --c-ink: #f6f4ef; --c-mut: rgba(246, 244, 239, .62); position: absolute; right: var(--sala-r); top: calc(var(--sala-top) + 40px); bottom: calc(96px + var(--sala-bottom)); width: min(380px, calc(100vw - 48px)); display: flex; flex-direction: column;
-  color: var(--c-ink); border-radius: 26px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .22);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)), rgba(16, 16, 20, .42);
-  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); box-shadow: 0 30px 80px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .28);
+  color: var(--c-ink); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12);
+  background: #121316; box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
   opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .45s cubic-bezier(.2, .7, .2, 1), transform .55s cubic-bezier(.2, .7, .2, 1); }
 .sala .chat.is-on { opacity: 1; transform: none; } .sala .chat[hidden] { display: none; }
 .sala .chat__cab { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
-.sala .chat__cab div { flex: 1; display: flex; flex-direction: column; gap: 3px; } .sala .chat__cab b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.sala .chat__cab div { flex: 1; display: flex; flex-direction: column; gap: 3px; } .sala .chat__cab b { font-size: 15px; font-weight: 700; }
 .sala .chat__cab span { font-size: 11.5px; color: var(--c-mut); }
-.sala .chat__punto { width: 10px; height: 10px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 5px rgba(255, 122, 34, .16); }
-.sala .chat__min { width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); color: var(--c-ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.sala .chat__punto { width: 8px; height: 8px; border-radius: 50%; background: #7bd88f; }   /* en línea (verde, no naranja: el naranja es para lo que se toca) */
+.sala .chat__min { width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .08); color: var(--c-ink); font-size: 18px; line-height: 1; cursor: pointer; }
 .sala .chat__lista { flex: 1; overflow-y: auto; margin: 0; padding: 18px; list-style: none; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
-.sala .chat__msg { max-width: 86%; } .sala .chat__msg p { margin: 0; padding: 11px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
-.sala .chat__msg--farol p { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .14); border-bottom-left-radius: 6px; }
-.sala .chat__msg--tu { align-self: flex-end; } .sala .chat__msg--tu p { background: rgba(246, 244, 239, .92); color: #14130f; border-bottom-right-radius: 6px; }
+.sala .chat__msg { max-width: 86%; } .sala .chat__msg p { margin: 0; padding: 11px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+.sala .chat__msg--farol p { background: #1c1d21; border-bottom-left-radius: 4px; }
+.sala .chat__msg--tu { align-self: flex-end; } .sala .chat__msg--tu p { background: #f1efea; color: #14130f; border-bottom-right-radius: 4px; }
 .sala .chat__msg--card { display: flex; flex-direction: column; gap: 6px; } .sala .chat__msg--card p { background: none; border: 0; padding: 0 4px; font-size: 12px; color: var(--c-mut); }
-.sala .chat__cta { display: block; padding: 12px 16px; border-radius: 14px; background: var(--or); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center; }
+.sala .chat__cta { display: block; padding: 12px 16px; border-radius: 10px; background: var(--or); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center; }
 .sala .chat__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
-.sala .chat__chips button { border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: var(--c-ink); border-radius: 999px; padding: 8px 12px; font: 600 12px "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sala .chat__chips button { border: 1px solid rgba(255, 255, 255, .18); background: none; color: var(--c-ink); border-radius: 8px; padding: 8px 12px; font: 500 12.5px "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer; }
 .sala .chat__chips button:hover { border-color: var(--or); color: #ffb27a; }
-.sala .chat__form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); }
-.sala .chat__form input { flex: 1; min-width: 0; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .08); border-radius: 999px; padding: 12px 16px; font: 500 14px "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; color: var(--c-ink); outline: none; }
+.sala .chat__form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.sala .chat__form input { flex: 1; min-width: 0; border: 1px solid rgba(255, 255, 255, .14); background: #0c0d10; border-radius: 10px; padding: 12px 16px; font: 500 14px "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; color: var(--c-ink); outline: none; }
 .sala .chat__form input::placeholder { color: rgba(246, 244, 239, .5); }
 .sala .chat__form input:focus-visible { box-shadow: 0 0 0 2px var(--or); }
-.sala .chat__form button { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--or); cursor: pointer; display: grid; place-items: center; }
+.sala .chat__form button { width: 44px; height: 44px; flex: none; border-radius: 10px; border: 0; background: var(--or); cursor: pointer; display: grid; place-items: center; }
 .sala .chat__form svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .sala .chat button:focus-visible, .sala .chat a:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
-.sala .map { transition: opacity .4s; }
-.chat-on .sala .map, .chat-on .sala .map .z { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .sala .chat { transition: opacity .2s; transform: none; } }
 
 /* ---------- la mesa de la zona 02 (desde antes-mesa-3d): la card de cada pieza en foco ----------
@@ -143,7 +136,7 @@
 .sala .movs__auto { margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: 999px; border: 1px solid rgba(22, 19, 15, .14); background: #fff; color: #16130f; cursor: pointer; font: 700 12px "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: .04em; }
 .sala .movs__auto i { width: 8px; height: 8px; border-radius: 50%; background: #cfc8bd; } .sala .movs__auto[aria-pressed="true"] i { background: var(--or); box-shadow: 0 0 0 4px rgba(255, 122, 34, .2); }
 .sala .movs button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
-.movs-on .sala .map, .movs-on .sala .map .z, .movs-on .sala .zone, .movs-on .sala .ask { opacity: 0; pointer-events: none; } .sala .zone { transition: opacity .4s; }   /* .ask ya lleva su transición */
+.movs-on .sala .zone, .movs-on .sala .ask { opacity: 0; pointer-events: none; } .sala .zone { transition: opacity .4s; }   /* .ask ya lleva su transición */
 /* el edificio (js/lab/edificio3d.js): las vistas de dentro, "Entrar en el piso", la etiqueta sobre la ventana y el fundido.
    La etiqueta y el fundido van POR ENCIMA de la cabecera (z 20): el fundido tapa toda la pantalla al entrar y salir del
    piso, y la etiqueta nunca queda escondida debajo de ella. */
@@ -160,38 +153,50 @@
 .sala .coche-barra { height: 2px; margin: 2px 0 4px; background: rgba(22,19,15,.12); border-radius: 2px; overflow: hidden; } .sala .coche-barra i { display: block; height: 100%; background: var(--or); transform-origin: left; transform: scaleX(0); }
 .sala .piezas-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; z-index: calc(var(--z-header, 20) + 1); } .sala .piezas-svg line { stroke: rgba(241,239,234,.5); stroke-width: 1; } .sala .piezas-svg circle { fill: var(--or); }
 .sala .pieza-tag { position: absolute; left: 0; top: 0; z-index: calc(var(--z-header, 20) + 1); color: #f1efea; font: 700 10px/1 "Schibsted Grotesk", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.8); transition: opacity .3s; }
-/* la zona 03 (desde backup-antes-puestos; js/lab/software-puestos.js): las cards de cristal de los cuatro puestos y sus líneas.
-   Las de la sala aprobada, absolutas dentro de .sala (no fijas a la ventana): por encima de la sala, por debajo de la cabecera. */
-.sala .puesto { position: absolute; left: 0; top: 0; z-index: 3; width: 210px; text-align: left; cursor: pointer; color: #f6f4ef; font-family: "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif;
-  padding: 14px 16px 15px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .22);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05)), rgba(18, 18, 22, .34);
-  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .28);
-  transition: opacity .4s, width .5s cubic-bezier(.2, .7, .2, 1), padding .5s, background .4s; }
-.sala .puesto__n { display: block; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: var(--or); }
-.sala .puesto__k { display: block; margin-top: 6px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
-.sala .puesto__d { display: block; margin-top: 5px; font-size: 13px; line-height: 1.35; color: rgba(246, 244, 239, .78); }
-.sala .puesto__p { list-style: none; margin: 0; padding: 0; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s cubic-bezier(.2, .7, .2, 1), opacity .35s, margin .5s; }
-.sala .puesto__p li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.5; color: rgba(246, 244, 239, .9); } .sala .puesto__p li::before { content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 1px; background: var(--or); }
-.sala .puesto.is-on, .sala .puesto:hover, .sala .puesto:focus-visible { background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .07)), rgba(18, 18, 22, .42); }
-.sala .puesto.is-on .puesto__p, .sala .puesto:hover .puesto__p, .sala .puesto:focus-visible .puesto__p, .sala .puesto.is-open .puesto__p { max-height: 120px; opacity: 1; margin-top: 10px; }
-.sala .puesto.is-open, .sala .puesto.is-open:hover, .sala .puesto.is-open.is-on { width: 320px; padding: 22px 24px 24px; cursor: default; background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02)), rgba(12, 12, 16, .86); -webkit-backdrop-filter: blur(30px) saturate(120%) brightness(.7); backdrop-filter: blur(30px) saturate(120%) brightness(.7); }
-body.puesto-on .sala .zone, body.puesto-on .sala .map, body.puesto-on .sala .map .z, body.puesto-on .sala .ask { opacity: 0; pointer-events: none; }
-.sala .puesto.is-open .puesto__k { font-size: 30px; } .sala .puesto.is-open .puesto__d { font-size: 15px; } .sala .puesto.is-open .puesto__p li { font-size: 15px; }
-.sala .puesto:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
-.sala .puesto-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; transition: opacity .4s; } .sala .puesto-svg line { stroke: rgba(255, 255, 255, .55); stroke-width: 1; } .sala .puesto-svg circle { fill: var(--or); }
+/* la zona 03 (js/lab/software-puestos.js): sin cards. La explicación va DENTRO de la pantalla (canvas).
+   Aquí solo: la etiqueta del puesto bajo el cursor (oscura, sólida; en táctil, las cinco, pequeñas) y, en vertical,
+   la hoja oscura con el texto debajo del monitor. */
+.sala .puesto-tag { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  background: #121316; color: var(--ink); border: 1px solid rgba(255, 255, 255, .14); font: 600 14px/1 "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sala .puesto-tag span { font-weight: 500; font-size: 12px; color: var(--or); font-variant-numeric: tabular-nums; }
+.sala .puesto-tag.is-on, .sala .puesto-tag:focus-visible { opacity: 1; pointer-events: auto; }
+.sala .puesto-tag:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+body.puesto-on .sala .zone, body.puesto-on .sala .ask { opacity: 0; pointer-events: none; }
 body.soft-hot .sala canvas { cursor: pointer; }
-@media (max-width: 720px) { .sala .puesto { width: 150px; padding: 10px 12px; border-radius: 16px; } .sala .puesto__k { font-size: 16px; } .sala .puesto__d { display: none; } .sala .puesto.is-open { width: min(78vw, 300px); } .sala .puesto.is-open .puesto__d { display: block; } }
-/* En vertical no caben los cuatro monitores (ni con el plano abierto): las cards, en una rejilla 2 × 2 encima del título de la
-   zona, sin línea (data-i lo pone sala.js); la abierta, abajo, encima de la barra de zonas, como las de la mesa: no tapa el monitor. */
-@media (max-width: 720px) {
-  .sala .puesto:not(.is-open) { transform: none !important; top: auto; left: var(--sala-l); bottom: calc(162px + var(--sala-bottom)); width: calc((100% - var(--sala-l) - var(--sala-r) - 8px) / 2); box-sizing: border-box; }
-  .sala .puesto[data-i="0"]:not(.is-open), .sala .puesto[data-i="1"]:not(.is-open) { bottom: calc(228px + var(--sala-bottom)); }
-  .sala .puesto[data-i="1"]:not(.is-open), .sala .puesto[data-i="3"]:not(.is-open) { left: auto; right: var(--sala-r); }
-  .sala .puesto.is-open { transform: none !important; top: auto; left: var(--sala-l); right: var(--sala-r); bottom: calc(76px + var(--sala-bottom)); width: auto; padding: 18px 20px 20px; }
-  .sala .puesto.is-open .puesto__k { font-size: 24px; }
-  .sala .puesto-svg { display: none; }
+@media (hover: none) { .sala .puesto-tag { padding: 6px 9px; font-size: 12px; } .sala .puesto-tag span { font-size: 11px; } }
+.sala .puesto-info { position: absolute; left: var(--sala-l); right: var(--sala-r); bottom: calc(84px + var(--sala-bottom)); z-index: 3; padding: 20px 20px 22px; border-radius: 12px;
+  background: #121316; border: 1px solid rgba(255, 255, 255, .12); color: var(--ink); font-family: "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif;
+  opacity: 0; transform: translateY(12px); transition: opacity .4s, transform .5s cubic-bezier(.2, .7, .2, 1); }
+.sala .puesto-info.is-on { opacity: 1; transform: none; } .sala .puesto-info[hidden] { display: none; }
+.sala .puesto-info__n { display: block; font-size: 12px; font-weight: 500; color: var(--or); }
+.sala .puesto-info b { display: block; margin-top: 4px; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.sala .puesto-info > p { margin: 8px 0 0; font-size: 15px; color: var(--mut); }
+.sala .puesto-info ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.sala .puesto-info li { position: relative; padding-left: 20px; font-size: 15px; } .sala .puesto-info li::before { content: ''; position: absolute; left: 0; top: .66em; width: 10px; height: 1px; background: var(--mut); }
+.sala .puesto-info__prueba { margin-top: 16px !important; color: var(--ink) !important; } .sala .puesto-info__prueba span { display: block; font-size: 12px; color: var(--mut); margin-bottom: 2px; }
+.sala .puesto-info__pista { margin-top: 14px !important; color: var(--or) !important; font-weight: 600; font-size: 14px !important; }   /* naranja: se puede tocar */
+.sala .puesto-info__x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+@media (min-aspect-ratio: 1/1) { .sala .puesto-info { display: none; } }
+
+/* ---------- etalonaje: viñeta, sombra abajo (el título y la barra se leen) y profundidad de campo falsa ----------
+   Encima del canvas y debajo de todo lo demás (van justo después del canvas en .sala). El desenfoque de los bordes,
+   solo con ratón y en pantallas anchas (cuesta GPU); de cerca de un puesto, el foco se cierra alrededor del monitor. */
+.sala-grado, .sala-foco { position: absolute; inset: 0; pointer-events: none; }
+.sala-grado { background:
+  radial-gradient(130% 100% at 50% 42%, rgba(6, 7, 9, 0) 52%, rgba(6, 7, 9, .5) 100%),
+  linear-gradient(to top, rgba(6, 7, 9, .72) 0, rgba(6, 7, 9, .28) 22%, rgba(6, 7, 9, 0) 42%),
+  linear-gradient(to bottom, rgba(6, 7, 9, .38) 0, rgba(6, 7, 9, 0) 18%); }
+.sala-foco { display: none; }
+@media (hover: hover) and (min-width: 900px) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .sala-foco { display: block; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 64%, #000 100%); mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 64%, #000 100%); }
+    body.puesto-on .sala-foco { -webkit-mask-image: radial-gradient(72% 70% at 50% 50%, rgba(0, 0, 0, 0) 62%, #000 100%); mask-image: radial-gradient(72% 70% at 50% 50%, rgba(0, 0, 0, 0) 62%, #000 100%); }
+  }
 }
+@media (prefers-reduced-transparency: reduce) { .sala-foco { display: none !important; } }
+
 @media (max-width: 720px) {
   .sala .movs { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(76px + var(--sala-bottom)); max-height: none; transform: translateY(16px); padding: 14px; }
   .sala .movs.is-on { transform: none; } .sala .movs header span { display: none; }
@@ -201,12 +206,10 @@ body.soft-hot .sala canvas { cursor: pointer; }
 @media (max-width: 720px) {
   .sala .chat { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(76px + var(--sala-bottom)); height: min(50vh, 460px); border-radius: 20px; }
   .chat-on .sala .zone { opacity: 0; }
-  /* abajo (como en la sala aprobada) chocaba con el título de la zona ("Desarrollo y software" ocupa el ancho): debajo del mapa (86 × 137,6 px) */
-  .sala .ask { top: calc(var(--sala-top) + 56px + 138px + 12px); }
-  .sala-nav button { font-size: 8.5px; letter-spacing: .08em; }
-  .sala .map { width: 86px; top: calc(var(--sala-top) + 56px); bottom: auto; }
+  .sala-nav button { font-size: 11px; }
   .sala .zone h2 { font-size: 26px; }
-  .sala .top p { display: none; }          /* la pista ("Arrastra para mirar") no cabe junto al mapa */
+  .sala .top p { display: none; }          /* en móvil, la guía es solo "Qué hay en cada zona" (Farol va a la derecha) */
+  body.puesto-on .sala .zone { opacity: 0; }
 }
 
 /* ---------- debajo: lo que hay en cada zona, sin 3D (Google, y móviles sin WebGL) ---------- */
@@ -230,15 +233,15 @@ body.soft-hot .sala canvas { cursor: pointer; }
   border-bottom: 1px solid rgb(255 255 255 / .12);
   scroll-margin-top: 80px;
 }
-.sala-zona__n { display: block; font-size: 11px; font-weight: 700; letter-spacing: .22em; color: var(--or); }
-.sala-zona h3 { margin-top: 8px; font-size: clamp(24px, 2.6vw, 38px); font-weight: 800; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }
-.sala-zona__k { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.sala-zona__n { display: block; font-size: 13px; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+.sala-zona h3 { margin-top: 8px; font-size: clamp(24px, 2.6vw, 38px); font-weight: 800; line-height: .95; letter-spacing: -.02em; word-spacing: .1em; text-transform: uppercase; }
+.sala-zona__k { display: block; margin-top: 10px; font-size: 14px; font-weight: 500; color: var(--mut); }
 .sala-zona__t { max-width: 62ch; font-family: var(--font-text); font-size: 16px; line-height: 1.6; color: rgb(241 239 234 / .78); }
 .sala-zona__t > * + * { margin-top: 14px; }
 .sala-zona__t ul + p { margin-top: 22px; }
 .sala-zona__t strong { color: var(--ink); font-weight: 600; }
 .sala-zona__t ul { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; font-size: 14px; color: rgb(241 239 234 / .66); }
-.sala-zona__t li::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--or); vertical-align: middle; }
+.sala-zona__t li::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 10px 2px 0; border-radius: 50%; background: rgb(241 239 234 / .4); vertical-align: middle; }
 .sala-zona__t a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: rgb(241 239 234 / .35); transition: text-decoration-color .3s; }
 .sala-zona__t a:hover { text-decoration-color: currentColor; }
 .sala-texto .portada__cta { margin-top: clamp(48px, 8vh, 88px); }
