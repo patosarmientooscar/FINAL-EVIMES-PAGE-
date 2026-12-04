@@ -37,6 +37,7 @@ import { createEdificio } from './edificio3d.js';
 import { createCoche } from './coche3d.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSoftware } from './software-puestos.js';
+import { createWebs } from './webs-puestos.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -328,8 +329,11 @@ const PIEZAS = [ondas, edificio, coche];
 const getCtx = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (t, o) { return getCtx.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); };
 const software = createSoftware({ THREE, renderer, P, RoomEnvironment });
+// zona 01: la landing de producto (CÍTRICA, marca inventada) viva en el monitor de la izquierda, con sus cards al lado
+const webs = createWebs({ THREE, renderer, P, RoomEnvironment });
 HTMLCanvasElement.prototype.getContext = getCtx;
 software.onPick = i => abrirPuesto(i); software.onCerrar = () => cerrarPuesto();
+webs.onPick = i => abrirPuesto(i); webs.onCerrar = () => cerrarPuesto();
 const subirPantallas = (() => {
   const hueco = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1000 / 24, cola = [], vistos = new Set();
   software.scene.traverse(o => { const t = o.material && o.material.map; if (!t || !t.isCanvasTexture || t.image.width < 512 || vistos.has(t)) return; vistos.add(t);
@@ -351,7 +355,7 @@ const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, 
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
 // sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
 // (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
-document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .puesto-tag, body > .puesto-info').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .puesto-tag, body > .puesto-info, body > .web-cards').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -413,7 +417,7 @@ function go(i, fromHistory) {
   yaSabe();
   if (!fromHistory) history.pushState({ z: i }, '', '#zona-' + STOPS[i].n);   // the browser's back button goes to the previous zone
   if (chat.abierto) chat.cerrar();
-  mesa(null); software.abierto = -1;
+  mesa(null); software.abierto = -1; webs.abierto = -1;
   const a = camPos.clone(), b = STOPS[i].pos.clone(), la = camLook.clone(), lb = STOPS[i].look.clone();
   // one curve over the open centre of the room, slightly raised, so the camera never cuts through furniture
   const mid = a.clone().lerp(b, .5); mid.x = THREE.MathUtils.lerp(mid.x, .6, .6); mid.y = Math.max(a.y, b.y) + .35;
@@ -425,8 +429,10 @@ function go(i, fromHistory) {
 // zone 03: fly up close to one post (and back to the four) without changing zone
 function volar(b, lb, dur = 1.1) { const a = camPos.clone(), la = camLook.clone(), mid = a.clone().lerp(b, .5); mid.y += .06;
   fly = { a, b: b.clone(), mid, la, lb: lb.clone(), t: 0, dur }; yawT = 0; pitchT = 0; }
-function abrirPuesto(i) { if (cur !== 3) return; yaSabe(); software.abierto = i; const t = software.puesto(i, cam.aspect); volar(t.pos, t.look); }
-function cerrarPuesto() { if (software.abierto < 0) return false; software.abierto = -1; volar(STOPS[3].pos, STOPS[3].look); return true; }
+// the zones with posts you can go up close to: 01 (the landing) and 03 (the five screens). Same moves for both.
+const PUESTOS_DE = { 1: webs, 3: software }, abiertoAlguno = () => software.abierto >= 0 || webs.abierto >= 0;
+function abrirPuesto(i) { const m = PUESTOS_DE[cur]; if (!m) return; yaSabe(); m.abierto = i; const t = m.puesto(i, cam.aspect); volar(t.pos, t.look); }
+function cerrarPuesto() { const m = Object.values(PUESTOS_DE).find(m => m.abierto >= 0); if (!m) return false; m.abierto = -1; volar(STOPS[cur].pos, STOPS[cur].look); return true; }
 const zoneEl = document.getElementById('zone'), nav = document.getElementById('sala-nav');
 const btns = STOPS.map((s, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${s.n}</b>${s.k}`; b.onclick = () => go(i); nav.appendChild(b); return b; });
 const askEl = document.getElementById('ask');
@@ -451,7 +457,7 @@ ui(); showZone();
 const cv = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let drag = null;
 // up close to a post the camera stays square to the screen: dragging doesn't turn it (the screen is used, not looked around)
-cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawT, pitch: pitchT, moved: 0, fijo: software.abierto >= 0 || !!fly }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawT, pitch: pitchT, moved: 0, fijo: abiertoAlguno() || !!fly }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
     if (drag.fijo) return;
@@ -464,7 +470,7 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; cv.classList.remove('drag'); if (was && was.moved < 5) {
   if (cur === 2 && !fly) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
     if (hit) { if (hit.focused && hit.click) hit.click(e, cam); else mesa(hit); return; } if (mesaFoco()) { mesa(null); return; } }       // click on the dark around it: back to the table
-  if (cur === 3 && !fly) { const i = software.pick(e, cam); if (i >= 0) { if (software.abierto !== i) abrirPuesto(i); else software.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post: go up close · its screen, up close: use it (01 Interfaz) · elsewhere: back to the five
+  if ((cur === 1 || cur === 3) && !fly) { const m = PUESTOS_DE[cur], i = m.pick(e, cam); if (i >= 0) { if (m.abierto !== i) abrirPuesto(i); else m.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post (zone 01 or 03): go up close · its screen, up close: use it · elsewhere: back
   const z = hitZone(e); if (z >= 0) go(z); } });
 function hitZone(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3(); for (const h of HIT) if (ray.ray.intersectBox(h.box, p)) return h.z; return -1; }
 let wheelLock = 0;
@@ -473,7 +479,7 @@ let wheelQuietUntil = 0;
 const enSala = () => scrollY <= 4;
 addEventListener('wheel', e => {
   if (mesaFoco()) { if (enSala()) e.preventDefault(); return; }   // a piece in focus: the wheel doesn't change zone (ni baja la página)
-  if (software.abierto >= 0 && enSala()) { e.preventDefault(); if (!fly) cerrarPuesto(); return; }   // up close to a post: the wheel takes you back to the four
+  if (abiertoAlguno() && enSala()) { e.preventDefault(); if (!fly) cerrarPuesto(); return; }   // up close to a post: the wheel takes you back to the four
   const now = performance.now();
   if (!enSala()) { wheelQuietUntil = now + 220; return; }   // leyendo debajo: al volver arriba, la inercia no cambia de zona
   if (cur === STOPS.length - 1 && e.deltaY > 0 && !fly && now >= wheelLock && now >= wheelQuietUntil) return;   // al final de la sala, un gesto nuevo baja al texto
@@ -485,7 +491,8 @@ addEventListener('wheel', e => {
 }, { passive: false });
 addEventListener('keydown', e => {
   if (!enSala() || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .cabecera'))) return;
-  if (e.key === 'Backspace' || e.key === 'Escape') { if (software.abierto >= 0 || cur > 0) { e.preventDefault(); atras(); } return; }   // de cerca de un puesto: primero, a los cinco
+  if (e.key === 'Backspace' || e.key === 'Escape') { if (abiertoAlguno() || cur > 0) { e.preventDefault(); atras(); } return; }   // de cerca de un puesto: primero, a los cinco
+  if (webs.abierto >= 0 && e.key.startsWith('Arrow')) { e.preventDefault(); return; }   // up close to the landing the arrows don't change zone
   if (software.abierto >= 0 && ['ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); if (!fly) abrirPuesto((software.abierto + (e.key === 'ArrowRight' ? 1 : -1) + software.total) % software.total); return; }   // de cerca: el puesto de al lado
   if (cur === STOPS.length - 1 && e.key === 'ArrowDown') return;   // al final, la flecha baja al texto
   if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); go(Math.min(STOPS.length - 1, cur + 1)); }
@@ -553,11 +560,11 @@ renderer.setAnimationLoop(() => {
   yaw += (yawT - yaw) * (1 - Math.exp(-dt * 8)); pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 8));
   fwd.subVectors(camLook, camPos); const dist = fwd.length(); fwd.normalize();
   fwd.applyAxisAngle(up, yaw); const right = new THREE.Vector3().crossVectors(fwd, up).normalize(); fwd.applyAxisAngle(right, pitch);
-  // zona 03 en vertical: la cámara abre el plano (en 58° no entraba ningún monitor, ni de cerca el puesto entero)
-  const fovT = cur === 3 && cam.aspect < 1 ? Math.min(96, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / cam.aspect))) : 58;
+  // zonas 01 y 03 en vertical: la cámara abre el plano (en 58° no entraba ningún monitor, ni de cerca el puesto entero)
+  const fovT = (cur === 3 || cur === 1) && cam.aspect < 1 ? Math.min(96, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / cam.aspect))) : 58;
   if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * (1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix(); }
   // tiny hand-held breathing; up close to a post it fades out: the screen stays still under the pointer (square to the camera)
-  respira += ((software.abierto >= 0 ? 0 : 1) - respira) * (1 - Math.exp(-dt * 3));
+  respira += ((abiertoAlguno() ? 0 : 1) - respira) * (1 - Math.exp(-dt * 3));
   cam.position.copy(camPos); cam.position.y += Math.sin(breathe * 1.3) * .006 * respira;
   look.copy(cam.position).addScaledVector(fwd, dist); cam.lookAt(look);
   updatePanos(dt); if (!edificio.dentro) renderer.render(scene, cam); const foc = mesaFoco(); if (!foc) PIEZAS.forEach(o => o.setAway(false));
@@ -565,8 +572,9 @@ renderer.setAnimationLoop(() => {
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
   if (veloK < .5) farol.render(cam, dt);
   ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
-  if (veloK < .5) { subirPantallas(); software.render(cam, dt, cur === 3 && !fly); }
+  if (veloK < .5) { subirPantallas(); software.render(cam, dt, cur === 3 && !fly); webs.render(cam, dt, cur === 1 && !fly); }
+  document.body.classList.toggle('puesto-on', abiertoAlguno());
 });
 document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, software, mesa, cam };
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, software, webs, mesa, cam };
 }   // sala3d

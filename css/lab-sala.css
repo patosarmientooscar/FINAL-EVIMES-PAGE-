@@ -179,6 +179,44 @@ body.soft-hot .sala canvas { cursor: pointer; }
 .sala .puesto-info__x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
 @media (min-aspect-ratio: 1/1) { .sala .puesto-info { display: none; } }
 
+/* la zona 01 (js/lab/webs-puestos.js): de cerca, las cards oscuras a la derecha del monitor con la landing.
+   Sólidas, borde fino, esquinas de 12 (sin cristal); entran una detrás de otra. En vertical, debajo del monitor. */
+.sala .web-cards { position: absolute; z-index: 3; right: var(--sala-r); top: calc(var(--sala-top) + 24px); bottom: calc(96px + var(--sala-bottom)); width: min(31vw, 400px);
+  display: flex; flex-direction: column; justify-content: center; gap: 10px; color: var(--ink); font-family: "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; pointer-events: none; }
+.sala .web-cards[hidden] { display: none; }
+/* a dark fade behind the column: the room stays visible on the left, the cards read on the right */
+.sala .web-cards::before { content: ''; position: absolute; z-index: -1; top: calc(-1 * var(--sala-top) - 24px); bottom: -200px; right: calc(-1 * var(--sala-r)); left: -14vw; pointer-events: none;
+  background: linear-gradient(to right, rgba(8, 9, 11, 0), rgba(8, 9, 11, .82) 32%, rgba(8, 9, 11, .9)); opacity: 0; transition: opacity .6s; }
+.sala .web-cards.is-on::before { opacity: 1; }
+.sala .web-cards > * { pointer-events: auto; }
+.sala .web-cards header span { display: block; font-size: 13px; font-weight: 500; color: var(--or); font-variant-numeric: tabular-nums; }
+.sala .web-cards header p { margin: 6px 0 6px; font-size: 15px; line-height: 1.45; color: rgba(241, 239, 234, .78); max-width: 36ch; }
+.sala .web-cards ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sala .web-cards li { padding: 16px 18px; border-radius: 12px; background: #121316; border: 1px solid rgba(255, 255, 255, .1); }
+.sala .web-cards li b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.sala .web-cards li p { margin: 5px 0 0; font-size: 14px; line-height: 1.45; color: rgba(241, 239, 234, .7); }
+.sala .web-cards footer { display: flex; gap: 18px; align-items: center; margin-top: 6px; }
+.sala .web-cards footer a { font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.sala .web-cards footer a:first-child { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: var(--or); color: #160b05; }
+.sala .web-cards footer a:hover { text-decoration: underline; text-underline-offset: .25em; } .sala .web-cards footer a:first-child:hover { text-decoration: none; filter: brightness(1.06); }
+.sala .web-cards a:focus-visible, .sala .web-cards button:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+.sala .web-cards__x { display: none; }
+.sala .web-cards > *, .sala .web-cards li { opacity: 0; transform: translateX(16px); transition: opacity .45s, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.sala .web-cards.is-on > *, .sala .web-cards.is-on li { opacity: 1; transform: none; }
+.sala .web-cards.is-on li:nth-child(1) { transition-delay: .12s; } .sala .web-cards.is-on li:nth-child(2) { transition-delay: .19s; }
+.sala .web-cards.is-on li:nth-child(3) { transition-delay: .26s; } .sala .web-cards.is-on li:nth-child(4) { transition-delay: .33s; } .sala .web-cards.is-on footer { transition-delay: .4s; }
+@media (max-aspect-ratio: 1/1) {
+  .sala .web-cards::before { display: none; }
+  .sala .web-cards { left: var(--sala-l); right: var(--sala-r); width: auto; top: auto; bottom: calc(80px + var(--sala-bottom)); justify-content: flex-start;
+    padding: 18px; border-radius: 12px; background: #121316; border: 1px solid rgba(255, 255, 255, .12); }
+  .sala .web-cards header p { display: none; }
+  .sala .web-cards ol { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sala .web-cards li { padding: 12px; background: #1a1b1f; border: 0; } .sala .web-cards li b { font-size: 14px; } .sala .web-cards li p { font-size: 12.5px; }
+  .sala .web-cards__x { display: block; position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 22px; cursor: pointer; }
+  .sala .web-cards > *, .sala .web-cards li { transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) { .sala .web-cards > *, .sala .web-cards li { transition: opacity .2s; transform: none; } }
+
 /* ---------- etalonaje: viñeta, sombra abajo (el título y la barra se leen) y profundidad de campo falsa ----------
    Encima del canvas y debajo de todo lo demás (van justo después del canvas en .sala). El desenfoque de los bordes,
    solo con ratón y en pantallas anchas (cuesta GPU); de cerca de un puesto, el foco se cierra alrededor del monitor. */
