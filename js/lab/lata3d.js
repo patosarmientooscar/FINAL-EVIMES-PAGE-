@@ -2,8 +2,8 @@
    lab/lata3d.js — la lata de CÍTRICA (marca inventada, para enseñar una landing de producto).
    La lata, la fruta y las burbujas en 3D, hechas con código (sin modelos ni fotos): la lata gira sola en el centro,
    se inclina hacia el puntero y la fruta flota alrededor. Tres sabores: cambian la etiqueta y los colores.
-   La usan laboratorio/citrica.html (la landing a pantalla completa, con el texto en HTML) y la zona 01 del
-   Laboratorio (dentro del monitor: js/lab/webs-puestos.js la pinta en una textura).
+   La usa la zona 01 del Laboratorio: dentro del monitor (js/lab/webs-puestos.js y js/lab/landings-pantalla.js
+   la pintan en una textura).
      const lata = createLata({ THREE, renderer, RoomEnvironment });
      lata.tam(w, h); lata.puntero(nx, ny);  // nx, ny en -1..1
      lata.sabor(i); lata.step(dt); renderer.render(lata.scene, lata.camera);

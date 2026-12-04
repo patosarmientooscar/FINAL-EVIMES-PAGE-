@@ -355,7 +355,7 @@ const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, 
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
 // sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
 // (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
-document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .puesto-tag, body > .puesto-info, body > .web-cards').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .puesto-tag, body > .puesto-info, body > .mon-titulo, body > .web-panel').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -460,7 +460,7 @@ let drag = null;
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawT, pitch: pitchT, moved: 0, fijo: abiertoAlguno() || !!fly }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-    if (drag.fijo) return;
+    if (drag.fijo) { if (webs.abierto >= 0) webs.arrastrar(e.clientY - (drag.ly ?? drag.y)); drag.ly = e.clientY; return; }   // up close: dragging scrolls the landing on the screen
     const fo = mesaFoco(); if (fo) { fo.drag(e.clientX - (drag.lx ?? drag.x), e.clientY - (drag.ly ?? drag.y)); drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 4) cv.classList.add('drag'); return; }   // in focus, dragging turns the piece
     const free = !!panoAt();   // inside a 360° photo: look all the way round
     if (drag.moved > 5) yaSabe();
@@ -479,6 +479,7 @@ let wheelQuietUntil = 0;
 const enSala = () => scrollY <= 4;
 addEventListener('wheel', e => {
   if (mesaFoco()) { if (enSala()) e.preventDefault(); return; }   // a piece in focus: the wheel doesn't change zone (ni baja la página)
+  if (webs.abierto >= 0 && !fly && webs.rueda(e, cam)) { e.preventDefault(); return; }   // up close, over the screen: the wheel scrolls the landing
   if (abiertoAlguno() && enSala()) { e.preventDefault(); if (!fly) cerrarPuesto(); return; }   // up close to a post: the wheel takes you back to the four
   const now = performance.now();
   if (!enSala()) { wheelQuietUntil = now + 220; return; }   // leyendo debajo: al volver arriba, la inercia no cambia de zona
