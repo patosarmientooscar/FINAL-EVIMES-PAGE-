@@ -6,6 +6,9 @@
    · Contacto: "Plan elegido: …" encima del formulario SOLO si se llega con
      ?plan=fundamento|inmersion|impacto (js/contacto/form.js ya ha marcado el
      campo oculto). La × lo quita: vacía el campo, limpia la URL y oculta la línea.
+   · Contacto: con ?empresa=…&sector=… (el botón «Quiero la mía» de «Tu web» en el
+     Laboratorio) rellena el nombre de la empresa y deja el sector en el mensaje, si
+     están vacíos. Solo lo que el visitante escribió allí; no se envía nada solo.
    ========================================================================== */
 (function () {
   var EV = (window.EV = window.EV || {});
@@ -23,6 +26,11 @@
     addEventListener('resize', medir);
     medir();
   }
+
+  /* ---------- lo que el visitante escribió en «Tu web» (contacto.html) ---------- */
+  var fq = new URLSearchParams(location.search), fe = document.getElementById('f-empresa'), fm = document.getElementById('f-mensaje');
+  if (fe && !fe.value && fq.get('empresa')) fe.value = fq.get('empresa').slice(0, 60);
+  if (fm && !fm.value && fq.get('sector')) fm.value = 'Sector: ' + fq.get('sector').slice(0, 30) + '. Vengo del boceto de «Tu web» del Laboratorio.';
 
   /* ---------- el plan elegido (contacto.html) ---------- */
   var linea2 = document.querySelector('[data-plan-elegido]'), form = document.querySelector('[data-form]');
