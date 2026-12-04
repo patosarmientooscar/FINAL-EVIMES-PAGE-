@@ -193,11 +193,11 @@ body.soft-hot .sala canvas { cursor: pointer; }
 .sala .mon-titulo__puntos i { width: 6px; height: 6px; border-radius: 3px; background: rgba(241, 239, 234, .35); transition: width .4s cubic-bezier(.16, 1, .3, 1), background .4s; }
 .sala .mon-titulo__puntos i.on { width: 22px; background: var(--ink); }
 /* the two arrows, one each side of the monitor */
-.sala .mon-flecha { position: absolute; left: 0; top: 0; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
-  background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .4s, scale .25s; }
-.sala .mon-flecha.is-on { opacity: 1; pointer-events: auto; }
-.sala .mon-flecha:hover { scale: 1.08; } .sala .mon-flecha:active { scale: .96; }
-.sala .mon-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sala .mon-flecha { position: absolute; z-index: 3; display: grid; place-items: center; width: 48px; height: 64px; margin: -32px 0 0 -24px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: #f1efea; opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.2, .7, .2, 1); -webkit-tap-highlight-color: transparent; }
+.sala .mon-flecha.is-on { opacity: .62; pointer-events: auto; }
+.sala .mon-flecha.is-on:hover { opacity: 1; transition-duration: .2s; }
+.sala .mon-flecha svg { width: 12px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .55)); }
 .sala .mon-flecha:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .sala .mon-titulo__k span { transition: none; } }
 .sala .mon-titulo button:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
@@ -237,7 +237,7 @@ body.puesto-on .sala .mon-titulo { opacity: 0; pointer-events: none; }
   .sala .web-panel__precio { font-size: 22px !important; }
   .sala .web-panel__acc { padding-top: 12px; } .sala .web-panel__cta { height: 46px; font-size: 14px; }
   .sala .web-panel__x { display: block; position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 6px; border: 0; background: rgb(11 15 26 / .08); color: var(--tinta-oscura, #0b0f1a); font-size: 22px; cursor: pointer; }
-  .sala .mon-flecha { width: 38px; height: 38px; }
+  
 }
 @media (prefers-reduced-motion: reduce) { .sala .web-panel { transition: opacity .2s; transform: none; } }
 

@@ -65,7 +65,7 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
   // the two arrows, one each side of the monitor: the landing before / after
   const flechas = [-1, 1].map(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mon-flecha mon-flecha--' + (d < 0 ? 'izq' : 'der');
     b.setAttribute('aria-label', d < 0 ? 'Landing anterior' : 'Landing siguiente');
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+    b.innerHTML = `<svg viewBox="0 0 12 24" aria-hidden="true" focusable="false"><path d="${d < 0 ? 'M10 2L2 12l8 10' : 'M2 2l8 10-8 10'}"/></svg>`;
     b.onclick = e => { e.stopPropagation(); cambiar(cual + d); }; return b; });
   const panel = document.createElement('aside'); panel.className = 'web-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Landing pages: qué son y qué llevan');
   panel.innerHTML = `<div class="web-panel__top"><span>Landing pages</span><span class="web-panel__n">01 / 02</span></div>
@@ -86,7 +86,8 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
   for (const el of [titulo, panel, ...flechas]) { for (const ev of ['wheel', 'pointerdown']) el.addEventListener(ev, e => e.stopPropagation()); document.body.appendChild(el); }
   titulo.querySelector('.mon-titulo__k').onclick = e => { e.stopPropagation(); onPick && onPick(0); };
   panel.querySelector('.web-panel__x').onclick = e => { e.stopPropagation(); onCerrar && onCerrar(); };
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } }, { passive: true });
+  // only over the room itself: over the arrows, the title or the panel the monitor doesn't react (it used to flicker under them)
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (e.target && e.target.tagName === 'CANVAS') { mx = e.clientX; my = e.clientY; } else mx = my = -1; }, { passive: true });
   contar();
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -113,9 +114,9 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     return { pos: c0.clone().addScaledVector(nrm, d).add(mueve), look: c0.clone().add(mueve) };
   }
 
-  let activeK = 0, t = 0; const v = new THREE.Vector3(), v2 = new THREE.Vector3(), frustum = new THREE.Frustum(), mat = new THREE.Matrix4();
+  let activeK = 0, t = 0, flPos = null; const v = new THREE.Vector3(), v2 = new THREE.Vector3(), frustum = new THREE.Frustum(), mat = new THREE.Matrix4();
   function render(cam, dt, activo) {
-    const abiertoYa = abierto >= 0; activo = activo || abiertoYa; t += dt;
+    const abiertoYa = abierto >= 0, quieta = activo; activo = activo || abiertoYa; t += dt;
     activeK += ((activo ? 1 : 0) - activeK) * (1 - Math.exp(-dt * 4));
     // drawn whenever it's in view and not too far: from the door too
     mat.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(mat);
@@ -146,12 +147,15 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
       mon.mesh.getWorldPosition(c0); c0.project(cam); const anchoPx = Math.abs(v2.x - c0.x) * innerWidth;
       titulo.style.fontSize = Math.max(22, Math.min(80, anchoPx * .19)) + 'px';
       titulo.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -100%)`; }
-    // the arrows, at the monitor's left and right edges (from the desk and up close)
-    const verFl = activeK > .5 || abiertoYa;
-    flechas.forEach((f, i) => { f.classList.toggle('is-on', verFl); f.tabIndex = verFl ? 0 : -1; if (!verFl) return;
-      v.set((i ? 1 : -1) * (mon.w / 2 + .03), 0, 0).applyMatrix4(mon.mesh.matrixWorld).project(cam);
-      const fx = Math.max(34, Math.min(innerWidth - 34, (v.x + 1) / 2 * innerWidth));   // always inside the page (up close the monitor reaches the edge)
-      f.style.transform = `translate(${fx}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -50%)`; });
+    // the arrows: still. Placed once the camera has landed (not while it flies, not with its breathing);
+    // they only move again if the monitor ends up somewhere really different (new stop, open/close, resize)
+    const verFl = quieta && activeK > .5;
+    if (!verFl) flPos = null;
+    else { const pos = [-1, 1].map(d => { v.set(d * (mon.w / 2 + .035), 0, 0).applyMatrix4(mon.mesh.matrixWorld).project(cam);
+        return [Math.round(Math.max(30, Math.min(innerWidth - 30, (v.x + 1) / 2 * innerWidth))), Math.round((1 - v.y) / 2 * innerHeight)]; });
+      if (!flPos || pos.some((p, i) => Math.hypot(p[0] - flPos[i][0], p[1] - flPos[i][1]) > 40)) { flPos = pos;
+        flechas.forEach((f, i) => { f.style.left = pos[i][0] + 'px'; f.style.top = pos[i][1] + 'px'; }); } }
+    flechas.forEach(f => { f.classList.toggle('is-on', verFl); f.tabIndex = verFl ? 0 : -1; });
     // up close: the panel; px of landing per px of finger (for dragging)
     panel.hidden = !abiertoYa; panel.classList.toggle('is-on', abiertoYa);
     if (abiertoYa) { v2.set(0, (hh - .04) / 2, 0).applyMatrix4(mon.mesh.matrixWorld).project(cam); mon.mesh.getWorldPosition(c0); c0.project(cam);
