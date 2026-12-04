@@ -186,16 +186,25 @@ body.soft-hot .sala canvas { cursor: pointer; }
 .sala .mon-titulo.is-on { opacity: 1; pointer-events: auto; }
 .sala .mon-titulo__k { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); font: inherit; font-size: 1em; font-weight: 900; line-height: .86; letter-spacing: -.035em; text-transform: uppercase;
   text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
-.sala .mon-titulo__otra { display: inline-flex; align-items: center; gap: .6em; min-height: 36px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); font: 600 13px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; transition: transform .25s; }
-.sala .mon-titulo__otra:hover { transform: translateY(-1px); }
-.sala .mon-titulo__otra i { font-style: normal; transition: transform .25s; } .sala .mon-titulo__otra:hover i { transform: translateX(3px); }
-.sala .mon-titulo__n { display: grid; place-items: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--tinta-oscura, #0b0f1a); color: var(--gris, #e6e4df); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sala .mon-titulo__k { display: flex; overflow: hidden; padding-bottom: .06em; }
+.sala .mon-titulo__k span { display: inline-block; transform: translateY(105%); transition: transform .8s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 32ms); }
+.sala .mon-titulo.is-on .mon-titulo__k span { transform: none; }
+.sala .mon-titulo__puntos { display: flex; gap: 6px; }
+.sala .mon-titulo__puntos i { width: 6px; height: 6px; border-radius: 3px; background: rgba(241, 239, 234, .35); transition: width .4s cubic-bezier(.16, 1, .3, 1), background .4s; }
+.sala .mon-titulo__puntos i.on { width: 22px; background: var(--ink); }
+/* the two arrows, one each side of the monitor */
+.sala .mon-flecha { position: absolute; left: 0; top: 0; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .4s, scale .25s; }
+.sala .mon-flecha.is-on { opacity: 1; pointer-events: auto; }
+.sala .mon-flecha:hover { scale: 1.08; } .sala .mon-flecha:active { scale: .96; }
+.sala .mon-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sala .mon-flecha:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sala .mon-titulo__k span { transition: none; } }
 .sala .mon-titulo button:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
 
 .sala .web-panel { --gp-t: var(--tinta-oscura, #0b0f1a); --gp-2: rgb(11 15 26 / .64); --gp-l: rgb(11 15 26 / .14);
   position: absolute; z-index: 3; right: var(--sala-r); top: calc(var(--sala-top) + 20px); bottom: calc(92px + var(--sala-bottom)); width: min(31vw, 430px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 26px 28px 24px; border-radius: 6px; background: var(--gris, #e6e4df) var(--lineas-tinta) 0 0 / var(--lineas-tam) repeat; color: var(--gp-t);
+  padding: 26px 28px 24px; border-radius: 6px; background: var(--gris, #e6e4df); color: var(--gp-t);
   font-family: "Schibsted Lateral", "Schibsted Grotesk", system-ui, sans-serif; box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
   opacity: 0; transform: translateX(18px); transition: opacity .45s cubic-bezier(.2, .7, .2, 1), transform .6s cubic-bezier(.2, .7, .2, 1); }
 .sala .web-panel.is-on { opacity: 1; transform: none; } .sala .web-panel[hidden] { display: none; }
@@ -228,14 +237,14 @@ body.puesto-on .sala .mon-titulo { opacity: 0; pointer-events: none; }
   .sala .web-panel__precio { font-size: 22px !important; }
   .sala .web-panel__acc { padding-top: 12px; } .sala .web-panel__cta { height: 46px; font-size: 14px; }
   .sala .web-panel__x { display: block; position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 6px; border: 0; background: rgb(11 15 26 / .08); color: var(--tinta-oscura, #0b0f1a); font-size: 22px; cursor: pointer; }
-  .sala .mon-titulo__otra { font-size: 12px; min-height: 32px; }
+  .sala .mon-flecha { width: 38px; height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { .sala .web-panel { transition: opacity .2s; transform: none; } }
 
 /* ---------- la estética gris de la home en TODAS las cards del Laboratorio (desde backup-antes-landings-v2) ----------
    El gris liso de la home (--gris), tinta casi negra, títulos Schibsted 800 en mayúsculas, etiquetas pequeñas espaciadas,
    líneas finas; el naranja solo en rayas y en lo que está activo. Sustituye a lo oscuro y a lo blanco de antes. */
-.sala .chat { --c-ink: var(--tinta-oscura, #0b0f1a); --c-mut: rgb(11 15 26 / .62); background: var(--gris, #e6e4df) var(--lineas-tinta) 0 0 / var(--lineas-tam) repeat; border: 0; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+.sala .chat { --c-ink: var(--tinta-oscura, #0b0f1a); --c-mut: rgb(11 15 26 / .62); background: var(--gris, #e6e4df); border: 0; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
 .sala .chat__cab { border-bottom-color: rgb(11 15 26 / .14); } .sala .chat__cab b { font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; font-size: 17px; }
 .sala .chat__min { background: rgb(11 15 26 / .07); color: var(--c-ink); border-radius: 6px; }
 .sala .chat__msg--farol p { background: #f6f5f2; color: var(--c-ink); }
@@ -246,7 +255,7 @@ body.puesto-on .sala .mon-titulo { opacity: 0; pointer-events: none; }
 .sala .chat__form button { background: var(--tinta-oscura, #0b0f1a); border-radius: 999px; }
 .sala .chat__cta { background: var(--tinta-oscura, #0b0f1a); color: #f1efea; border-radius: 999px; }
 .sala .chat button:focus-visible, .sala .chat a:focus-visible, .sala .chat__form input:focus-visible { outline: 2px solid var(--c-ink); box-shadow: none; }
-.sala .movs { background: var(--gris, #e6e4df) var(--lineas-tinta) 0 0 / var(--lineas-tam) repeat; color: var(--tinta-oscura, #0b0f1a); border-radius: 6px; padding: 22px; }
+.sala .movs { background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); border-radius: 6px; padding: 22px; }
 .sala .movs header b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; text-transform: uppercase; line-height: .95; }
 .sala .movs header span { color: rgb(11 15 26 / .64); }
 .sala .movs__x { border-radius: 6px; background: rgb(11 15 26 / .07); color: var(--tinta-oscura, #0b0f1a); }
@@ -258,7 +267,7 @@ body.puesto-on .sala .mon-titulo { opacity: 0; pointer-events: none; }
 .sala .movs__go { background: var(--tinta-oscura, #0b0f1a); border-color: var(--tinta-oscura, #0b0f1a); color: #f1efea; }
 .sala .puesto-tag { background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); border: 0; border-radius: 4px; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; }
 .sala .puesto-tag span { color: rgb(11 15 26 / .55); font-weight: 600; }
-.sala .puesto-info { background: var(--gris, #e6e4df) var(--lineas-tinta) 0 0 / var(--lineas-tam) repeat; color: var(--tinta-oscura, #0b0f1a); border: 0; border-radius: 6px; }
+.sala .puesto-info { background: var(--gris, #e6e4df); color: var(--tinta-oscura, #0b0f1a); border: 0; border-radius: 6px; }
 .sala .puesto-info b { text-transform: uppercase; letter-spacing: -.03em; }
 .sala .puesto-info > p, .sala .puesto-info__prueba span { color: rgb(11 15 26 / .64); }
 .sala .puesto-info li::before { background: var(--or); }

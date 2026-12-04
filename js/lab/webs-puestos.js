@@ -5,8 +5,8 @@
      (render target) cada fotograma, solo cuando el monitor está a la vista (también desde la puerta).
    · El monitor entero va en esta capa (marco, carcasa, cuello y pie, con las medidas del de la sala), así la
      pantalla queda dentro de su marco y tapa el de la foto 360°: nunca «sobresale».
-   · Encima del monitor, siempre a la vista en la zona 01: el título grande «LANDING PAGES» y el botón para pasar
-     a la otra landing.
+   · Encima del monitor, siempre a la vista en la zona 01: el título grande «LANDING PAGES» (entra letra a letra)
+     y un punto por landing; a los lados del monitor, dos flechas para pasar de una a otra (también de cerca).
    · Al tocarlo, la cámara se pone de frente (como en la zona 03) y a la derecha sale el panel gris de la home
      (en vertical, abajo). Dentro de la pantalla se hace scroll (rueda o arrastrar) y se toca todo: sabores, tallas,
      comprar. El puntero se lleva a la landing por la UV de la propia pantalla: lo que tocas es lo que ves.
@@ -59,7 +59,14 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
 
   /* ---------- DOM: the big title over the monitor (always, in zone 01) and, up close, the grey panel ---------- */
   const titulo = document.createElement('div'); titulo.className = 'mon-titulo';
-  titulo.innerHTML = `<button class="mon-titulo__k" type="button">Landing pages</button><button class="mon-titulo__otra" type="button"><span class="mon-titulo__n">1/2</span> Otra landing <i aria-hidden="true">→</i></button>`;
+  // the letters come up one by one when you arrive (CSS: .mon-titulo.is-on); under them, one dot per landing
+  titulo.innerHTML = `<button class="mon-titulo__k" type="button" aria-label="Landing pages: ver de cerca">${[...'Landing pages'].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</button>
+    <span class="mon-titulo__puntos" aria-hidden="true">${LANDINGS.map(() => '<i></i>').join('')}</span>`;
+  // the two arrows, one each side of the monitor: the landing before / after
+  const flechas = [-1, 1].map(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mon-flecha mon-flecha--' + (d < 0 ? 'izq' : 'der');
+    b.setAttribute('aria-label', d < 0 ? 'Landing anterior' : 'Landing siguiente');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+    b.onclick = e => { e.stopPropagation(); cambiar(cual + d); }; return b; });
   const panel = document.createElement('aside'); panel.className = 'web-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Landing pages: qué son y qué llevan');
   panel.innerHTML = `<div class="web-panel__top"><span>Landing pages</span><span class="web-panel__n">01 / 02</span></div>
     <h3>Visitas que se convierten en clientes.</h3>
@@ -69,17 +76,15 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
       <div><dt>Qué lleva</dt><dd><ul><li>Tu marca y tus colores, a medida</li><li>Una sola acción: comprar, reservar o escribir</li><li>El producto como protagonista</li><li>Rápida en el móvil y con SEO</li></ul></dd></div>
       <div><dt>Precio</dt><dd class="web-panel__precio">desde 150 €</dd></div>
     </dl>
-    <div class="web-panel__acc"><a class="web-panel__cta" href="contacto.html?plan=fundamento">Quiero una landing así <span aria-hidden="true">→</span></a><button class="web-panel__otra" type="button">Ver la otra landing</button></div>
-    <p class="web-panel__pista">Haz scroll dentro de la pantalla y toca lo que quieras.</p>
+    <div class="web-panel__acc"><a class="web-panel__cta" href="contacto.html?plan=fundamento">Quiero una landing así <span aria-hidden="true">→</span></a></div>
+    <p class="web-panel__pista">Haz scroll dentro de la pantalla y toca lo que quieras. Con las flechas, la otra landing.</p>
     <button class="web-panel__x" type="button" aria-label="Volver a la mesa">×</button>`;
   let onPick = null, onCerrar = null, abierto = -1, mx = -1, my = -1;
-  function contar() { titulo.querySelector('.mon-titulo__n').textContent = `${cual + 1}/${LANDINGS.length}`;
+  function contar() { titulo.querySelectorAll('.mon-titulo__puntos i').forEach((p, i) => p.classList.toggle('on', i === cual));
     panel.querySelector('.web-panel__n').textContent = `0${cual + 1} / 0${LANDINGS.length}`;
     panel.querySelector('.web-panel__ej').textContent = `Ejemplo ${cual + 1}: ${LANDINGS[cual].nombre} (marca inventada).`; }
-  for (const el of [titulo, panel]) { for (const ev of ['wheel', 'pointerdown']) el.addEventListener(ev, e => e.stopPropagation()); document.body.appendChild(el); }
+  for (const el of [titulo, panel, ...flechas]) { for (const ev of ['wheel', 'pointerdown']) el.addEventListener(ev, e => e.stopPropagation()); document.body.appendChild(el); }
   titulo.querySelector('.mon-titulo__k').onclick = e => { e.stopPropagation(); onPick && onPick(0); };
-  titulo.querySelector('.mon-titulo__otra').onclick = e => { e.stopPropagation(); cambiar(cual + 1); };
-  panel.querySelector('.web-panel__otra').onclick = e => { e.stopPropagation(); cambiar(cual + 1); };
   panel.querySelector('.web-panel__x').onclick = e => { e.stopPropagation(); onCerrar && onCerrar(); };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } }, { passive: true });
   contar();
@@ -116,7 +121,7 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     mat.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(mat);
     const aLaVista = cam.position.distanceTo(P(2.1, 4.5, 1)) < 5.6 && frustum.intersectsBox(caja);
     g0.visible = aLaVista;
-    if (!aLaVista) { titulo.classList.remove('is-on'); panel.hidden = true; return; }
+    if (!aLaVista) { titulo.classList.remove('is-on'); flechas.forEach(f => f.classList.remove('is-on')); panel.hidden = true; return; }
     // the pointer on the landing (up close)
     let usa = false, sobreMon = false;
     if (mx >= 0) { const h = golpe({ clientX: mx, clientY: my }, cam); sobreMon = !!h && !abiertoYa && activo;
@@ -141,6 +146,12 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
       mon.mesh.getWorldPosition(c0); c0.project(cam); const anchoPx = Math.abs(v2.x - c0.x) * innerWidth;
       titulo.style.fontSize = Math.max(22, Math.min(80, anchoPx * .19)) + 'px';
       titulo.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -100%)`; }
+    // the arrows, at the monitor's left and right edges (from the desk and up close)
+    const verFl = activeK > .5 || abiertoYa;
+    flechas.forEach((f, i) => { f.classList.toggle('is-on', verFl); f.tabIndex = verFl ? 0 : -1; if (!verFl) return;
+      v.set((i ? 1 : -1) * (mon.w / 2 + .03), 0, 0).applyMatrix4(mon.mesh.matrixWorld).project(cam);
+      const fx = Math.max(34, Math.min(innerWidth - 34, (v.x + 1) / 2 * innerWidth));   // always inside the page (up close the monitor reaches the edge)
+      f.style.transform = `translate(${fx}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -50%)`; });
     // up close: the panel; px of landing per px of finger (for dragging)
     panel.hidden = !abiertoYa; panel.classList.toggle('is-on', abiertoYa);
     if (abiertoYa) { v2.set(0, (hh - .04) / 2, 0).applyMatrix4(mon.mesh.matrixWorld).project(cam); mon.mesh.getWorldPosition(c0); c0.project(cam);
