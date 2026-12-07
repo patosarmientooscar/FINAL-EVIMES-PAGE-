@@ -67,7 +67,8 @@
   function scrollInit() {
     if (!cine || typeof Lenis === 'undefined') return;
     lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.4,                 // desde backup-pre-scroll-lento: más lento (antes 1.15 y rueda ×1)
+      wheelMultiplier: .7,
       easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
       smoothWheel: true,
       autoRaf: false

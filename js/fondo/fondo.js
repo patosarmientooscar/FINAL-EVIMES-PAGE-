@@ -104,7 +104,7 @@
   function boot() {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (cine && typeof Lenis !== 'undefined' && window.gsap) {
-      lenis = new Lenis({ duration: 1.15, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true, autoRaf: false });
+      lenis = new Lenis({ duration: 1.4, wheelMultiplier: .7, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true, autoRaf: false });
       gsap.ticker.add(function (time) { lenis.raf(time * 1000); }, false, true);
       gsap.ticker.lagSmoothing(0);
     }
