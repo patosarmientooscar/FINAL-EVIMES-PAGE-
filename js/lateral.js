@@ -28,8 +28,19 @@
   var kick = $('.lat-kick'), lista = $('.lat-list'), pList = $('.p-list'), pregunta = $('.lat-q'), sub = $('.lat-q2'), ui = $('.lat-ui'), lab = $('.lat-lab');
 
   var ponClip = escritor(win, 'clipPath'), ponTitular = escritor(h2, 'transform'), ponParrafo = escritor(parrafo, 'transform');
-  var ponLista = escritor(lista, 'filter'), ponKick = escritor(kick, 'opacity'), ponLab = escritor(lab, 'opacity'), ponLabV = escritor(lab, 'visibility');
-  var ponListaO = escritor(lista, 'opacity'), ponListaT = escritor(lista, 'transform'), ponSub = escritor(sub, 'opacity'), ponUi = escritor(ui, 'opacity');
+  var ponKick = escritor(kick, 'opacity'), ponLab = escritor(lab, 'opacity'), ponLabV = escritor(lab, 'visibility');
+  var ponListaO = escritor(lista, 'opacity'), ponSub = escritor(sub, 'opacity'), ponUi = escritor(ui, 'opacity');
+  // la lista desenfocada: una copia borrosa, pintada una sola vez, que se funde con la nítida. Desenfocar la de verdad
+  // en cada fotograma iba a tirones en portátiles sin tarjeta gráfica.
+  var borrosa = lista.cloneNode(true), copiada = false;
+  borrosa.className += ' lat-list--borrosa';
+  borrosa.setAttribute('aria-hidden', 'true');
+  if (!quieto) lista.parentNode.insertBefore(borrosa, lista.nextSibling);
+  var ponBorrosa = escritor(borrosa, 'opacity'), ponBorrosaV = escritor(borrosa, 'visibility');
+  function copiar(r) {
+    borrosa.style.left = lista.offsetLeft + 'px'; borrosa.style.top = lista.offsetTop + 'px'; borrosa.style.width = lista.offsetWidth + 'px';
+    [].forEach.call(borrosa.children, function (li, i) { li.style.transform = 'translateX(' + (Math.cos(6.2 + r.items[i].fase) * r.amp).toFixed(1) + 'px)'; });
+  }
   var ponHint = escritor($('.lat-hint'), 'opacity');
 
   var pInicio = 0, retener = 0, veSe = null, actual = null;
@@ -106,9 +117,10 @@
 
         // el cambio de foco: k 0 = la lista enfocada · 1 = el título enfocado
         var k = cl((v - r.apertura - r.run) / r.despues), d = suaviza(cl(k / .7));
-        ponLista(d > 0 ? 'blur(' + (Math.round(d * 44) / 2) + 'px)' : 'none');
-        ponListaO((1 - d * .8).toFixed(3));
-        ponListaT(d > 0 ? 'scale(' + (1 + d * .07).toFixed(4) + ')' : 'none');
+        if ((k > 0) !== copiada) { copiada = k > 0; if (copiada) copiar(r); }
+        ponListaO((1 - cl(d * 1.5)).toFixed(3));
+        ponBorrosa((cl(d * 2.2) * (1 - .72 * cl((d - .35) / .65))).toFixed(3));
+        ponBorrosaV(d > 0 ? 'visible' : 'hidden');
         ponKick((1 - cl(d * 3)).toFixed(3)); ponLab((1 - cl(d * 3)).toFixed(3)); ponLabV(d > .34 ? 'hidden' : 'visible');
         ponUi((1 - cl(d * 2)).toFixed(3));
         b[4].escribir(tramo(k, .28, .95));

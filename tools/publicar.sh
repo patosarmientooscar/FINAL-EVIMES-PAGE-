@@ -18,6 +18,9 @@ MSG=${1:-"Evimes: actualización"}
 NR="266553066+patosarmientooscar@users.noreply.github.com"
 NOMBRE="$(git config user.name)"
 if [ -n "$(git status --porcelain)" ]; then echo "Hay cambios sin commitear en main. Commitéalos antes." >&2; exit 1; fi
+# Las direcciones de css y js llevan la huella de su contenido (tools/version.js): si falta alguna, no se publica.
+node tools/version.js
+if [ -n "$(git status --porcelain)" ]; then echo "Direcciones de css y js actualizadas. Haz commit y repite." >&2; exit 1; fi
 ARBOL=$(git rev-parse 'main^{tree}')
 PADRE=$(git rev-parse --verify -q publica || true)
 # Comprobación de privacidad sobre lo que se va a subir.

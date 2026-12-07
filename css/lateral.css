@@ -109,7 +109,8 @@
 /* el título que entra en foco (solo con la animación; sin ella lo lleva #trabajo) */
 .lat-foco { display: none; }
 .is-cine .is-viva .lat-foco { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--lat-g) var(--barra); pointer-events: none; }
-.is-cine .is-viva .lat-list { transform-origin: 20% 50%; }
+.lat-list--borrosa { display: none; }
+.is-cine .is-viva .lat-list--borrosa { position: absolute; display: flex; visibility: hidden; opacity: 0; filter: blur(16px); will-change: opacity; pointer-events: none; }
 
 /* ---------- el recorrido ---------- */
 .lateral.is-viva .lat-pin {

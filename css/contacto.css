@@ -3,7 +3,7 @@
    El formulario está QUIETO: sin entradas ni etiquetas que se mueven. Va en
    una card de cristal (blur 18px + saturate 140 %) con la luz que recorre el
    contorno (.con-luz, en css/base.css). Etiquetas encima del campo;
-   foco en cian; errores en línea. JS: js/contacto/form.js
+   foco en naranja; errores en línea. JS: js/contacto/form.js
    ========================================================================== */
 .contacto {
   --f-line: rgb(233 227 216 / 0.24);
@@ -46,7 +46,7 @@
 }
 textarea.campo__input { min-height: calc(3 * 1.35em + 20px); }
 .campo__input:hover { border-bottom-color: rgb(233 227 216 / 0.42); }
-.campo__input:focus { border-bottom-color: var(--cyan); box-shadow: 0 1px 0 0 var(--cyan); }
+.campo__input:focus { border-bottom-color: #ff7a22; box-shadow: 0 1px 0 0 #ff7a22; }
 .campo__input:focus-visible { outline: none; }
 .campo:focus-within .campo__label { color: var(--stone); }
 .campo__error { min-height: 22px; padding-top: 6px; font-size: 14px; line-height: 1.3; color: var(--f-err); }
@@ -55,9 +55,9 @@ textarea.campo__input { min-height: calc(3 * 1.35em + 20px); }
 
 /* ---- privacidad ---- */
 .casilla { display: grid; grid-template-columns: 22px 1fr; column-gap: 14px; align-items: start; margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
-.casilla input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--cyan); cursor: pointer; }
+.casilla input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: #ff7a22; cursor: pointer; }
 .casilla a { color: var(--stone); text-decoration-color: rgb(233 227 216 / 0.4); }
-.casilla a:hover { text-decoration-color: var(--cyan); }
+.casilla a:hover { text-decoration-color: #ff7a22; }
 .casilla .campo__error { grid-column: 2; }
 
 .form__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 14px; }
@@ -68,7 +68,7 @@ textarea.campo__input { min-height: calc(3 * 1.35em + 20px); }
 .form__estado:empty { display: none; }
 .form__estado { margin-top: 18px; padding: 16px 20px; border-radius: 18px; border: 1px solid var(--f-line); background: rgb(11 12 15 / 0.55); }
 .form__estado.is-error { border-color: rgb(255 155 138 / 0.5); }
-.form__estado a { color: var(--stone); text-decoration-color: var(--cyan); }
+.form__estado a { color: var(--stone); text-decoration-color: #ff7a22; }
 .form__estado p + p { margin-top: 8px; }
 
 /* ---- enviado (el único movimiento: la confirmación) ---- */

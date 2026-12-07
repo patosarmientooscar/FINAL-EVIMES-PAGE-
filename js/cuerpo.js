@@ -5,7 +5,7 @@
      (EV.recorrido.Bloque), ligadas al scroll.
    · La pila de #trabajo: sticky en CSS; aquí, la card tapada encoge y se apaga.
    · LOU's: el nombre en franjas que se abren con el ratón (en táctil, con el
-     scroll). Coche: la luz sigue al ratón (en táctil, al scroll).
+     scroll).
    · #hacemos: la fila activa (ratón, o la que pasa por el centro) y su muestra.
    · #proceso está en js/proceso.js.
    · Posiciones cacheadas y un solo callback en gsap.ticker, que no escribe nada
@@ -110,15 +110,6 @@
   }, { passive: true });
   cajaL.parentNode.addEventListener('pointerleave', function () { mL.on = false; });
 
-  /* ---------- la luz del coche ---------- */
-  var cajaC = tr.querySelector('[data-luz]'), luz = document.getElementById('cocheLuz'), L = { x: 330, t: 330, u: null, on: false };
-  cajaC.parentNode.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
-    var r = cajaC.getBoundingClientRect();
-    L.on = true; L.t = (e.clientX - r.left) / r.width * 1000;
-  }, { passive: true });
-  cajaC.parentNode.addEventListener('pointerleave', function () { L.on = false; });
-
   /* ---------- titulares ---------- */
   var tits = $$('[data-escribe]').map(function (el) { return { el: el, b: null, top: 0 }; });
 
@@ -145,9 +136,9 @@
   function paso(t, dms) {
     if (document.hidden) return;
     var y = scrollY(), vh = M.vh, dt = Math.min(.05, (dms || 16.7) / 1000), k;
-    var pos = (y + M.tope - M.pila) / M.paso;          // qué card está arriba del todo (0, 1, 2, 3)
+    var pos = (y + M.tope - M.pila) / M.paso;          // qué card está arriba del todo (0, 1, 2)
 
-    // LOU's y el coche, solo con su card a la vista
+    // LOU's, solo con su card a la vista
     if (pos > 1 && pos < 3.2) {
       var d = pos - 2;
       franjas.forEach(function (s, j) {
@@ -157,12 +148,6 @@
         var v = Math.abs(s.x) < .05 && Math.abs(s.v) < .05 ? '0' : s.x.toFixed(1);
         if (v !== s.u) { s.u = v; s.el.style.transform = 'translate3d(' + v + 'px,0,0)'; }
       });
-    }
-    if (pos > 2 && pos < 5) {
-      if (!L.on) L.t = 120 + cl((pos - 2.2) / 1.3) * 620;
-      L.x += (L.t - L.x) * (1 - Math.exp(-dt * 6));
-      var lx = L.x.toFixed(0);
-      if (lx !== L.u) { L.u = lx; luz.setAttribute('cx', lx); }
     }
 
     if (y === ultima) return;

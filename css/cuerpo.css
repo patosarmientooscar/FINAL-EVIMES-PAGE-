@@ -69,17 +69,15 @@
 }
 .tr-card:nth-child(2) { --n: 1; }
 .tr-card:nth-child(3) { --n: 2; }
-.tr-card:nth-child(4) { --n: 3; }
 .tr-card::after { content: ""; position: absolute; inset: 0; background: var(--gris); opacity: var(--tapa, 0); pointer-events: none; }
 .tr-card--disco { --fondo: #202126; --panel: #141518; --tx: #ecebe7; --tx2: rgb(236 235 231 / .74); }
 .tr-card--reservas { --fondo: #fff; --panel: #e3e0d8; --tx: #121317; --tx2: rgb(18 19 23 / .68); }
 .tr-card--lou { --fondo: #ff7a22; --panel: #121317; --tx: #121317; --tx2: rgb(18 19 23 / .86); }
-.tr-card--coche { --fondo: #2b2d33; --panel: #0b0c0f; --tx: #ecebe7; --tx2: rgb(236 235 231 / .78); }
 .tr-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(14px, 1.7vw, 28px) clamp(16px, 2.2vw, 36px) clamp(14px, 1.7vw, 28px) clamp(14px, 1.9vw, 30px); }
 .tr-estado { align-self: stretch; display: flex; align-items: center; gap: 10px; font: 500 15px / 1.2 var(--font-text); }
 .tr-estado span { margin-left: auto; color: var(--tx2); font-weight: 400; }
 .tr-estado i { width: 9px; height: 9px; border-radius: 50%; background: #3ccf6e; }
-.tr-card--lou .tr-estado i, .tr-card--coche .tr-estado i { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.tr-card--lou .tr-estado i { background: none; box-shadow: inset 0 0 0 2px currentColor; }
 .tr-nombre { margin-top: auto !important; font-size: clamp(34px, 3.7vw, 66px); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
 .tr-que { max-width: 36ch; margin-top: 16px !important; font: 400 clamp(16px, 1.1vw, 18px) / 1.5 var(--font-text); color: var(--tx2); }
 .tr .pq-psi { --pq-or: var(--or); align-self: stretch; margin-top: 24px !important; gap: 8px; }
@@ -102,9 +100,6 @@
 .tr-franja { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
 .tr-card--lou .tr-que { margin-top: auto !important; }
 
-.tr-card--coche .tr-img { background: linear-gradient(180deg, #0b0c0f 0 73%, #17181c 73%); }
-/* el coche, más grande que su caja: se ve el morro y sale por la izquierda; las ruedas, en la línea del suelo */
-.tr-coche { position: absolute; right: -3%; bottom: 27%; width: 138%; transform: translateY(7%); }
 
 /* ---------- #hacemos ---------- */
 .ha { display: flow-root; padding-block: clamp(90px, 15vh, 180px); }
@@ -226,7 +221,6 @@
 .fq summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat; transition: transform .4s var(--suave); }
 .fq details[open] summary::after { transform: rotate(45deg); }
 .fq details p { max-width: 58ch; padding: 0 clamp(20px, 2vw, 32px) 28px; font: 400 17px / 1.55 var(--font-text); color: rgb(236 235 231 / .76); }
-.fq + .contacto { padding-top: 10vh; }
 
 /* ---------- #planes: las tres columnas, en cards suaves (encima de css/planes-home.css) ---------- */
 .inicio .pg { --R: clamp(26px, 2.8vw, 44px); }
@@ -244,8 +238,38 @@
 .inicio .pg-incluye { flex: 1; }
 @media (hover: hover) { .inicio .pg-cta:hover { background: var(--pg-naranja); color: #121317; } .inicio .pg-lista:hover > .pg-plan:not(:hover) { opacity: 1; } }
 
+/* ---------- #contacto de la home: el último capítulo, en gris, con el formulario en una card blanca (encima de css/contacto.css) ---------- */
+.inicio .contacto { --R: clamp(26px, 2.8vw, 44px); --f-err: #b3261e; --suave: cubic-bezier(.2, .75, .15, 1); padding: clamp(80px, 14vh, 150px) clamp(16px, 4vw, 56px); border-radius: var(--R); background: var(--gris); color: #121317; }
+.inicio .contacto__titulo { max-width: 9ch; font-size: clamp(42px, 6.1vw, 112px); }
+.inicio .contacto__intro { max-width: 28ch; color: rgb(18 19 23 / .74); }
+.inicio .contacto__directo, .inicio .contacto__directo a:hover { color: #121317; }
+.inicio .contacto__form { padding: clamp(20px, 2.6vw, 42px); border-radius: var(--R); background: #fff; }
+.inicio .contacto .form { gap: 2px; }
+.inicio .contacto .campo { padding-top: 6px; }
+.inicio .contacto .campo__label, .inicio .contacto .campo:focus-within .campo__label { color: #121317; font-weight: 500; }
+.inicio .contacto .campo__opc { color: rgb(18 19 23 / .64); font-weight: 400; }
+.inicio .contacto .campo__input { margin-top: 8px; padding: 14px 18px; box-sizing: border-box; border: 2px solid transparent; border-radius: 18px; background: #f1efea; color: #121317; font-size: 17px; box-shadow: none; transition: background-color .25s var(--suave), border-color .25s var(--suave); }
+.inicio .contacto .campo__input:hover { background: #ebe8e1; }
+.inicio .contacto .campo__input:focus { border-color: #121317; background: #fff; }
+.inicio .contacto .campo__error { min-height: 20px; padding-top: 5px; }
+.inicio .contacto .is-mal .campo__input { border-color: var(--f-err); }
+.inicio .contacto .is-mal .campo__label { color: var(--f-err); }
+.inicio .contacto .casilla { margin-top: 6px; color: rgb(18 19 23 / .78); }
+.inicio .contacto .casilla input { accent-color: #121317; }
+.inicio .contacto .casilla a, .inicio .contacto .form__estado a { color: #121317; text-decoration-color: rgb(18 19 23 / .4); }
+.inicio .contacto .form__enviar { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 38px; border-radius: 99px; background: #121317; color: #ecebe7; font: 600 18px / 1 var(--font-text); box-shadow: none; transition: background-color .3s var(--suave), color .3s var(--suave); }
+.inicio .contacto .form__enviar::before, .inicio .contacto .form__enviar::after { display: none; }
+.inicio .contacto .form__enviar:hover { background: #ff7a22; color: #121317; }
+.inicio .contacto :is(a, button, input[type="checkbox"]):focus-visible { outline: 2px solid #121317; outline-offset: 3px; }
+.inicio .contacto .form__nota { color: rgb(18 19 23 / .68); }
+.inicio .contacto .form__estado { border-color: transparent; background: #f1efea; color: #121317; }
+.inicio .contacto .form__ok h3 { font-family: "Schibsted Lateral", var(--font-text); font-variation-settings: normal; font-weight: 700; letter-spacing: -.045em; }
+
 /* ---------- móvil ---------- */
 @media (max-width: 860px) {
+  .inicio .contacto { padding-inline: 16px; }
+  .inicio .contacto__titulo { font-size: 12.4vw; }
+  .inicio .contacto .form__enviar { width: 100%; }
   .tr-pila { --alto: clamp(560px, 100svh - 150px, 660px); --hueco: 8px; gap: 24px; margin-inline: calc(10px - var(--g)); }
   .tr-card { top: calc(76px + var(--n) * 10px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .tr-img { grid-row: 1; }
@@ -258,7 +282,6 @@
   .tr-card--reservas .pq-phone { --w: min(58vw, 230px); margin-top: 26px; }
   .tr-card--lou .tr-que { margin-top: 14px !important; }
   .tr-franjas { font-size: 15.6vw; }
-  .tr-coche { width: 130%; }
 
   .ha-lista { padding-right: 0 !important; }
   .ha-txt { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; padding-block: 20px 18px; }

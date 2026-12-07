@@ -79,17 +79,17 @@
   <!-- Import map: "three" = la MISMA URL en toda la web (un solo Three.js 0.160.0): la usan js/ondas.js
        y los addons que importan "three" a secas (RoundedBoxGeometry en js/trabajo-selecto.js). -->
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/fondo.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/lateral.css">
-  <link rel="stylesheet" href="css/trabajo-selecto.css">
-  <link rel="stylesheet" href="css/para-quien.css">
-  <link rel="stylesheet" href="css/cuerpo.css">
-  <link rel="stylesheet" href="css/planes-home.css">
-  <link rel="stylesheet" href="css/contacto.css">
+  <link rel="stylesheet" href="css/fonts.css?v=cd0327a6">
+  <link rel="stylesheet" href="css/tokens.css?v=876195f2">
+  <link rel="stylesheet" href="css/base.css?v=167b6749">
+  <link rel="stylesheet" href="css/fondo.css?v=24c220a1">
+  <link rel="stylesheet" href="css/home.css?v=2cba38a3">
+  <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
+  <link rel="stylesheet" href="css/trabajo-selecto.css?v=fe835c7d">
+  <link rel="stylesheet" href="css/para-quien.css?v=bb727c14">
+  <link rel="stylesheet" href="css/cuerpo.css?v=39d0c323">
+  <link rel="stylesheet" href="css/planes-home.css?v=3734cb64">
+  <link rel="stylesheet" href="css/contacto.css?v=19b289bf">
 </head>
 <body class="inicio inicio--ondas">
   <!-- Las dos ondas (js/ondas.js): un solo canvas fijo sobre la página; las piezas viven en las anclas [data-ondas]. -->
@@ -169,7 +169,7 @@
             </div>
           </div>
           <!-- El cambio de foco (js/lateral.js): la lista se desenfoca y, en el mismo plano, entra el título de #trabajo. -->
-          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Dos ya hechos y dos listos para salir. Pocos, y cada uno desde cero.</p></div>
+          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Dos ya hechos y uno a punto de salir. Pocos, y cada uno desde cero.</p></div>
           <div class="lat-ui" aria-hidden="true"><span class="lat-bar"><i></i></span><span class="lat-count"><b>00</b> / 100</span></div>
         </div>
       </div>
@@ -177,7 +177,7 @@
 
     <!-- ===== Trabajo selecto (desde backup-pre-trabajo) =====
          El título entra en foco al final de #lateral; los proyectos suben por encima y se apilan: cada uno se queda
-         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Dos hechos y dos listos para lanzar. Para añadir otro, copia un <li>.
+         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Dos hechos y uno listo para lanzar. Para añadir otro, copia un <li>.
          Estilos: css/cuerpo.css · JS: js/cuerpo.js (y js/trabajo-selecto.js, el portátil de Disco) -->
     <section class="tr" id="trabajo" aria-labelledby="h-trabajo" data-nav="light">
       <h2 class="cu-h tr-h" id="h-trabajo">Trabajo selecto</h2>
@@ -240,39 +240,6 @@
           <div class="tr-img" data-franjas aria-hidden="true"><p class="tr-franjas"><b>LOU’S</b>VISUALES</p></div>
         </li>
 
-        <!-- NOMBRE PROVISIONAL: "Rasante" es una propuesta para la web de coches. Cámbialo aquí cuando esté decidido. -->
-        <li class="tr-card tr-card--coche">
-          <div class="tr-txt">
-            <p class="tr-estado"><i></i>Lista para lanzar</p>
-            <h3 class="tr-nombre">Rasante</h3>
-            <p class="tr-que">Una web de coches que se recorre como una sesión de estudio: a oscuras, con la luz pasando por la carrocería.</p>
-          </div>
-          <div class="tr-img" data-luz aria-hidden="true">
-            <svg class="tr-coche" viewBox="0 0 1000 330" focusable="false">
-              <defs>
-                <radialGradient id="cocheLuz" gradientUnits="userSpaceOnUse" cx="330" cy="90" r="330"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-                <mask id="cocheMascara" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="530"><rect x="-100" y="-100" width="1200" height="530" fill="url(#cocheLuz)"/></mask>
-                <linearGradient id="cocheChapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c6cd"/><stop offset=".4" stop-color="#34363c"/><stop offset=".58" stop-color="#7b7e86"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
-                <g id="cocheLineas">
-                  <path d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L880 240A74 74 0 0 0 732 240L296 244A74 74 0 0 0 148 242L66 242C52 242 44 240 42 232Z"/>
-                  <path d="M338 134C392 102 446 84 516 82C590 80 652 94 708 124C590 132 460 136 338 134Z"/>
-                  <path d="M528 82L540 132M84 190C240 160 560 168 944 172M318 218C440 226 590 224 712 214M60 196L118 184M914 168L956 178"/>
-                </g>
-              </defs>
-              <path fill="#050608" d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L66 242C52 242 44 240 42 232Z"/>
-              <g mask="url(#cocheMascara)">
-                <path fill="url(#cocheChapa)" d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L880 240A74 74 0 0 0 732 240L296 244A74 74 0 0 0 148 242L66 242C52 242 44 240 42 232Z"/>
-                <path fill="#08090b" d="M338 134C392 102 446 84 516 82C590 80 652 94 708 124C590 132 460 136 338 134Z"/>
-                <use href="#cocheLineas" fill="none" stroke="#f3f4f6" stroke-width="2.2"/>
-              </g>
-              <use href="#cocheLineas" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-              <g fill="#08090b" stroke="#83868e" stroke-width="2"><circle cx="222" cy="244" r="62"/><circle cx="806" cy="242" r="62"/></g>
-              <g fill="none" stroke="#5c5f67" stroke-width="5"><circle cx="222" cy="244" r="42"/><circle cx="806" cy="242" r="42"/><path stroke-width="4" d="M222 202V286M180 244H264M192 214L252 274M252 214L192 274M806 200V284M764 242H848M776 212L836 272M836 212L776 272"/></g>
-              <path d="M930 160L958 172" stroke="#ff7a22" stroke-width="6" stroke-linecap="round"/>
-
-            </svg>
-          </div>
-        </li>
       </ol>
     </section>
 
@@ -442,9 +409,9 @@
     </section>
 
     <!-- ===== Contacto: formulario (Web3Forms; la clave va en js/config.js → WEB3FORMS_KEY). JS: js/contacto/form.js · CSS: css/contacto.css ===== -->
-    <section class="contacto" id="contacto" aria-labelledby="h-contacto">
+    <section class="contacto" id="contacto" aria-labelledby="h-contacto" data-nav="light">
       <div class="contacto__cab">
-        <h2 class="display contacto__titulo" id="h-contacto" data-c="inicio.contacto.titulo">¿Hacemos que se te vea?</h2>
+        <h2 class="cu-h contacto__titulo" id="h-contacto" data-escribe data-c="inicio.contacto.titulo">¿Hacemos que se te vea?</h2>
         <p class="contacto__intro">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
         <!-- Ancla de las ondas: debajo del texto, en la columna izquierda (nunca encima del formulario). -->
         <div class="ondas-ancla ondas-ancla--contacto" data-ondas="helice" aria-hidden="true"></div>
@@ -455,7 +422,7 @@
         </p>
       </div>
 
-      <div class="contacto__form form-card con-luz" data-form-caja>
+      <div class="contacto__form" data-form-caja>
         <form class="form" data-form novalidate aria-describedby="form-nota">
           <!-- trampa para bots (Web3Forms): oculta para personas y lectores de pantalla -->
           <input class="form__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -511,9 +478,9 @@
       <svg class="cinta__defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="24">
-            <stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#c3ccd9"/><stop offset=".47" stop-color="#5d687c"/>
-            <stop offset=".53" stop-color="#9fb0c6"/><stop offset=".7" stop-color="#eef3f8"/><stop offset=".86" stop-color="#8fe9f5"/>
-            <stop offset="1" stop-color="#6f7b8f"/>
+            <stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#cfcecb"/><stop offset=".47" stop-color="#696866"/>
+            <stop offset=".53" stop-color="#aaa9a5"/><stop offset=".7" stop-color="#f3f2ef"/><stop offset=".86" stop-color="#ffb98a"/>
+            <stop offset="1" stop-color="#7b7a77"/>
           </linearGradient>
         </defs>
       </svg>
@@ -561,25 +528,25 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script defer src="js/config.js"></script>
-  <script defer src="js/content.js"></script>
-  <script defer src="js/data/pagespeed.js"></script>
-  <script defer src="js/brand.js"></script>
-  <script defer src="js/engine/util.js"></script>
-  <script defer src="js/escenas.js"></script>
-  <script defer src="js/home.js"></script>
-  <script defer src="js/contacto/form.js"></script>
+  <script defer src="js/config.js?v=0bb8c477"></script>
+  <script defer src="js/content.js?v=8859cc4e"></script>
+  <script defer src="js/data/pagespeed.js?v=1c3d9262"></script>
+  <script defer src="js/brand.js?v=a67dc7b8"></script>
+  <script defer src="js/engine/util.js?v=5947c990"></script>
+  <script defer src="js/escenas.js?v=57989bbe"></script>
+  <script defer src="js/home.js?v=d447e76a"></script>
+  <script defer src="js/contacto/form.js?v=3a442ba9"></script>
   <!-- Qué hacemos: el panel fijo, los textos y el movimiento de las ondas por servicio. -->
-  <script defer src="js/recorrido.js"></script>
-  <script defer src="js/lateral.js"></script>
+  <script defer src="js/recorrido.js?v=bf8069c0"></script>
+  <script defer src="js/lateral.js?v=db6995b9"></script>
   <!-- #trabajo, #hacemos, #proceso y #preguntas: la pila de proyectos, los servicios y las cuatro semanas. -->
-  <script defer src="js/cuerpo.js"></script>
-  <script defer src="js/proceso.js"></script>
+  <script defer src="js/cuerpo.js?v=4c68894f"></script>
+  <script defer src="js/proceso.js?v=8bfb0f08"></script>
   <!-- #planes en negro: el titular, la entrada de las columnas y el mensaje del formulario. -->
-  <script defer src="js/planes-home.js"></script>
+  <script defer src="js/planes-home.js?v=dea61072"></script>
   <!-- El caso de Disco en #trabajo: el portátil 3D (Three.js 0.160.0, el mismo import map), al entrar en pantalla. -->
-  <script type="module" src="js/trabajo-selecto.js"></script>
-  <script type="module" src="js/ui/scramble.js"></script>
-  <script defer src="js/ui/panel.js"></script>
+  <script type="module" src="js/trabajo-selecto.js?v=74de9008"></script>
+  <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
+  <script defer src="js/ui/panel.js?v=f54d0923"></script>
 </body>
 </html>

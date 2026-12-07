@@ -99,8 +99,8 @@
   }
   function exito() {
     caja.innerHTML = '<div class="form__ok" role="status" aria-live="polite" tabindex="-1">' +
-      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ok-anillo" cx="32" cy="32" r="30" fill="none" stroke="#00e5ff" stroke-width="2"/>' +
-      '<path class="ok-check" d="M20 33.5 28.5 42 45 23" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ok-anillo" cx="32" cy="32" r="30" fill="none" stroke="#ff7a22" stroke-width="2"/>' +
+      '<path class="ok-check" d="M20 33.5 28.5 42 45 23" fill="none" stroke="#ff7a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<h3 class="display">Recibido. Te escribimos muy pronto.</h3></div>';
     var ok = caja.querySelector('.form__ok'); if (ok) ok.focus({ preventScroll: true });
   }

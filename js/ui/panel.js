@@ -2,7 +2,8 @@
    ui/panel.js — el menú grande (desde antes-menu), en todas las páginas.
    Abrir, cerrar y Escape ya los llevan js/home.js, js/fondo/fondo.js o
    js/ui/menu.js (la clase is-abierta de .cabecera). Aquí, lo de alrededor:
-   · el velo que desenfoca la página (pulsarlo cierra);
+   · el velo que apaga la página (pulsarlo cierra) y las dos hojas que abren paso al panel;
+   · el 3D de la página, parado mientras está abierto (gsap.ticker): toda la gráfica, para el menú;
    · el resto de la página, inerte y sin scroll mientras está abierto;
    · las ondas del fondo del panel, que siguen un poco al ratón.
    Estilos: css/base.css (Cabecera)
@@ -16,6 +17,7 @@
   cab.parentNode.insertBefore(velo, cab);
   var cerrar = function () { if (abierto) btn.click(); };
   velo.addEventListener('click', cerrar);
+  [0, 1].forEach(function () { var h = document.createElement('div'); h.className = 'menu-hoja'; cab.insertBefore(h, nav); });
 
   function poner(on) {
     if (on === abierto) return;
@@ -24,6 +26,7 @@
     btn.setAttribute('aria-label', on ? 'Cerrar el menú' : 'Abrir el menú');
     var l = window.EV && window.EV.home && window.EV.home.lenis;
     if (l) l[on ? 'stop' : 'start']();
+    if (window.gsap) gsap.ticker[on ? 'sleep' : 'wake']();
     if (on) {
       inertes = [].filter.call(document.body.children, function (n) { return n !== cab && n !== velo && !n.inert && !/^(SCRIPT|STYLE)$/.test(n.nodeName); });
       inertes.forEach(function (n) { n.inert = true; });

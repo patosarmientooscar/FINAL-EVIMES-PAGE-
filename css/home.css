@@ -65,7 +65,7 @@
 .pastilla--linea { background: transparent; color: var(--stone); border-color: rgb(233 227 216 / 0.28); }
 .pastilla--linea:hover { background: rgb(233 227 216 / 0.06); border-color: rgb(233 227 216 / 0.6); }
 .pastilla:focus-visible, .enlace:focus-visible, .pie a:focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid #ff7a22;
   outline-offset: 3px;
 }
 
@@ -224,7 +224,7 @@
   .portada__cta:hover::after { transform: scaleX(1); }
   .portada__cta:hover .portada__cta-f { transform: translateX(.18em); }
 }
-.portada__cta:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.portada__cta:focus-visible { outline: 2px solid #ff7a22; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .portada__cta::after, .portada__cta-f { transition: none; } }
 /* Entrada (como el prototipo): datos, texto y prueba suben y aparecen. El H1, no: es el LCP. */
 .is-cine .portada__entra { opacity: 0; transform: translateY(14px); animation: portada-entra 1.1s cubic-bezier(.2, .75, .15, 1) forwards; }
@@ -290,7 +290,7 @@
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .cinta__nombre,
   .cinta-viva .cinta__nombre::after {
-    background: linear-gradient(100deg, #fff 0%, #c3ccd9 28%, #5d687c 47%, #9fb0c6 53%, #eef3f8 70%, #8fe9f5 86%, #6f7b8f 100%) 0 0 / 240% 100%;
+    background: linear-gradient(100deg, #fff 0%, #cfcecb 28%, #696866 47%, #aaa9a5 53%, #f3f2ef 70%, #ffb98a 86%, #7b7a77 100%) 0 0 / 240% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
