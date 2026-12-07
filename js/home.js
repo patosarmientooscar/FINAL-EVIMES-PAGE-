@@ -19,7 +19,7 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  var el = { cab: $('.cabecera') };
+  var el = { cab: $('.cabecera'), hero: $('.portada'), l1: $('.portada__l1'), l2: $('.portada__l2') };
   var lenis = null;
   var vw = 0, vh = 0;
   var lay = {};                           // posiciones cacheadas (se recalculan al cambiar el tamaño)
@@ -44,7 +44,23 @@
     lay.oscuras = $$('[data-nav="dark"]').map(function (n) { var r = n.getBoundingClientRect(); return { n: n, top: r.top + y, bottom: r.bottom + y }; });
     var c = el.cab.getBoundingClientRect();
     lay.cabTop = c.top; lay.cabBottom = c.bottom;
+    lay.heroH = el.hero ? el.hero.offsetHeight : 0;
+    lay.pHero = -1;
     ultimaY = -1;
+  }
+
+  /* ---------- hero: las dos líneas se separan con el scroll (desde backup-pre-hero-apertura) ----------
+     Del 0 al 60 % del hero, "Imposible" a −14vw y "de confundir." a +14vw, ligado al scroll de Lenis.
+     Con `transform`: la apertura (css/home.css) usa `translate` y no se pisan. Al acabar, el centro queda
+     libre para la línea de 1 px de #lateral (js/lateral.js), que empieza a cruzar hacia el 70 %. */
+  function heroScroll(y) {
+    if (!cine || !el.l1 || !lay.heroH) return;
+    var p = Math.min(1, Math.max(0, y / (lay.heroH * .6)));
+    p = Math.round(p * 1000) / 1000;
+    if (p === lay.pHero) return;
+    lay.pHero = p;
+    el.l1.style.transform = p ? 'translate3d(' + (-14 * p).toFixed(3) + 'vw,0,0)' : '';
+    el.l2.style.transform = p ? 'translate3d(' + (14 * p).toFixed(3) + 'vw,0,0)' : '';
   }
 
   /* ---------- Lenis en gsap.ticker ---------- */
@@ -136,6 +152,7 @@
   function estado(y) {
     if (y === ultimaY) return;
     ultimaY = y;
+    heroScroll(y);
     // Cabecera clara cuando una sección gris pasa por su línea central.
     // Sobre la oficina (js/oficina/), cristal oscuro: la oficina pone EV.cabeceraOscura.
     var mid = (lay.cabTop + lay.cabBottom) / 2, dentro = false;
@@ -168,7 +185,16 @@
     var go = function () {
       // la red del hero: solo escucha; su WebGL espera al primer gesto sobre el hero
       if (cine) import('./red.js').catch(function (e) { console.warn('[red] no carga', e); });
-      import('./ondas.js').then(function (m) { return m.listo; }).catch(function (e) { console.warn('[ondas] no cargan', e); });
+      // las ondas, después de la apertura del H1 (css/home.css): entran por el hueco cuando ya está abierto
+      abierta(function () {
+        import('./ondas.js').then(function (m) { return m.listo; }).catch(function (e) { console.warn('[ondas] no cargan', e); });
+      });
+    };
+    var abierta = function (fn) {
+      var l = el.l2, hecho = false, una = function () { if (!hecho) { hecho = true; fn(); } };
+      if (!l || !l.getAnimations || !l.getAnimations().length) return una();
+      Promise.all(l.getAnimations().map(function (a) { return a.finished; })).then(una, una);
+      setTimeout(una, 4000);
     };
     var enReposo = function () {
       if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 });

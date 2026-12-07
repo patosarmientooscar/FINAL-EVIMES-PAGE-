@@ -95,7 +95,8 @@
 /* ==========================================================================
    Hero (desde backup-pre-ondas). Prototipo aprobado: Downloads/evimes-home-ondas.
    Arriba, la línea de datos; el H1 gigante en dos líneas escalonadas (texto
-   HTML visible desde el primer fotograma: es el LCP, sin animación de entrada);
+   HTML visible desde el primer fotograma: es el LCP; desde backup-pre-hero-apertura su entrada es solo
+   `translate`, sin opacidad ni máscara);
    .portada__escena es el ancla de las ondas (data-ondas, js/ondas.js), por
    delante del H1: el canvas fijo (#ondas, z-index 5) pasa entre el H1 (2) y
    los textos de arriba y abajo (6). Abajo, el texto, la prueba y "Hablemos".
@@ -141,7 +142,6 @@
   text-transform: uppercase;
   color: var(--h-soft);
 }
-.portada__meta > span:nth-child(2) { display: none; }
 .portada__h1 {
   position: absolute;
   z-index: 2;
@@ -161,6 +161,28 @@
 }
 .portada__h1 > span { display: block; white-space: nowrap; }
 .portada__h1 .r { align-self: flex-end; }
+/* Desde backup-pre-hero-apertura: "Diseño web en Madrid" va dentro del H1 en pequeño (la letra de .portada__meta)
+   y las dos líneas gigantes, "Imposible" / "de confundir.", con su ancho (para que el 50 % de translate sea el suyo). */
+.portada__k {
+  align-self: flex-start;
+  margin-bottom: clamp(18px, 2.2vw, 34px);
+  font-family: var(--font-text);
+  font-variation-settings: normal;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--h-soft);
+}
+.portada__l1 { align-self: flex-start; }
+/* Apertura (solo .is-cine): las dos líneas salen centradas y se abren a su sitio. Solo `translate`: el scroll
+   (js/home.js) mueve `transform`. Sin opacidad ni máscara: el H1 es el LCP y se ve desde el primer fotograma. */
+.is-cine .portada__l1 { animation: portada-l1 1.1s cubic-bezier(.76, 0, .24, 1) .25s both; }
+.is-cine .portada__l2 { animation: portada-l2 1.1s cubic-bezier(.76, 0, .24, 1) .25s both; }
+@keyframes portada-l1 { from { translate: calc(50vw - var(--hg) - 50%) 0; } }
+@keyframes portada-l2 { from { translate: calc(-50vw + var(--hg) + 50%) 0; } }
+@media (prefers-reduced-motion: reduce) { .portada__l { animation: none !important; } }
 /* El punto en cursiva: ancho fijo (el de su glifo, medido) para que "en Madrid" no se mueva
    cuando llega la Fraunces cursiva (CLS). */
 .portada__h1 .punto { display: inline-block; width: .139em; font-style: italic; font-weight: 420; color: rgb(236 235 231 / .42); }
@@ -210,9 +232,8 @@
 .is-cine .portada__lede.portada__entra { animation-delay: .5s; }
 .is-cine .portada__lado.portada__entra { animation-delay: .6s; }
 @keyframes portada-entra { to { opacity: 1; transform: none; } }
-@media (min-width: 900px) { .portada__meta > span:nth-child(2) { display: inline; } }
+@media (max-width: 899px) { .portada__meta > span:nth-child(1) { display: none; } }   /* en estrecho, solo el precio */
 @media (max-width: 860px) {
-  .portada__meta .lg { display: none; }
   .portada__h1 { top: 44%; font-size: clamp(54px, 17vw, 120px); line-height: .88; }
   .portada__escena { left: 8%; right: 8%; top: 14%; height: 26%; }
   .portada__pie { flex-direction: column; align-items: flex-start; bottom: 60px; gap: 22px; }
