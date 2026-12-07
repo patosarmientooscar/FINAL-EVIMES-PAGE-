@@ -33,7 +33,7 @@
      gris mientras dura la sección (la cabecera, clara: EV.cabeceraGris).
    · El cierre (.pq-fin, desde backup-pre-puente): el subrayado del CTA final se
      alarga hasta todo el ancho y el gris se cierra hacia esa línea; detrás,
-     #como en negro (la cabecera, oscura: EV.cabeceraOscura).
+     #trabajo en negro (la cabecera, oscura: EV.cabeceraOscura).
    · Posiciones cacheadas (sin lecturas de layout por fotograma); un callback
      en gsap.ticker que no calcula con la sección lejos ni quieta.
    · Movimiento reducido o versión fija: todo visible desde el principio.
@@ -63,7 +63,7 @@
   /* ---------- lo animable de cada público ---------- */
   var auds = {};
   $$('[data-aud]').forEach(function (p) {
-    var win = p.querySelector('.pq-window'), stage = win.querySelector('.pq-stage'), info = win.querySelector('.pq-info');
+    var win = p.querySelector('.pq-window');      // desde backup-pre-trabajo los casos viven en #trabajo: puede no haberla
     var A = auds[p.dataset.aud] = {
       panel: p, win: win, talk: p.querySelector('.pq-talk'), caso: p.querySelector('.pq-caso'), winTop: 0, winH: 0, fin: 0,
       bloques: [], anillos: [], o: 0, ot: 0, fase: -1, ve70: false, contado: false
@@ -77,7 +77,7 @@
       // start: dónde empieza (el arriba del bloque, en fracción de pantalla); todos terminan al 70 %
       return { el: el, start: parseFloat(el.dataset.start) || .98, top: 0, lleno: false, b: new R.Bloque({ el: el, W: parseFloat(el.dataset.type) || 8 }), flecha: flecha && escritor(flecha, 'opacity'), linea: linea };
     });
-    A.clip = escritor(win, 'clipPath');
+    A.clip = win && escritor(win, 'clipPath');
     A.anillos = $$('.pq-psi__g', p).map(function (li) {
       return { li: li, b: li.querySelector('b'), arco: li.querySelector('.pq-psi__arco'), v: 0 };
     });
@@ -90,11 +90,11 @@
       });
       sucio = true;
     }, { threshold: [0, .7] });
-    Object.keys(auds).forEach(function (k) { vista.observe(auds[k].win); });
+    Object.keys(auds).forEach(function (k) { if (auds[k].win) vista.observe(auds[k].win); });
   } else Object.keys(auds).forEach(function (k) { auds[k].ve70 = true; });
   // el orden de dentro de la ventana, de vuelta al principio (cerrada del todo, o al cambiar de caso)
   function reiniciar(A) {
-    if (A.fase < 0) return;
+    if (!A.win || A.fase < 0) return;
     A.fase = -1; A.t = 0;
     A.win.classList.remove('is-sube', 'is-info');
     if (A === (cuenta && cuenta.A)) cuenta = null;
@@ -159,7 +159,7 @@
           hasta ocupar todo el ancho de la pantalla;
        2. el gris se cierra por arriba y por abajo hacia esa línea hasta 1 px (la línea de tinta se disuelve
           en él) y la línea gris se recoge hacia el centro y se desvanece. Espejo de la apertura de #lateral.
-     Detrás ya está #como (en negro sobre la red: sube por detrás, css/para-quien.css). Las ondas (z 5, por
+     Detrás ya está #trabajo (en negro sobre la red: sube por detrás, css/para-quien.css). Las ondas (z 5, por
      encima del pin) se recortan al negro que va quedando (clip-path del canvas). Suavizado 9.
      Movimiento reducido / versión fija: sin pin, corte limpio del gris al negro. */
   var relevo = (function () {
@@ -279,7 +279,7 @@
     }
     if (window.gsap) gsap.ticker.add(function (t, dms) { if (!document.hidden) paso(Math.min(.1, (dms || 16.7) / 1000)); });
     else (function f() { requestAnimationFrame(f); paso(1 / 60); })();
-    // a donde salta un ancla de lo que hay detrás (#como): con el gris ya cerrado
+    // a donde salta un ancla de lo que hay detrás (#trabajo): con el gris ya cerrado
     EV.finGris = function () { medir(); return F.top + F.alto - F.pin; };
     return { medir: medir };
   })();
@@ -308,7 +308,7 @@
         A.caso.style.top = libre(A.caso.offsetHeight) + 'px';
         A.fin = libre(A.caso.offsetHeight);                  // donde se queda la ventana: ahí termina de abrirse
       }
-      A.winH = A.win.offsetHeight;
+      if (A.win) A.winH = A.win.offsetHeight;
     });
   }
   function posiciones() {
@@ -316,7 +316,7 @@
     relevo.medir();
     Object.keys(auds).forEach(function (k) {
       var A = auds[k];
-      A.winTop = arriba(A.win);
+      if (A.win) A.winTop = arriba(A.win);
       A.bloques.forEach(function (b) { b.top = arriba(b.el); });
     });
     sucio = true;
@@ -376,6 +376,7 @@
     });
 
     A.completar = false;
+    if (!A.win) return;
     // la ventana: la línea aparece cuando su arriba entra por abajo y termina de abrirse al llegar a donde se queda
     // quieta (centrada): se abre entera a la vista. La línea cruza (la) y se abre (lb).
     // termina un 8 % de pantalla antes de engancharse: con el suavizado, ya está abierta del todo al quedarse quieta

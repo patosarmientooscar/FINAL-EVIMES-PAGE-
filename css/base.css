@@ -113,25 +113,13 @@ input, textarea { caret-color: var(--cyan); }
 
 /* ==========================================================================
    Cabecera: la misma en todas las páginas (desde backup-pre-red; prototipo
-   Downloads/evimes-hero-red). 64 px, sin barra. EVIMES a la izquierda;
-   Servicios · Planes · Contacto centrados en la pantalla dentro de una píldora
-   de cristal oscuro con grano de tiza. En móvil, "Menú" a la derecha en una
-   píldora igual y la lista desplegada en el mismo cristal.
-   Sobre el gris (is-clara, la ponen js/home.js y js/fondo/fondo.js) el logo
-   pasa a tinta y la píldora se sigue viendo igual de oscura: como el fondo al
-   .52 sobre #e6e4df daba un gris medio (2,6:1 con los enlaces), ahí el cristal
-   oscurece lo que tiene detrás.
+   Downloads/evimes-hero-red). 64 px, sin barra. EVIMES a la izquierda y, a la
+   derecha, el botón de las dos ondas, que abre el menú grande (más abajo).
+   Sobre el gris (is-clara, la ponen js/home.js y js/fondo/fondo.js) el logo y el
+   botón pasan a tinta.
    Con scroll (is-scroll, la ponen los mismos JS y js/ui/menu.js) lo que sube
    se funde en el color del fondo antes de llegar al logo: sin eso, titulares y
    formulario le pasaban por encima y no se leía. Sobre fondo liso no se ve.
-   La tiza y la sombra de la píldora van HORNEADAS (no volver a ponerlas en
-   vivo): el feTurbulence del SVG y la box-shadow desenfocada sobre el cristal
-   costaban ~200 ms de GPU en el primer pintado y bloqueaban el hilo principal
-   (TBT de escritorio 189 → 801 ms).
-     · assets/img/tiza.png: el SVG de ruido del prototipo, tal cual, a 120 px.
-     · assets/img/pildora-sombra.png: inset 0 1px 0 rgba(255,255,255,.06) +
-       0 10px 30px -12px rgba(0,0,0,.6) de una píldora de 88 × 46, a 2x
-       (márgenes 10 · 20 · 36 · 20), montada en 9 trozos con border-image.
    ========================================================================== */
 .cabecera {
   --cab-h: 64px;
@@ -184,112 +172,128 @@ input, textarea { caret-color: var(--cyan); }
   transition: color .3s cubic-bezier(.2,.75,.15,1);
 }
 
-/* el cristal: la píldora de los enlaces y la de "Menú" */
-.cabecera__nav,
+/* ---------- el menú grande (desde antes-menu) ----------
+   El botón son las dos ondas del logo; al abrir se cruzan en una X. El panel sale de él como se abre #lateral: una
+   línea naranja corre hacia la izquierda y después cae. --ma: cuánto ha corrido · --mb: cuánto ha caído (0–1).
+   La página se desenfoca detrás (.menu-velo, js/ui/panel.js) y, dentro, lo que no miras también. */
+@font-face { font-family: "Schibsted Menu"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/schibsted-grotesk-latin.woff2") format("woff2"); }
+@property --ma { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --mb { syntax: "<number>"; inherits: false; initial-value: 0; }
+.cabecera.is-abierta { z-index: 60; }
+.cabecera__marca { position: relative; z-index: 2; }
 .cabecera__abrir {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
-  isolation: isolate;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 999px;
-  background: rgba(18,19,23,.52);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);   /* literal: Safari <= 17 no admite var() aquí */
-  backdrop-filter: blur(16px) saturate(140%);
-  color: #ecebe7;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ecebe7;
+  color: #121317;
+  cursor: pointer;
   pointer-events: auto;
+  transition: background-color .3s cubic-bezier(.2,.75,.15,1), color .3s cubic-bezier(.2,.75,.15,1), transform .6s cubic-bezier(.7, 0, .2, 1);
+  -webkit-tap-highlight-color: transparent;
 }
-.cabecera.is-clara .cabecera__nav,
-.cabecera.is-clara .cabecera__abrir {
-  -webkit-backdrop-filter: blur(16px) saturate(140%) brightness(.15);
-  backdrop-filter: blur(16px) saturate(140%) brightness(.15);
+.cabecera.is-abierta .cabecera__abrir { transform: translateY(22px); transition-delay: 0s, 0s, .4s; }   /* baja con el panel: no se queda pegado a su borde */
+.cabecera.is-clara .cabecera__abrir, .cabecera.is-abierta .cabecera__abrir { background: #121317; color: #ecebe7; }
+.cabecera__abrir svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.cabecera__abrir path { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.3, .4, 1); }
+@media (hover: hover) {
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover { background: #ff7a22; color: #121317; }
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover path:first-child { transform: translateX(3px); }
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover path:last-child { transform: translateX(-3px); }
 }
-.cabecera__nav::before,
-.cabecera__abrir::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: url("../assets/img/tiza.png");
-  opacity: .22;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-}
-/* sombra interior fina y exterior suave */
-.cabecera__nav::after,
-.cabecera__abrir::after {
-  content: "";
-  position: absolute;
-  inset: -11px -21px -37px;                /* los márgenes del PNG + 1 px del borde */
-  z-index: -1;
-  box-sizing: border-box;
-  border: 0 solid transparent;
-  border-image: url("../assets/img/pildora-sombra.png") 64 84 116 84 / 32px 42px 58px 42px stretch;
-  pointer-events: none;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .cabecera__nav, .cabecera__abrir { background: rgba(18,19,23,.94); }
-}
+.cabecera.is-abierta .cabecera__abrir path:first-child { transform: translateY(3.5px) rotate(50deg); }
+.cabecera.is-abierta .cabecera__abrir path:last-child { transform: translateY(-3.5px) rotate(-38deg); }
 
 .cabecera__nav {
-  position: absolute;
-  top: calc(var(--cab-sat) + 10px);
-  left: 0;
-  right: 0;
-  width: fit-content;
-  margin-inline: auto;                     /* centrado en la pantalla, sin transform (texto nítido) */
-  padding: 4px;
+  --m: 8px;                                /* el aire alrededor del panel */
+  --ma: 0;
+  --mb: 0;
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  top: calc(var(--cab-sat) + var(--m));
+  right: var(--m);
+  bottom: var(--m);
+  z-index: 1;
+  display: flex;
+  box-sizing: border-box;
+  width: min(66vw, 1240px);
+  padding: 92px clamp(22px, 4vw, 72px) clamp(26px, 4.4vw, 64px);
+  overflow: hidden auto;
+  border-radius: clamp(30px, 2.8vw, 44px);
+  background: #ff7a22;
+  color: #121317;
+  pointer-events: auto;
+  visibility: hidden;
+  /* de la caja del botón (48 px, a --cab-g del borde) al panel entero */
+  clip-path: inset(0 calc((1 - var(--ma)) * (var(--cab-g) - var(--m))) calc((1 - var(--mb)) * (100% - 48px)) calc((1 - var(--ma)) * (100% - var(--cab-g) + var(--m) - 48px)) round clamp(24px, 2.8vw, 44px));
+  transition: --mb .45s cubic-bezier(.7, 0, .2, 1), --ma .4s cubic-bezier(.7, 0, .2, 1) .3s, visibility 0s linear .7s;
 }
-.cabecera__nav ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.cabecera__nav li { margin: 0; padding: 0; }
+.cabecera.is-abierta .cabecera__nav { --ma: 1; --mb: 1; visibility: visible; transition: --ma .5s cubic-bezier(.7, 0, .15, 1), --mb .75s cubic-bezier(.75, 0, .1, 1) .32s, visibility 0s; }
+/* las dos ondas, enormes, al fondo */
+.cabecera__nav::before {
+  content: "";
+  position: absolute;
+  inset: 4% -16% auto 22%;
+  height: 74%;
+  background: #ff9148;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5C10 9 15 2.5 24 4.5M4 14.5C10 17 15 10.5 24 12.5'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5C10 9 15 2.5 24 4.5M4 14.5C10 17 15 10.5 24 12.5'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  transform: translate3d(calc(var(--px) * -50px), calc(var(--py) * -36px), 0) rotate(-9deg);
+  transition: transform 1s cubic-bezier(.2, .75, .15, 1);
+  pointer-events: none;
+}
+.cabecera__nav ul { position: relative; display: grid; gap: clamp(10px, 2.4vh, 26px); width: 100%; margin: auto 0 0; padding: 0; list-style: none; }
+.cabecera__nav li { margin: 0; padding: 0; opacity: 0; filter: blur(16px); transform: translate3d(60px, 0, 0); transition: opacity .2s linear, filter .2s linear, transform 0s linear .4s; }
+.cabecera.is-abierta .cabecera__nav li { opacity: 1; filter: none; transform: none; transition: opacity .6s cubic-bezier(.2,.75,.15,1) var(--d), filter .7s cubic-bezier(.2,.75,.15,1) var(--d), transform .9s cubic-bezier(.16,1,.3,1) var(--d); }
+.cabecera__nav li:nth-child(1) { --d: .52s; }
+.cabecera__nav li:nth-child(2) { --d: .6s; }
+.cabecera__nav li:nth-child(3) { --d: .68s; }
 .cabecera__nav a {
   display: flex;
-  align-items: center;
-  padding: 9px 16px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 16px;
-  color: rgba(236,235,231,.72);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 28px;
+  width: 100%;
+  color: inherit;
   text-decoration: none;
-  white-space: nowrap;
-  transition: color .3s cubic-bezier(.2,.75,.15,1), background-color .3s cubic-bezier(.2,.75,.15,1);
+  transition: opacity .4s cubic-bezier(.2,.75,.15,1), filter .4s cubic-bezier(.2,.75,.15,1), transform .6s cubic-bezier(.2,.75,.15,1);
+  -webkit-tap-highlight-color: transparent;
 }
-.cabecera__nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
-.cabecera__nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.1); }
-.cabecera__abrir { display: none; }
+.cabecera__nav a > span { font-family: "Schibsted Menu", var(--font-text); font-size: min(8vw, 19vh, 150px); font-weight: 700; line-height: .98; letter-spacing: -.055em; }
+.cabecera__nav small { font: 500 clamp(15px, 1.2vw, 19px) / 1.3 var(--font-text); }
+/* lo que no miras se desenfoca */
+@media (hover: hover) {
+  .cabecera__nav ul:hover a:not(:hover) { opacity: .5; filter: blur(5px); }
+  .cabecera__nav a:hover { transform: translate3d(clamp(8px, 1.2vw, 22px), 0, 0); }
+}
+.menu-velo { position: fixed; inset: 0; z-index: 59; background: rgb(11 12 15 / .58); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; visibility: hidden; transition: opacity .5s cubic-bezier(.2,.75,.15,1) .2s, visibility 0s linear .7s; }
+.menu-velo.is-on { opacity: 1; visibility: visible; transition: opacity .6s cubic-bezier(.2,.75,.15,1), visibility 0s; }
+.cabecera.is-abierta .cabecera__marca { color: #ecebe7; }
+.cabecera.is-abierta::before, .cabecera.is-abierta::after { opacity: 0 !important; }
 .cabecera a:focus-visible,
-.cabecera button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.cabecera__marca:focus-visible { outline-offset: 4px; border-radius: 4px; }
-.cabecera.is-clara .cabecera__abrir:focus-visible { outline-color: var(--tinta-oscura); }   /* el anillo cae sobre el gris */
+.cabecera button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 12px; }
+.cabecera .cabecera__abrir:focus-visible { border-radius: 50%; outline-color: #ff7a22; }
+.cabecera.is-abierta .cabecera__abrir:focus-visible { outline-color: #121317; }
 
 @media (max-width: 860px) {
-  .cabecera__abrir {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 20px;
-    font: 500 13.5px / 1 var(--font-text);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .cabecera__nav {
-    top: calc(var(--cab-h) + var(--cab-sat));
-    left: auto;
-    right: var(--cab-g);
-    width: min(240px, calc(100% - 2 * var(--cab-g)));
-    margin: 0;
-    border-radius: 22px;                   /* el de la sombra horneada */
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity .3s cubic-bezier(.2,.75,.15,1), transform .4s cubic-bezier(.2,.75,.15,1), visibility 0s linear .4s;
-  }
-  .cabecera.is-abierta .cabecera__nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  .cabecera__nav ul { flex-direction: column; }
-  .cabecera__nav a { min-height: 48px; box-sizing: border-box; border-radius: 18px; font-size: 16px; color: #ecebe7; }
+  .cabecera__nav { width: calc(100% - 2 * var(--m)); }
+  .cabecera.is-abierta .cabecera__marca { color: #121317; transform: translate(12px, 10px); transition-delay: .25s; }
+  .cabecera.is-abierta .cabecera__abrir { transform: translate(-6px, 10px); }
+  .cabecera__nav::before { inset: 10% -40% auto -4%; height: 46%; }
+  .cabecera__nav ul { gap: clamp(16px, 3.4vh, 30px); }
+  .cabecera__nav a { flex-direction: column; justify-content: flex-start; }
+  .cabecera__nav a > span { font-size: min(15vw, 14vh); }
 }
-@media (prefers-reduced-motion: reduce) { .cabecera::before, .cabecera::after, .cabecera__marca, .cabecera__nav, .cabecera__nav a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cabecera::before, .cabecera::after, .cabecera__marca, .cabecera__nav, .cabecera__nav::before, .cabecera.is-abierta .cabecera__nav, .cabecera.is-abierta .cabecera__nav li, .cabecera__nav li, .cabecera__nav a, .cabecera__abrir, .cabecera__abrir path, .menu-velo { transition: none !important; } }
 
 /* ==========================================================================
    Movimiento reducido

@@ -106,6 +106,10 @@
 /* sin kerning: las letras van una a una (inline-block) y su relevo (.pq-relevo) es texto seguido: así miden igual */
 .lat-q { font-kerning: none; }
 .lat-ui { display: none; }
+/* el título que entra en foco (solo con la animación; sin ella lo lleva #trabajo) */
+.lat-foco { display: none; }
+.is-cine .is-viva .lat-foco { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--lat-g) var(--barra); pointer-events: none; }
+.is-cine .is-viva .lat-list { transform-origin: 20% 50%; }
 
 /* ---------- el recorrido ---------- */
 .lateral.is-viva .lat-pin {
@@ -213,8 +217,8 @@
   /* el panel mide lo del prototipo (130vw) y el párrafo, una pantalla: js/lateral.js lo retiene mientras pasa su panel */
   .is-viva .p-text { width: 130vw; }
   .is-viva .lat-p { width: calc(100vw - 2 * var(--lat-g)); max-width: none; font-size: min(5vw, 5svh); }
-  .is-viva .p-list { width: 160vw; }
-  .is-viva .lat-list li { font-size: max(19px, min(10vw, (100svh - 150px) / 11)); }   /* 19 px en negrita: el gris sigue siendo AA */
+  .is-viva .p-list { width: 100vw; }
+  .is-viva .lat-list li { font-size: max(19px, min(7.5vw, (100svh - 150px) / 11)); }   /* 19 px en negrita: el gris sigue siendo AA */
   .is-viva .lat-ondas { left: 40vw; right: auto; top: 68px; width: 60vw; height: max(48px, (100svh - 100vw) / 2 - 130px); }
   .is-viva .p-band { width: 6vw; }
   /* la pregunta a 15vw: "¿PARA / QUIÉN?" en dos líneas, en el ancho de la pantalla */
@@ -229,13 +233,6 @@
    Con la sección fija no sube nada por debajo del logo: sin fundido. */
 .cabecera.is-lisa::before,
 .cabecera.is-lisa::after { opacity: 0 !important; transition: none; }
-
-/* sobre el naranja el logo va claro y el cristal oscurece lo de detrás, como sobre el gris (sin esto, 4,4:1) */
-.cabecera.is-naranja .cabecera__nav,
-.cabecera.is-naranja .cabecera__abrir {
-  -webkit-backdrop-filter: blur(16px) saturate(140%) brightness(.15);
-  backdrop-filter: blur(16px) saturate(140%) brightness(.15);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .lateral.se-ve .lat-hint b { animation: none; }

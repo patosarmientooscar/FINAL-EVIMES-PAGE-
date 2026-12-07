@@ -16,7 +16,7 @@ window.EVIMES_AGENTE = {
   ],
   todos: 'Todos los planes se personalizan a lo que necesita el cliente: su marca, sus colores y su estilo.',
   cambios: 'Antes de lanzar, los cambios no tienen límite: seguimos hasta que el cliente esté contento.',
-  plazos: 'No damos plazos fijos: se confirman cuando vemos el proyecto.',
+  plazos: 'Una web tarda cuatro semanas desde la primera llamada hasta el lanzamiento. Las tiendas online, el software y los proyectos Impacto llevan su propio calendario, que se da en la primera semana.',
   mantenimiento: 'El mantenimiento va con cada plan, desde 20 € al mes según el cliente y el trabajo. Incluye que el dominio y el alojamiento estén cubiertos.',
   reglas: [
     'Nunca inventes clientes, cifras, resultados, opiniones ni plazos.',

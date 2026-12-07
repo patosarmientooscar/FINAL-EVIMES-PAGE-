@@ -6,11 +6,11 @@
       se abre en gris (clip-path inset, ease-in-out); el titular sube 24 px.
    2) Cuándo se escribe cada bloque: el titular, con la apertura; los demás,
       según su posición en la pantalla.
-   3) El final (desde backup-pre-para-quien-planes): tras la lista, la franja
-      naranja fina (6vw, solo acento) y el último panel, "¿PARA QUIÉN?", con las
-      mismas letras. Sin persiana: el gris sigue sin cortes en #para-quien. Al
-      soltarse el panel, js/para-quien.js releva la pregunta (EV.lateralRelevo:
-      dónde queda en pantalla y en qué scroll se suelta) y la encoge.
+   3) El final (desde antes-foco): el recorrido se para con la lista a la vista
+      (sin franja ni panel detrás). Un cambio de foco, como el de una cámara: la
+      lista se desenfoca y se aparta, y "TRABAJO SELECTO" entra enfocado en el
+      mismo plano (FOCO). El panel sigue quieto (COLA) mientras los proyectos
+      de #trabajo suben por encima.
    · Movimiento reducido / versión fija: sin apertura (corte limpio).
    ========================================================================== */
 (function () {
@@ -20,24 +20,23 @@
 
   // tramos del scroll, en pantallas (0 = la sección llega arriba)
   var LINEA = [-.3, .1], ABRE = [.1, 1], TITULAR = [.55, 1.27], APERTURA = quieto ? 0 : 1.35;
-  var COLA = .3;                                // tras el recorrido, quieta: el suavizado llega al final antes de soltarse (relevo exacto)
+  var FOCO = quieto ? 0 : .8;                   // el cambio de foco, en pantallas
+  var COLA = 1.15;                              // quieta: .15 para leer el título y 1 mientras sube la primera card (css/cuerpo.css)
 
   var $ = function (s) { return sec.querySelector(s); };
   var win = $('.lat-window'), h2 = $('.lat-h'), parrafo = $('.lat-p'), pText = $('.p-text');
-  var kick = $('.lat-kick'), lista = $('.lat-list'), pList = $('.p-list'), pQuien = $('.p-quien'), pregunta = $('.lat-q');
+  var kick = $('.lat-kick'), lista = $('.lat-list'), pList = $('.p-list'), pregunta = $('.lat-q'), sub = $('.lat-q2'), ui = $('.lat-ui'), lab = $('.lat-lab');
 
   var ponClip = escritor(win, 'clipPath'), ponTitular = escritor(h2, 'transform'), ponParrafo = escritor(parrafo, 'transform');
+  var ponLista = escritor(lista, 'filter'), ponKick = escritor(kick, 'opacity'), ponLab = escritor(lab, 'opacity'), ponLabV = escritor(lab, 'visibility');
+  var ponListaO = escritor(lista, 'opacity'), ponListaT = escritor(lista, 'transform'), ponSub = escritor(sub, 'opacity'), ponUi = escritor(ui, 'opacity');
   var ponHint = escritor($('.lat-hint'), 'opacity');
 
   var pInicio = 0, retener = 0, veSe = null, actual = null;
-  var rango = { p: [0, 1], kick: [0, 1], lista: [0, 1], q: [0, 1] };
-  var relevo = { x: 0, y: 0, w: 0 };
+  var rango = { p: [0, 1], kick: [0, 1], lista: [0, 1] };
 
-  // para js/para-quien.js: dónde queda la pregunta al acabar el recorrido y en qué scroll se suelta el panel
-  window.EV.lateralRelevo = function () {
-    if (!actual) return null;
-    return { el: pregunta, x: relevo.x, y: relevo.y, w: relevo.w, suelta: actual.top + actual.fin + actual.cola, alto: actual.h };
-  };
+  // para js/red.js: en qué scroll se suelta el panel
+  window.EV.lateralRelevo = function () { return actual ? { suelta: actual.top + actual.fin + actual.cola } : null; };
 
   R.crear({
     sec: sec,
@@ -56,11 +55,11 @@
     tramos: function (r) {
       actual = r;
       r.apertura = Math.round(r.h * APERTURA);
-      r.despues = 0;
+      r.despues = Math.round(r.h * FOCO);
       r.cola = quieto ? 0 : Math.round(r.h * COLA);
       r.desde = quieto ? 0 : LINEA[0] * r.h;
     },
-    recorrido: function (r) { return pQuien.offsetLeft + pQuien.offsetWidth - r.vw; },
+    recorrido: function (r) { return pList.offsetLeft + pList.offsetWidth - r.vw; },
     medir: function (r) {
       var vw = r.vw, g = parseFloat(getComputedStyle(pText).paddingLeft) || 0, pw = parrafo.offsetWidth;
       pInicio = pText.offsetLeft;
@@ -73,11 +72,6 @@
       rango.p = entre(parrafo, pText, Math.max(vw * .5, vw - pw * .62), g - retener);
       rango.kick = entre(kick, pList, vw * .9, vw * .64);
       rango.lista = entre(lista, pList, vw * .78, vw * .12);
-      rango.q = entre(pregunta, pQuien, vw * .92, Math.max(vw * .2, g + 1));   // escrita del todo antes de llegar a su sitio
-      // la pregunta al acabar la pista (x = run): la pista empieza en el borde izquierdo del panel fijo
-      relevo.x = pQuien.offsetLeft + pregunta.offsetLeft - r.run;
-      relevo.y = pQuien.offsetTop + pregunta.offsetTop;
-      relevo.w = pregunta.offsetWidth;
     },
 
     dibujar: function (r) {
@@ -109,7 +103,16 @@
         b[1].escribir(tramo(x, rango.p[0], rango.p[1]));
         b[2].escribir(tramo(x, rango.kick[0], rango.kick[1]));
         b[3].escribir(tramo(x, rango.lista[0], rango.lista[1]));
-        b[4].escribir(tramo(x, rango.q[0], rango.q[1]));
+
+        // el cambio de foco: k 0 = la lista enfocada · 1 = el título enfocado
+        var k = cl((v - r.apertura - r.run) / r.despues), d = suaviza(cl(k / .7));
+        ponLista(d > 0 ? 'blur(' + (Math.round(d * 44) / 2) + 'px)' : 'none');
+        ponListaO((1 - d * .8).toFixed(3));
+        ponListaT(d > 0 ? 'scale(' + (1 + d * .07).toFixed(4) + ')' : 'none');
+        ponKick((1 - cl(d * 3)).toFixed(3)); ponLab((1 - cl(d * 3)).toFixed(3)); ponLabV(d > .34 ? 'hidden' : 'visible');
+        ponUi((1 - cl(d * 2)).toFixed(3));
+        b[4].escribir(tramo(k, .28, .95));
+        ponSub(cl((k - .75) / .25).toFixed(3));
       }
 
       var ve = s > -h && s < r.fin && v < r.apertura + r.run / 8;

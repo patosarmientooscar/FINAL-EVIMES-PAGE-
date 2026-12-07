@@ -54,7 +54,7 @@ function iniciar() {
 
   const arriba = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
   // desde backup-pre-puente el gris (#lateral → #para-quien) se cierra al final de #para-quien (.pq-fin)
-  const cierre = document.querySelector('.pq-fin');
+  const cierre = document.querySelector('.pq-fin') || document.getElementById('hacemos');
   function medir() { finGris = cierre ? arriba(cierre) : 0; }
   medir();
   if (window.ResizeObserver) new ResizeObserver(medir).observe(document.body);

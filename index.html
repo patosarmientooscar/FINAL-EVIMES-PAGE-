@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="css/lateral.css">
   <link rel="stylesheet" href="css/trabajo-selecto.css">
   <link rel="stylesheet" href="css/para-quien.css">
-  <link rel="stylesheet" href="css/como.css">
+  <link rel="stylesheet" href="css/cuerpo.css">
   <link rel="stylesheet" href="css/planes-home.css">
   <link rel="stylesheet" href="css/contacto.css">
 </head>
@@ -102,15 +102,15 @@
   <!-- ===== Fondo: negro con la cuadrícula (.bg-grid) + grano. Desde backup-pre-ondas la home no lleva los tubos. ===== -->
   <div class="grano" aria-hidden="true"></div>
 
-  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y los enlaces centrados en una píldora de cristal. En móvil, "Menú" a la derecha ===== -->
+  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y, a la derecha, las dos ondas, que abren el menú grande ===== -->
   <header class="cabecera">
     <a class="cabecera__marca" href="#inicio" aria-label="Evimes, inicio">EVIMES</a>
-    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav">Menú</button>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
     <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
       <ul>
-        <li><a href="laboratorio.html" data-scramble><span class="sl" data-c="inicio.menu.laboratorio">Laboratorio</span></a></li>
-        <li><a href="planes.html" data-scramble><span class="sl" data-c="inicio.menu.planes">Planes</span></a></li>
-        <li><a href="contacto.html" data-scramble><span class="sl" data-c="inicio.menu.contacto">Contacto</span></a></li>
+        <li><a href="laboratorio.html"><span class="sl" data-c="inicio.menu.laboratorio">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl" data-c="inicio.menu.planes">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html"><span class="sl" data-c="inicio.menu.contacto">Contacto</span><small>Cuéntanos tu idea</small></a></li>
       </ul>
     </nav>
   </header>
@@ -135,7 +135,7 @@
 
     <!-- ===== Construimos y diseñamos (desde backup-pre-lateral; prototipo Downloads/evimes-lateral) =====
          Pegada al hero: una línea cruza el negro, se abre en gris y el scroll mueve la pista hacia la izquierda
-         hasta la franja naranja. Todo el texto está aquí; js/lateral.js lo parte en letras y lo escribe al ritmo
+         hasta la lista. Todo el texto está aquí; js/lateral.js lo parte en letras y lo escribe al ritmo
          del scroll. Sin JS, los bloques uno debajo de otro. Estilos: css/lateral.css · JS: js/lateral.js -->
     <section class="lateral" id="lateral" aria-labelledby="lat-h">
       <div class="lat-pin">
@@ -167,85 +167,51 @@
               <!-- El laboratorio (desde backup-pre-lab): también en el menú y en el pie. -->
               <a class="lat-lab" href="laboratorio.html"><span>Ver lo que podemos hacer</span><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></a>
             </div>
-            <div class="lat-panel p-band" aria-hidden="true"></div>
-            <!-- La pregunta: al acabar el recorrido no se va; js/para-quien.js la releva (.pq-relevo) y la encoge hasta el título fijo de #para-quien. -->
-            <div class="lat-panel p-quien"><p class="lat-q">¿Para quién?</p></div>
           </div>
+          <!-- El cambio de foco (js/lateral.js): la lista se desenfoca y, en el mismo plano, entra el título de #trabajo. -->
+          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Dos ya hechos y dos listos para salir. Pocos, y cada uno desde cero.</p></div>
           <div class="lat-ui" aria-hidden="true"><span class="lat-bar"><i></i></span><span class="lat-count"><b>00</b> / 100</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ===== Con quién trabajamos y nuestro trabajo (desde backup-pre-para-quien; prototipo aprobado Downloads/evimes-para-quien) =====
-         Sigue al gris de #lateral sin cortes (sin persiana desde backup-pre-para-quien-planes). Su título fijo es la
-         pregunta de #lateral, relevada y encogida (.pq-relevo). El gris sigue sin cortes hasta #planes (una línea
-         fina entre las dos). Una sección vertical normal: sin scroll secuestrado.
-         LA FRASE ES EL INTERRUPTOR: los dos públicos son <button aria-pressed>. Cada público (data-aud) lleva su
-         problema, lo que hacemos, la ventana de su caso y su cierre; los dos están en el HTML (el que no toca, con
-         hidden) y ocupan el mismo sitio: cambiar no mueve el scroll.
-         Estilos: css/para-quien.css + css/trabajo-selecto.css · JS: js/para-quien.js y js/trabajo-selecto.js (el portátil de Disco) -->
-    <section class="pq" id="para-quien" aria-labelledby="pq-t" data-nav="light" data-pq data-active="ag">
-      <h2 class="sr-only" id="pq-t">Con quién trabajamos y nuestro trabajo</h2>
-      <!-- El relevo de "¿Para quién?" (fijo a la pantalla; js/para-quien.js): la grande, en el sitio donde la deja
-           #lateral, se encoge hasta el título discreto, que se queda arriba sobre una franja gris mientras dura la sección. -->
-      <div class="pq-relevo" aria-hidden="true"><span class="pq-relevo__banda"></span><span class="pq-relevo__g">¿Para quién?</span><span class="pq-relevo__t">¿Para quién?</span></div>
-      <div class="pq-cabeza">
-        <p class="pq-switch" role="group" aria-label="Elige tu caso">
-          <span class="pq-switch__lead">Somos el estudio de</span>
-          <button class="pq-aud" type="button" data-for="ag" aria-pressed="true" aria-controls="pq-ag">agencias creativas</button>
-          <span class="pq-switch__lead">y de</span>
-          <button class="pq-aud" type="button" data-for="nl" aria-pressed="false" aria-controls="pq-nl">negocios locales.</button>
-        </p>
-        <!-- Ancla de las ondas: en el aire a la derecha de la frase (en móvil, debajo). -->
-        <div class="pq-ondas" data-ondas="apilar" data-ondas-scale=".6" aria-hidden="true"></div>
-      </div>
+    <!-- ===== Trabajo selecto (desde backup-pre-trabajo) =====
+         El título entra en foco al final de #lateral; los proyectos suben por encima y se apilan: cada uno se queda
+         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Dos hechos y dos listos para lanzar. Para añadir otro, copia un <li>.
+         Estilos: css/cuerpo.css · JS: js/cuerpo.js (y js/trabajo-selecto.js, el portátil de Disco) -->
+    <section class="tr" id="trabajo" aria-labelledby="h-trabajo" data-nav="light">
+      <h2 class="cu-h tr-h" id="h-trabajo">Trabajo selecto</h2>
 
-      <div class="pq-auds">
-        <!-- AGENCIAS -->
-        <div class="pq-aud-panel" id="pq-ag" data-aud="ag">
-          <div class="pq-talk-pista"><div class="pq-talk">
-            <div class="pq-talk__pro"><small>El problema</small><p data-type="18">Tenéis el diseño. Os falta quien lo programe como lo habéis imaginado.</p></div>
-            <div class="pq-talk__ans"><small>Lo que hacemos</small><p data-type="18" data-start=".94">Os ayudamos a dar forma a vuestras ideas creativas y las construimos <em>con vuestra marca y en vuestros plazos.</em></p></div>
-          </div></div>
-          <div class="pq-caso-pista"><div class="pq-caso">
-          <article class="pq-window" aria-labelledby="pq-caso-ag" data-nav="dark">
-            <div class="pq-window__tag" aria-hidden="true"><span>Trabajo selecto</span><span>Productora · Madrid</span></div>
-            <div class="pq-stage">
-              <div class="ts-card__escena" data-ts-escena>
-                <img class="ts-card__fija" src="assets/img/trabajo-portatil.jpg" alt="Un portátil negro abierto sobre un bloque de hormigón oscuro, con la portada de la web de Disco Producción en la pantalla." width="1450" height="998" loading="lazy" decoding="async">
-                <canvas aria-hidden="true"></canvas>
-              </div>
-            </div>
-            <div class="pq-info">
-              <h3 class="pq-info__h" id="pq-caso-ag">Disco Producción</h3>
-              <ul class="pq-psi" data-ts-psi role="list" aria-label="PageSpeed Insights de discoproduccion.com">
+      <ol class="tr-pila" role="list">
+        <li class="tr-card tr-card--disco">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Publicada<span>Para una agencia creativa</span></p>
+            <h3 class="tr-nombre">Disco Producción</h3>
+            <p class="tr-que">La web de una productora de foto y vídeo de Madrid. Entras con un flash, recorres su estudio en 360° y todo sigue cargando en un momento.</p>
+            <ul class="pq-psi" data-ts-psi role="list" aria-label="PageSpeed Insights de discoproduccion.com">
                 <li class="pq-psi__g" data-k="rendimiento" data-v="99" style="--v:99"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>99</b><span>Rendimiento</span></li>
                 <li class="pq-psi__g" data-k="accesibilidad" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>Accesibilidad</span></li>
                 <li class="pq-psi__g" data-k="buenasPracticas" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>Buenas prácticas</span></li>
                 <li class="pq-psi__g" data-k="seo" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>SEO</span></li>
               </ul>
-              <p class="pq-info__src">PageSpeed Insights · discoproduccion.com · noviembre 2026</p>
-              <div class="pq-info__links"><a href="https://discoproduccion.com" target="_blank" rel="noopener">Ver la web<span class="sr-only"> de Disco Producción (se abre en otra pestaña)</span></a></div>
-            </div>
-          </article>
-          </div></div>
-          <a class="pq-cta" href="#contacto" data-perfil="Agencia creativa"><span class="pq-cta__t" data-type="10">¿Qué idea tenéis?</span><span class="pq-cta__arr"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
-        </div>
+            <p class="tr-nota">PageSpeed Insights, noviembre de 2026</p>
+            <a class="tr-ver" href="https://discoproduccion.com" target="_blank" rel="noopener">Ver la web<span class="sr-only"> de Disco Producción (se abre en otra pestaña)</span></a>
+          </div>
+          <div class="tr-img"><div class="ts-card__escena" data-ts-escena>
+                <img class="ts-card__fija" src="assets/img/trabajo-portatil.jpg" alt="Un portátil negro abierto sobre un bloque de hormigón oscuro, con la portada de la web de Disco Producción en la pantalla." width="1450" height="998" loading="lazy" decoding="async">
+                <canvas aria-hidden="true"></canvas>
+              </div></div>
+        </li>
 
-        <!-- NEGOCIOS LOCALES -->
-        <div class="pq-aud-panel" id="pq-nl" data-aud="nl" hidden>
-          <div class="pq-talk-pista"><div class="pq-talk">
-            <div class="pq-talk__pro"><small>El problema</small><p data-type="18">Te buscan en Google y encuentran a tu competencia.</p></div>
-            <div class="pq-talk__ans"><small>Lo que hacemos</small><p data-type="18" data-start=".94">Una web rápida que te pone primero y apps que <em>convierten visitas en reservas.</em></p></div>
-          </div></div>
-          <div class="pq-caso-pista"><div class="pq-caso">
-          <article class="pq-window pq-window--app" aria-labelledby="pq-caso-nl" data-nav="dark">
-            <div class="pq-window__tag" aria-hidden="true"><span>Lo que construimos</span><span>App propia · iOS y web</span></div>
-            <div class="pq-stage">
-              <div class="pq-movil">
-                <div class="pq-icono"><div class="pq-appicon" role="img" aria-label="Icono de la app EVIMES Reservas"></div><span>Reservas</span></div>
-                <!-- La pantalla es una demostración de la interfaz (datos de ejemplo, no de un cliente). -->
-                <div class="pq-phone" role="img" aria-label="La app EVIMES Reservas abierta en un iPhone: la sala en directo con las mesas libres y ocupadas y las próximas reservas">
+        <li class="tr-card tr-card--reservas">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Producto propio<span>Para negocios locales</span></p>
+            <h3 class="tr-nombre">EVIMES Reservas</h3>
+            <p class="tr-que">Una app para restaurantes, diseñada y programada por nosotros. La sala en directo, todas las reservas en un sitio y la confirmación por WhatsApp, sola.</p>
+            <a class="tr-ver" href="#contacto" data-perfil="Negocio local">Quiero algo así</a>
+          </div>
+          <!-- La pantalla es una demostración de la interfaz (datos de ejemplo, no de un cliente). -->
+          <div class="tr-img"><div class="pq-phone" role="img" aria-label="La app EVIMES Reservas abierta en un iPhone: la sala en directo con las mesas libres y ocupadas y las próximas reservas">
                   <div class="pq-phone__isla"></div>
                   <div class="pq-app" aria-hidden="true">
                     <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
@@ -262,54 +228,142 @@
                     </div>
                     <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
                   </div>
-                </div>
-              </div>
-            </div>
-            <div class="pq-info">
-              <h3 class="pq-info__h" id="pq-caso-nl">EVIMES Reservas</h3>
-              <p>La app de reservas que hemos diseñado y programado para restaurantes: la sala en directo, todas las reservas en un sitio y confirmaciones automáticas por WhatsApp.</p>
-              <p>Así construimos para negocios locales: no solo una web, la herramienta con la que trabajan cada día.</p>
-              <div class="pq-info__links"><a href="#contacto" data-perfil="Negocio local">Quiero algo así</a></div>
-            </div>
-          </article>
-          </div></div>
-          <a class="pq-cta" href="#contacto" data-perfil="Negocio local"><span class="pq-cta__t" data-type="10">¿Qué necesita tu negocio?</span><span class="pq-cta__arr"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+                </div></div>
+        </li>
+
+        <li class="tr-card tr-card--lou">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Lista para lanzar</p>
+            <h3 class="sr-only">LOU’s Visuales</h3>
+            <p class="tr-que">Una web en la que la imagen manda y la interfaz se aparta. Falta muy poco para poder enseñarla entera.</p>
+          </div>
+          <div class="tr-img" data-franjas aria-hidden="true"><p class="tr-franjas"><b>LOU’S</b>VISUALES</p></div>
+        </li>
+
+        <!-- NOMBRE PROVISIONAL: "Rasante" es una propuesta para la web de coches. Cámbialo aquí cuando esté decidido. -->
+        <li class="tr-card tr-card--coche">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Lista para lanzar</p>
+            <h3 class="tr-nombre">Rasante</h3>
+            <p class="tr-que">Una web de coches que se recorre como una sesión de estudio: a oscuras, con la luz pasando por la carrocería.</p>
+          </div>
+          <div class="tr-img" data-luz aria-hidden="true">
+            <svg class="tr-coche" viewBox="0 0 1000 330" focusable="false">
+              <defs>
+                <radialGradient id="cocheLuz" gradientUnits="userSpaceOnUse" cx="330" cy="90" r="330"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                <mask id="cocheMascara" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="530"><rect x="-100" y="-100" width="1200" height="530" fill="url(#cocheLuz)"/></mask>
+                <linearGradient id="cocheChapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c6cd"/><stop offset=".4" stop-color="#34363c"/><stop offset=".58" stop-color="#7b7e86"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+                <g id="cocheLineas">
+                  <path d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L880 240A74 74 0 0 0 732 240L296 244A74 74 0 0 0 148 242L66 242C52 242 44 240 42 232Z"/>
+                  <path d="M338 134C392 102 446 84 516 82C590 80 652 94 708 124C590 132 460 136 338 134Z"/>
+                  <path d="M528 82L540 132M84 190C240 160 560 168 944 172M318 218C440 226 590 224 712 214M60 196L118 184M914 168L956 178"/>
+                </g>
+              </defs>
+              <path fill="#050608" d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L66 242C52 242 44 240 42 232Z"/>
+              <g mask="url(#cocheMascara)">
+                <path fill="url(#cocheChapa)" d="M42 232C38 206 46 186 74 176C140 154 214 142 300 134C362 96 432 66 520 62C622 58 700 84 772 122C836 126 900 136 938 152C958 162 964 182 960 206C958 226 950 236 934 238L880 240A74 74 0 0 0 732 240L296 244A74 74 0 0 0 148 242L66 242C52 242 44 240 42 232Z"/>
+                <path fill="#08090b" d="M338 134C392 102 446 84 516 82C590 80 652 94 708 124C590 132 460 136 338 134Z"/>
+                <use href="#cocheLineas" fill="none" stroke="#f3f4f6" stroke-width="2.2"/>
+              </g>
+              <use href="#cocheLineas" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+              <g fill="#08090b" stroke="#83868e" stroke-width="2"><circle cx="222" cy="244" r="62"/><circle cx="806" cy="242" r="62"/></g>
+              <g fill="none" stroke="#5c5f67" stroke-width="5"><circle cx="222" cy="244" r="42"/><circle cx="806" cy="242" r="42"/><path stroke-width="4" d="M222 202V286M180 244H264M192 214L252 274M252 214L192 274M806 200V284M764 242H848M776 212L836 272M836 212L776 272"/></g>
+              <path d="M930 160L958 172" stroke="#ff7a22" stroke-width="6" stroke-linecap="round"/>
+
+            </svg>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== Cinco cosas que hacemos bien (desde backup-pre-trabajo) =====
+         La lista a la izquierda y, a la derecha, una muestra de cada una. En escritorio la fila activa es la del ratón o
+         la que pasa por el centro; en móvil cada muestra va debajo de su texto. JS: js/cuerpo.js -->
+    <section class="ha" id="hacemos" aria-labelledby="h-hacemos">
+      <h2 class="cu-h" id="h-hacemos" data-escribe>Cinco cosas que hacemos bien</h2>
+      <ul class="ha-lista" role="list">
+        <li class="ha-pastilla" role="presentation" aria-hidden="true"></li>
+        <li class="ha-fila is-activa">
+          <div class="ha-txt"><h3>Diseño web</h3><div><p>Cada página se dibuja desde cero para tu marca. Nada de plantillas.</p><p class="ha-det">Landings, webs de empresa, portfolios y tiendas online</p></div></div>
+          <div class="ha-ver ha-ver--marcas" aria-hidden="true">
+            <div class="mk mk--pan"><b>Miga</b><p>Pan de verdad, desde las seis.</p><em>Ver el obrador</em><i></i></div>
+            <div class="mk mk--casa"><b>Alero</b><p>Casas que miran al norte</p><em>Proyectos</em><i></i></div>
+            <div class="mk mk--mar"><b>Club Bajamar</b><p>Nadar antes de que amanezca.</p><em>Hazte socio</em><i></i></div>
+            <span class="mk-nota">Marcas de ejemplo</span>
+          </div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Desarrollo</h3><div><p>Código propio, limpio y rápido. Se nota en el móvil y lo nota Google.</p><p class="ha-det">Velocidad, SEO, accesibilidad y mantenimiento</p></div></div>
+          <div class="ha-ver ha-ver--codigo" aria-hidden="true"><pre><span><b>const</b> web = disenar(tuNegocio)</span><span>&nbsp;</span><span>web.medir({</span><span>  rendimiento: <i>99</i>,</span><span>  accesibilidad: <i>100</i>,</span><span>  buenasPracticas: <i>100</i>,</span><span>  seo: <i>100</i></span><span>})</span><span>&nbsp;</span><span><b>await</b> web.publicar()</span></pre><p>Las cifras son las de discoproduccion.com</p></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Animación 3D</h3><div><p>Objetos que giran, reaccionan al ratón y cuentan algo mientras bajas.</p><p class="ha-det">Three.js, WebGL, Blender y animación con scroll</p></div></div>
+          <div class="ha-ver ha-ver--tres" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/lab/ondas.webp"><source src="assets/lab/ondas.webm" type="video/webm"><source src="assets/lab/ondas.mp4" type="video/mp4"></video></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>UX/UI</h3><div><p>Primero, que se entienda sin pensar. Después, que dé gusto usarlo.</p><p class="ha-det">Estructura, prototipos e interfaces de web y app</p></div></div>
+          <div class="ha-ver ha-ver--ux" aria-hidden="true"><div class="pq-phone"><div class="pq-phone__isla"></div><div class="ha-capas"><div class="pq-app pq-app--alambre" aria-hidden="true">
+                    <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
+                    <div class="pq-app__hd"><i></i><div><b>Hoy</b><span>Lunes 23 · Sala principal</span></div></div>
+                    <div class="pq-app__chips"><span><em class="libre"></em>5 libres</span><span><em class="ocupada"></em>3 ocupadas</span><span>21:00</span></div>
+                    <div class="pq-app__sala"><small>Sala en directo</small>
+                      <span class="m">1</span><span class="m o r">2</span><span class="m">3</span><span class="m r">4</span>
+                      <span class="m o">5</span><span class="m r">6</span><span class="m o">7</span><span class="m">8</span>
+                    </div>
+                    <div class="pq-app__lista"><small>Próximas</small>
+                      <div class="pq-app__fila"><b>21:00</b><span>Mesa 4 · 2 personas</span><em>WhatsApp</em></div>
+                      <div class="pq-app__fila"><b>21:30</b><span>Mesa 6 · 4 personas</span><em>Web</em></div>
+                      <div class="pq-app__fila"><b>22:00</b><span>Mesa 1 · 3 personas</span><em>WhatsApp</em></div>
+                    </div>
+                    <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
+                  </div><div class="pq-app" aria-hidden="true">
+                    <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
+                    <div class="pq-app__hd"><i></i><div><b>Hoy</b><span>Lunes 23 · Sala principal</span></div></div>
+                    <div class="pq-app__chips"><span><em class="libre"></em>5 libres</span><span><em class="ocupada"></em>3 ocupadas</span><span>21:00</span></div>
+                    <div class="pq-app__sala"><small>Sala en directo</small>
+                      <span class="m">1</span><span class="m o r">2</span><span class="m">3</span><span class="m r">4</span>
+                      <span class="m o">5</span><span class="m r">6</span><span class="m o">7</span><span class="m">8</span>
+                    </div>
+                    <div class="pq-app__lista"><small>Próximas</small>
+                      <div class="pq-app__fila"><b>21:00</b><span>Mesa 4 · 2 personas</span><em>WhatsApp</em></div>
+                      <div class="pq-app__fila"><b>21:30</b><span>Mesa 6 · 4 personas</span><em>Web</em></div>
+                      <div class="pq-app__fila"><b>22:00</b><span>Mesa 1 · 3 personas</span><em>WhatsApp</em></div>
+                    </div>
+                    <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
+                  </div></div></div></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Software</h3><div><p>Si tu equipo repite una tarea cada día, la programamos.</p><p class="ha-det">Apps, reservas, automatización y agentes de IA</p></div></div>
+          <div class="ha-ver ha-ver--soft" aria-hidden="true"><p class="ha-msg">Hola, ¿tenéis mesa para 4 hoy a las 21:30?</p><p class="ha-msg ha-msg--yo">Sí. Mesa 6, a las 21:30. ¿A nombre de quién?</p><p class="ha-msg">Marta</p><p class="ha-ok"><b>21:30</b><span>Marta, 4 personas</span><em>Mesa 6</em></p><p class="ha-pie">Conversación de ejemplo</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== Cuatro semanas (desde antes-foco) =====
+         28 días, 28 piezas: un calendario que se vuelve voz, boceto, web y, al final, una dirección en internet.
+         Un solo lienzo fijo; el scroll pasa las semanas. Los textos se editan aquí; las piezas, en js/proceso.js. -->
+    <section class="pr" id="proceso" aria-labelledby="h-proceso" data-nav="light">
+      <div class="pr-cab">
+        <h2 class="cu-h" id="h-proceso" data-escribe>Cuatro semanas desde la primera llamada</h2>
+        <p>28 días, 28 piezas. Baja y mira cómo se ordenan.</p>
+      </div>
+      <div class="pr-pista"><div class="pr-pin">
+        <div class="pr-lienzo" aria-hidden="true"><canvas></canvas><span class="pr-url">tunegocio.com</span></div>
+        <div class="pr-lado">
+          <p class="pr-dia" aria-hidden="true">Día <b>1</b></p>
+          <ol class="pr-pasos" role="list">
+            <li class="is-activo"><h3>Escuchamos</h3><p>Nos cuentas tu negocio en una llamada: qué vendes, a quién y qué tiene que conseguir la web.</p><p class="pr-da">Te llevas una propuesta clara, por escrito.</p></li>
+            <li><h3>Diseñamos</h3><p>Ves tu web dibujada, en móvil y en escritorio, antes de programar nada.</p><p class="pr-da">Te llevas el diseño, para aprobarlo.</p></li>
+            <li><h3>Construimos</h3><p>La programamos a medida, pieza a pieza. Los cambios antes de lanzar no tienen límite.</p><p class="pr-da">Te llevas la web funcionando, para probarla.</p></li>
+            <li><h3>Lanzamos</h3><p>Revisamos velocidad, móvil y Google, y la publicamos con tu dominio. Después, la cuidamos nosotros.</p><p class="pr-da">Te llevas tu web en internet.</p></li>
+          </ol>
+          <div class="pr-semanas" role="group" aria-label="Ir a una semana"><button type="button"><i></i>Semana 1</button><button type="button"><i></i>Semana 2</button><button type="button"><i></i>Semana 3</button><button type="button"><i></i>Semana 4</button></div>
         </div>
-      </div>
-      <!-- El cierre (desde backup-pre-puente): el subrayado del CTA se alarga hasta todo el ancho (.pq-fin__l) y el
-           gris, fijo a la pantalla, se cierra hacia esa línea hasta 1 px, que se recoge hacia el centro y se desvanece.
-           Detrás, #como en negro. Espejo de la apertura de #lateral. -->
-      <div class="pq-fin" aria-hidden="true"><div class="pq-fin__pin"><div class="pq-fin__gris"></div><span class="pq-fin__l"></span></div></div>
+      </div></div>
+      <p class="pr-nota">Las tiendas online, el software y los proyectos Impacto llevan su propio calendario. Te lo damos en la primera semana.</p>
     </section>
 
-    <!-- ===== Cómo trabajamos (desde backup-pre-puente): el puente en negro entre #para-quien y #planes =====
-         Tres palabras escalonadas unidas por flechas; cada una se escribe con las franjas de #lateral, una tras otra,
-         ligadas al scroll, y su línea entra al terminar. Sube por detrás del cierre del gris: lo que deja ver al
-         cerrarse ya es esto. Los textos (BORRADOR, propuesta) se editan aquí mismo.
-         Estilos: css/como.css · JS: js/como.js -->
-    <section class="como" id="como" aria-labelledby="como-t">
-      <h2 class="sr-only" id="como-t">Cómo trabajamos</h2>
-      <div class="como-pin">
-        <ol class="como-pasos" role="list">
-          <li class="como-paso">
-            <p class="como-palabra"><span class="como-w">Escuchamos</span><span class="como-f" aria-hidden="true"><svg viewBox="0 0 120 40" focusable="false"><path d="M2 20H116M101 6L116 20L101 34"/></svg></span></p>
-            <p class="como-d">Nos cuentas tu negocio o tu idea y lo que necesitas.</p>
-          </li>
-          <li class="como-paso">
-            <p class="como-palabra"><span class="como-w">Diseñamos</span><span class="como-f" aria-hidden="true"><svg viewBox="0 0 120 40" focusable="false"><path d="M2 20H116M101 6L116 20L101 34"/></svg></span></p>
-            <p class="como-d">Te enseñamos la propuesta antes de programar nada.</p>
-          </li>
-          <li class="como-paso">
-            <p class="como-palabra"><span class="como-w">Construimos</span></p>
-            <p class="como-d">La programamos, la publicamos y te la dejamos funcionando.</p>
-          </li>
-        </ol>
-        <!-- Ancla de las ondas: el hueco de abajo a la izquierda, junto a "Construimos" (en móvil, debajo de todo). -->
-        <div class="como-ondas" data-ondas="orbita" data-ondas-scale=".6" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <!-- ===== Planes (desde backup-pre-puente, en negro sobre la red, detrás de #como; abajo, una línea fina y el contacto) =====
+    <!-- ===== Planes (desde backup-pre-puente, en negro sobre la red, detrás de #proceso; abajo, una línea fina y el contacto) =====
          Editorial, sin cards: tres columnas separadas por líneas de 1 px. Inmersión, la recomendada (la única línea naranja).
          Las listas son las de js/data/planes.js (las mismas de planes.html), resumidas. Las dos preguntas salen de
          js/data/faq-planes.js. "Empezar con este plan" lleva a #contacto, marca el plan y, si el mensaje está vacío,
@@ -367,15 +421,24 @@
 
         <div class="pg-pie">
           <a class="pg-ayuda" href="#contacto" data-plan="aun-no"><span>¿No sabes cuál? Te lo decimos en una llamada de 15&nbsp;minutos</span><span class="pg-cta__f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
-          <dl class="pg-faq">
-            <div><dt>¿Y si después quiero cambiar algo?</dt><dd>Nos escribes y lo cambiamos nosotros, sin que toques código.</dd></div>
-            <div><dt>¿Qué necesito para empezar?</dt><dd>Una conversación sobre tu negocio. Si ya tienes logo, fotos o textos, nos sirven.</dd></div>
-          </dl>
           <a class="pg-todo" href="planes.html">Ver todos los detalles<span aria-hidden="true"> →</span></a>
         </div>
       </div>
       <!-- la línea que la separa del contacto: el mismo capítulo negro (10vh arriba y abajo) -->
       <div class="pg-sep" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== Preguntas (desde backup-pre-trabajo): lo que más se pregunta antes de escribir. Se editan aquí. ===== -->
+    <section class="fq" id="preguntas" aria-labelledby="h-preguntas">
+      <h2 class="cu-h" id="h-preguntas" data-escribe>Antes de escribirnos</h2>
+      <div class="fq-lista">
+        <details open><summary>¿Cuánto tarda mi web?</summary><p>Cuatro semanas desde la primera llamada hasta el lanzamiento. Si es una tienda online, un software o un proyecto Impacto, te damos su calendario en la primera semana.</p></details>
+        <details><summary>¿Qué necesito para empezar?</summary><p>Una conversación sobre tu negocio. Si ya tienes logo, fotos o textos, nos sirven. Si no, lo vemos en esa llamada.</p></details>
+        <details><summary>¿Cuántos cambios puedo pedir?</summary><p>Antes de lanzar, los que hagan falta. Seguimos hasta que estés contento con el resultado.</p></details>
+        <details><summary>¿Qué pasa después del lanzamiento?</summary><p>Nos escribes y lo cambiamos nosotros, sin que toques código. El mantenimiento va con todos los planes, desde 20&nbsp;€ al mes, y cubre el dominio y el alojamiento.</p></details>
+        <details><summary>¿Trabajáis para otras agencias?</summary><p>Sí, es gran parte de lo que hacemos. La agencia lo presenta como suyo y nosotros trabajamos detrás, con su marca.</p></details>
+        <details><summary>¿Solo hacéis webs?</summary><p>No. También programamos apps, software a medida, automatizaciones y agentes de IA. EVIMES Reservas es un ejemplo.</p></details>
+      </div>
     </section>
 
     <!-- ===== Contacto: formulario (Web3Forms; la clave va en js/config.js → WEB3FORMS_KEY). JS: js/contacto/form.js · CSS: css/contacto.css ===== -->
@@ -509,13 +572,14 @@
   <!-- Qué hacemos: el panel fijo, los textos y el movimiento de las ondas por servicio. -->
   <script defer src="js/recorrido.js"></script>
   <script defer src="js/lateral.js"></script>
-  <script defer src="js/para-quien.js"></script>
-  <!-- #como, el puente: las tres palabras, sus flechas y sus líneas, al ritmo del scroll. -->
-  <script defer src="js/como.js"></script>
+  <!-- #trabajo, #hacemos, #proceso y #preguntas: la pila de proyectos, los servicios y las cuatro semanas. -->
+  <script defer src="js/cuerpo.js"></script>
+  <script defer src="js/proceso.js"></script>
   <!-- #planes en negro: el titular, la entrada de las columnas y el mensaje del formulario. -->
   <script defer src="js/planes-home.js"></script>
-  <!-- El caso de Disco en #para-quien: el portátil 3D (Three.js 0.160.0, el mismo import map), al entrar en pantalla. -->
+  <!-- El caso de Disco en #trabajo: el portátil 3D (Three.js 0.160.0, el mismo import map), al entrar en pantalla. -->
   <script type="module" src="js/trabajo-selecto.js"></script>
   <script type="module" src="js/ui/scramble.js"></script>
+  <script defer src="js/ui/panel.js"></script>
 </body>
 </html>

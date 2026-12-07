@@ -119,7 +119,7 @@
    backup-pre-planes-gris). */
 /* donde se ven los cuadros (el hero, la apertura de #lateral, el contacto), arrastrar en horizontal mueve la red;
    en vertical, scroll */
-.portada[data-red], .inicio #lateral, .inicio #como, .inicio #planes, .inicio #contacto { touch-action: pan-y pinch-zoom; }
+.portada[data-red], .inicio #lateral, .inicio #trabajo, .inicio #planes, .inicio #contacto { touch-action: pan-y pinch-zoom; }
 .red-canvas { position: fixed; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 .red-viva .red-canvas { opacity: 1; }
 .red-viva .bg-grid { visibility: hidden; }

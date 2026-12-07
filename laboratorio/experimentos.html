@@ -61,12 +61,12 @@
   <!-- ===== Cabecera (la misma en todas las páginas) ===== -->
   <header class="cabecera">
     <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio">EVIMES</a>
-    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav">Menú</button>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
     <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
       <ul>
-        <li><a href="laboratorio.html" data-scramble><span class="sl">Laboratorio</span></a></li>
-        <li><a href="planes.html" data-scramble><span class="sl">Planes</span></a></li>
-        <li><a href="contacto.html" data-scramble><span class="sl">Contacto</span></a></li>
+        <li><a href="laboratorio.html"><span class="sl">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html"><span class="sl">Contacto</span><small>Cuéntanos tu idea</small></a></li>
       </ul>
     </nav>
   </header>
@@ -130,5 +130,6 @@
   <script defer src="js/ui/menu.js"></script>
   <script type="module" src="js/lab/indice.js"></script>
   <script type="module" src="js/ui/scramble.js"></script>
+  <script defer src="js/ui/panel.js"></script>
 </body>
 </html>
