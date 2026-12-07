@@ -51,11 +51,19 @@ function iniciar() {
   let estado = 'espera';                           // espera → creando → viva | sin
   let nx, ny, N, rest, disp, vel, fade, rig, amo, fx, fy, cos, sin, segs, pos, col, geo;
   let finGris = 0, despierta = false, presencia = 0, t = 0, acc = 0, maxV = 0, maxD = 0;
+  // el hero (desde backup-pre-hero-ondas-grandes): ahí la cuadrícula no se ve en reposo, solo alrededor del
+  // cursor (foco de 70 a 230 px), y se funde en los 200 px que siguen al hero. Lo hace el shader (uFin = el
+  // borde de abajo del hero en la ventana): la física y los colores no cambian.
+  let abajoHero = 0;
+  const U = { uRaton: { value: new THREE.Vector2(-9999, -9999) }, uPres: { value: 0 }, uFin: { value: -1e4 } };
+  // solo si el host lo pide (data-red-foco: el hero de la home); en el laboratorio la red se ve entera
+  const foco = host.hasAttribute('data-red-foco');
+  const finHero = () => foco ? abajoHero - scrollY() : -1e4;
 
   const arriba = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
   // desde backup-pre-puente el gris (#lateral → #para-quien) se cierra al final de #para-quien (.pq-fin)
   const cierre = document.querySelector('.pq-fin') || document.getElementById('hacemos');
-  function medir() { finGris = cierre ? arriba(cierre) : 0; }
+  function medir() { finGris = cierre ? arriba(cierre) : 0; abajoHero = arriba(host) + host.offsetHeight; }
   medir();
   if (window.ResizeObserver) new ResizeObserver(medir).observe(document.body);
 
@@ -193,6 +201,7 @@ function iniciar() {
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.tinte.needsUpdate = true;
+    U.uRaton.value.set(m.x, m.y); U.uPres.value = presencia; U.uFin.value = finHero();
     renderer.render(scene, cam);
   }
 
@@ -211,9 +220,11 @@ function iniciar() {
       cam = new THREE.OrthographicCamera(0, 1, 0, 1, -1, 1);
       // sin conversión de color: el alfa se compone en sRGB, igual que en CSS
       material = new THREE.ShaderMaterial({
-        transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
-        vertexShader: 'attribute vec4 tinte; varying vec4 vTinte; void main() { vTinte = tinte; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: 'varying vec4 vTinte; void main() { gl_FragColor = vTinte; }'
+        transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: U,
+        vertexShader: 'attribute vec4 tinte; varying vec4 vTinte; varying vec2 vP; void main() { vTinte = tinte; vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'uniform vec2 uRaton; uniform float uPres; uniform float uFin; varying vec4 vTinte; varying vec2 vP; void main() {' +
+          ' float foco = uPres * (1. - smoothstep(70., 230., distance(vP, uRaton)));' +
+          ' gl_FragColor = vec4(vTinte.rgb, vTinte.a * mix(foco, 1., smoothstep(uFin, uFin + 200., vP.y))); }'
       });
       construir();
       await renderer.compileAsync(scene, cam);
@@ -233,7 +244,12 @@ function iniciar() {
   }
 
   function fotograma(tiempo, dms) {
-    if (!despierta || document.hidden) return;
+    if (document.hidden) return;
+    if (!despierta) {                              // dormida: con el scroll solo se mueve el borde del hero
+      const f = finHero(), v = U.uFin.value;
+      if (Math.abs(f - v) > .5 && !(f < -200 && v < -200) && !tapada()) { U.uFin.value = f; renderer.render(scene, cam); }
+      return;
+    }
     if (tapada()) { m.on = false; acc = 0; return; }   // no se ve: dormida (sigue donde estaba al volver)
     m.on = m.dentro;                               // también si lo que se mueve es la página
     acc += Math.min(.05, dms / 1000);

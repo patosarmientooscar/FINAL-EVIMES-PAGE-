@@ -152,6 +152,10 @@ async function montar() {
     intercambio: t => { const k = ease(tri(t * .33)), a = k * Math.PI, x = Math.cos(a) * 1.2, z = Math.sin(a) * .9; return [V(-x, Math.sin(a) * .18, z), E(.1, -.2 + k * .4, 0), V(x, -Math.sin(a) * .18, -z), E(.1, -.2 + k * .4, 0)]; },
     apilar: t => { const s = Math.sin(t * 1.0) * .5; return [V(s, .2, 0), E(.25, -.3, 0), V(-s, -.2, 0), E(.25, -.3, Math.PI)]; },
     helice: t => { const a = t * 1.15; return [V(0, Math.cos(a) * .32, Math.sin(a) * .32), E(a, -.25, 0), V(0, -Math.cos(a) * .32, -Math.sin(a) * .32), E(a + Math.PI, -.25, Math.PI)]; },
+    // la del hero (desde backup-pre-hero-ondas-grandes): la misma hélice, pero arranca de cara (a = 0) y el
+    // giro no es uniforme: a = θ − .6·sen 2θ / 2 → de cara va a .4 de la velocidad media y de canto a 1,6
+    // (la vuelta entera dura lo mismo)
+    'helice-cara': t => { const th = t * 1.15, a = th - .3 * Math.sin(2 * th); return [V(0, Math.cos(a) * .32, Math.sin(a) * .32), E(a, -.25, 0), V(0, -Math.cos(a) * .32, -Math.sin(a) * .32), E(a + Math.PI, -.25, Math.PI)]; },
     encaje: t => { const c = (t * .4) % 1; let o; if (c < .35) o = 1 - ease(c / .35); else if (c < .75) o = 0; else o = ease((c - .75) / .25);
       const sp = .04 + o; return [V(cA.x - sp, cA.y + o * .3, o * .4), E(.1, -.25 + o * .6, o * .3), V(cB.x + sp, cB.y - o * .3, -o * .4), E(.1, -.25 - o * .6, -o * .3)]; },
     giroscopio: t => { const [pa, qa] = ringPose(n1, t * 3.0), [pb, qb] = ringPose(n2, t * 3.4 + 2.1); return [pa, qa, pb, qb, .68, 1]; },
@@ -183,6 +187,26 @@ async function montar() {
     return best;
   }
   const worldPerPx = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z / innerHeight;
+  // escala del ancla: data-ondas-scale-movil en estrecho (≤ 860 px), si no data-ondas-scale
+  const estrecho = matchMedia('(max-width: 860px)');
+  const escalaDe = el => parseFloat((estrecho.matches && el.dataset.ondasScaleMovil) || el.dataset.ondasScale) || 1;
+  // data-ondas-caber: las piezas no salen de la caja del ancla en ningún momento de la vuelta (tope de escala).
+  // Medio ancho y medio alto de la pose en unidades locales: el máximo de una vuelta entera de su movimiento,
+  // con los vértices reales (uno de cada 12), más el giro del ratón, la perspectiva y el apartarse del cursor.
+  const medida = {};
+  function semiejes(name) {
+    if (medida[name]) return medida[name];
+    const f = M[name] || M.helice, v = V(0, 0, 0), q = new THREE.Quaternion(); let hx = 0, hy = 0;
+    for (let k = 0; k < 96; k++) {
+      const tp = targetPose(name, k / 96 * 2 * Math.PI / 1.15);
+      for (const [g, p, qq] of [[gA, tp.pA, tp.qA], [gB, tp.pB, tp.qB]]) {
+        const pos = g.attributes.position; q.copy(qq);
+        for (let i = 0; i < pos.count; i += 12) { v.fromBufferAttribute(pos, i).applyQuaternion(q).add(p); hx = Math.max(hx, Math.abs(v.x)); hy = Math.max(hy, Math.abs(v.y)); }
+      }
+    }
+    // giro del ratón (±.16 en y, ±.1 en x), perspectiva (z hasta ~.6 de 10) y apartarse del cursor (≤ .35)
+    return (medida[name] = { x: hx * 1.12 + .06, y: hy * 1.12 + .06 });
+  }
 
   /* ---------- springs: pieces chase their targets with weight (slight overshoot) ---------- */
   function body() { return { p: V(0, 0, 0), v: V(0, 0, 0), q: new THREE.Quaternion(), w: V(0, 0, 0) }; }
@@ -228,7 +252,8 @@ async function montar() {
     if (el) {
       const r = el.getBoundingClientRect();
       const tx = ((r.left + r.right) / 2 - innerWidth / 2) * wpp, ty = -((r.top + r.bottom) / 2 - innerHeight / 2) * wpp;
-      const ts = Math.min(1.25, Math.max(.45, (r.width * wpp) / 3.6)) * (parseFloat(el.dataset.ondasScale) || 1);
+      let ts = Math.min(1.25, Math.max(.45, (r.width * wpp) / 3.6)) * escalaDe(el);
+      if ('ondasCaber' in el.dataset) { const s = semiejes(reduce ? 'helice' : name); ts = Math.min(ts, r.width * wpp / 2 / s.x, r.height * wpp / 2 / s.y); }
       const k = (primero || reduce) ? 1 : 1 - Math.exp(-dt * 4);           // el primer fotograma (y con movimiento reducido), ya en su sitio
       center.x += (tx - center.x) * k; center.y += (ty - center.y) * k; scale += (ts - scale) * k;
       shadowOn += ((el.closest('.is-grey') ? 1 : 0) - shadowOn) * k;

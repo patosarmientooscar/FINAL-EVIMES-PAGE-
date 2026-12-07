@@ -184,10 +184,10 @@
     if (EV.mode !== 'cine' && !EV.reducedMotion) return;
     var go = function () {
       // la red del hero: solo escucha; su WebGL espera al primer gesto sobre el hero
-      if (cine) import('./red.js?v=1d3fbc37').catch(function (e) { console.warn('[red] no carga', e); });
+      if (cine) import('./red.js?v=4fc39483').catch(function (e) { console.warn('[red] no carga', e); });
       // las ondas, después de la apertura del H1 (css/home.css): entran por el hueco cuando ya está abierto
       abierta(function () {
-        import('./ondas.js?v=61d371b7').then(function (m) { return m.listo; }).catch(function (e) { console.warn('[ondas] no cargan', e); });
+        import('./ondas.js?v=36ed0a90').then(function (m) { return m.listo; }).catch(function (e) { console.warn('[ondas] no cargan', e); });
       });
     };
     var abierta = function (fn) {

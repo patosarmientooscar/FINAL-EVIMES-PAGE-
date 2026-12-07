@@ -83,7 +83,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=876195f2">
   <link rel="stylesheet" href="css/base.css?v=167b6749">
   <link rel="stylesheet" href="css/fondo.css?v=24c220a1">
-  <link rel="stylesheet" href="css/home.css?v=2cba38a3">
+  <link rel="stylesheet" href="css/home.css?v=ffba820d">
   <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
   <link rel="stylesheet" href="css/trabajo-selecto.css?v=fe835c7d">
   <link rel="stylesheet" href="css/para-quien.css?v=bb727c14">
@@ -119,12 +119,11 @@
 
     <!-- ===== Hero (desde backup-pre-ondas; prototipo aprobado Downloads/evimes-home-ondas) =====
          El H1 es texto HTML, visible desde el primer fotograma (el LCP). .portada__escena es el ancla
-         de las ondas (js/ondas.js): la hélice lenta desde que aparecen (nunca en línea). Abajo, el texto y un
-         CTA como los cierres de #para-quien. Estilos: css/home.css -->
-    <section class="portada" id="inicio" aria-labelledby="h1" data-red>
-      <p class="portada__meta portada__entra"><span>Agencias creativas y negocios locales</span><span>Webs desde 150&nbsp;€</span></p>
+         de las ondas (js/ondas.js): la hélice lenta desde que aparecen (nunca en línea; "helice-cara": arranca de
+         cara y pasa rápido por el canto). Abajo, el texto y un CTA como los cierres de #para-quien. Estilos: css/home.css -->
+    <section class="portada" id="inicio" aria-labelledby="h1" data-red data-red-foco>
       <h1 class="portada__h1" id="h1"><span class="portada__k">Diseño web en Madrid</span><span class="portada__l portada__l1">Imposible</span><span class="portada__l portada__l2 r">de confundir<span class="punto">.</span></span></h1>
-      <div class="portada__escena" id="heroStage" data-ondas="helice" data-ondas-scale="1.05" data-ondas-tempo=".4" aria-hidden="true"></div>
+      <div class="portada__escena" id="heroStage" data-ondas="helice-cara" data-ondas-scale="1.45" data-ondas-scale-movil="1.4" data-ondas-caber data-ondas-tempo=".4" aria-hidden="true"></div>
       <div class="portada__pie">
         <p class="portada__lede portada__entra" data-c="inicio.hero.lede">Webs que no se parecen a ninguna otra: rápidas, a medida y con 3D de verdad, para agencias creativas y negocios locales.</p>
         <div class="portada__lado portada__entra">
@@ -534,7 +533,7 @@
   <script defer src="js/brand.js?v=a67dc7b8"></script>
   <script defer src="js/engine/util.js?v=5947c990"></script>
   <script defer src="js/escenas.js?v=57989bbe"></script>
-  <script defer src="js/home.js?v=d447e76a"></script>
+  <script defer src="js/home.js?v=206ef6d8"></script>
   <script defer src="js/contacto/form.js?v=3a442ba9"></script>
   <!-- Qué hacemos: el panel fijo, los textos y el movimiento de las ondas por servicio. -->
   <script defer src="js/recorrido.js?v=bf8069c0"></script>

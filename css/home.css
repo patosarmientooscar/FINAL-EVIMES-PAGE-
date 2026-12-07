@@ -94,18 +94,26 @@
 
 /* ==========================================================================
    Hero (desde backup-pre-ondas). Prototipo aprobado: Downloads/evimes-home-ondas.
-   Arriba, la línea de datos; el H1 gigante en dos líneas escalonadas (texto
+   (Sin la línea de datos desde backup-pre-hero-ondas-grandes.) El H1 gigante en dos líneas escalonadas (texto
    HTML visible desde el primer fotograma: es el LCP; desde backup-pre-hero-apertura su entrada es solo
    `translate`, sin opacidad ni máscara);
    .portada__escena es el ancla de las ondas (data-ondas, js/ondas.js), por
    delante del H1: el canvas fijo (#ondas, z-index 5) pasa entre el H1 (2) y
-   los textos de arriba y abajo (6). Abajo, el texto, la prueba y "Hablemos".
+   los textos de abajo (6). Abajo, el texto y el CTA. Las ondas, grandes y bajo la frase
+   (data-ondas-caber: nunca salen de la caja de .portada__escena, que no pisa la frase, el texto ni el CTA).
    ========================================================================== */
 .portada {
   --hg: clamp(16px, 4vw, 56px);                 /* el margen de la cabecera */
   --h-ink: #ecebe7;
   --h-muted: rgb(236 235 231 / .56);
   --h-soft: rgb(236 235 231 / .5);              /* prototipo .36 → .5: AA en 12 px (4,6:1) */
+  /* Composición (desde backup-pre-hero-ondas-grandes; medida a 1440 × 900): H1 al 31 %, ondas de 51 % a 91 %.
+     --h1-alto = el alto de la caja del H1 (etiqueta 12 × 1,4 + su margen + dos líneas de .84 em). En pantallas
+     bajas (1366 × 768) el 31 % metería la etiqueta bajo el logo: nunca sube de 78 px. Y las ondas empiezan
+     siempre 20 px por debajo de la frase (data-ondas-caber las encoge a su caja). */
+  --h1-alto: calc(16.8px + clamp(18px, 2.2vw, 34px) + 1.68 * clamp(60px, 12.8vw, 214px));
+  --h1-top: max(31%, calc(78px + .56 * var(--h1-alto)));
+  --esc-top: max(51%, calc(var(--h1-top) + .44 * var(--h1-alto) + 20px));
   position: relative;                           /* sin z-index: no atrapa al H1 bajo el canvas */
   height: 100vh;
   height: 100svh;
@@ -124,30 +132,27 @@
 .red-canvas { position: fixed; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 .red-viva .red-canvas { opacity: 1; }
 .red-viva .bg-grid { visibility: hidden; }
-.portada__meta {
+/* En el hero la cuadrícula no se ve en reposo (desde backup-pre-hero-ondas-grandes): con la red viva la tapa su
+   propio shader (y la enseña solo alrededor del cursor); sin ella (antes del primer gesto, movimiento reducido,
+   sin WebGL), un velo negro en main, detrás de todo el contenido (z -1, sobre la cuadrícula fija, z -2), que
+   cubre el hero y se funde en los 200 px siguientes, igual que el shader. */
+.inicio main::before {
+  content: "";
   position: absolute;
-  z-index: 6;
-  top: calc(84px + env(safe-area-inset-top, 0px));
-  left: var(--hg);
-  right: var(--hg);
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / .08);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--h-soft);
+  z-index: -1;
+  top: 0; left: 0; right: 0;
+  height: calc(max(640px, 100vh) + 200px);
+  height: calc(max(640px, 100svh) + 200px);
+  background: linear-gradient(#0b0c0f calc(100% - 200px), rgb(11 12 15 / 0));
+  pointer-events: none;
 }
+.red-viva .inicio main::before { display: none; }
 .portada__h1 {
   position: absolute;
   z-index: 2;
   left: var(--hg);
   right: var(--hg);
-  top: 47%;
+  top: var(--h1-top);
   transform: translateY(-56%);
   margin: 0;
   display: flex;
@@ -161,7 +166,7 @@
 }
 .portada__h1 > span { display: block; white-space: nowrap; }
 .portada__h1 .r { align-self: flex-end; }
-/* Desde backup-pre-hero-apertura: "Diseño web en Madrid" va dentro del H1 en pequeño (la letra de .portada__meta)
+/* Desde backup-pre-hero-apertura: "Diseño web en Madrid" va dentro del H1 en pequeño (12 px, versalitas, .5)
    y las dos líneas gigantes, "Imposible" / "de confundir.", con su ancho (para que el 50 % de translate sea el suyo). */
 .portada__k {
   align-self: flex-start;
@@ -186,7 +191,7 @@
 /* El punto en cursiva: ancho fijo (el de su glifo, medido) para que "en Madrid" no se mueva
    cuando llega la Fraunces cursiva (CLS). */
 .portada__h1 .punto { display: inline-block; width: .139em; font-style: italic; font-weight: 420; color: rgb(236 235 231 / .42); }
-.portada__escena { position: absolute; left: 44%; right: 6%; top: 24%; height: 40%; pointer-events: none; }
+.portada__escena { position: absolute; left: 20%; right: 26%; top: var(--esc-top); bottom: 9%; pointer-events: none; }
 .portada__pie {
   position: absolute;
   z-index: 6;
@@ -228,14 +233,13 @@
 @media (prefers-reduced-motion: reduce) { .portada__cta::after, .portada__cta-f { transition: none; } }
 /* Entrada (como el prototipo): datos, texto y prueba suben y aparecen. El H1, no: es el LCP. */
 .is-cine .portada__entra { opacity: 0; transform: translateY(14px); animation: portada-entra 1.1s cubic-bezier(.2, .75, .15, 1) forwards; }
-.is-cine .portada__meta.portada__entra { animation-delay: .1s; }
 .is-cine .portada__lede.portada__entra { animation-delay: .5s; }
 .is-cine .portada__lado.portada__entra { animation-delay: .6s; }
 @keyframes portada-entra { to { opacity: 1; transform: none; } }
-@media (max-width: 899px) { .portada__meta > span:nth-child(1) { display: none; } }   /* en estrecho, solo el precio */
 @media (max-width: 860px) {
-  .portada__h1 { top: 44%; font-size: clamp(54px, 17vw, 120px); line-height: .88; }
-  .portada__escena { left: 8%; right: 8%; top: 14%; height: 26%; }
+  .portada { --h1-alto: calc(16.8px + clamp(18px, 2.2vw, 34px) + 1.76 * clamp(54px, 17vw, 120px)); --h1-top: max(27%, calc(78px + .56 * var(--h1-alto))); --esc-top: max(38%, calc(var(--h1-top) + .44 * var(--h1-alto) + 20px)); }
+  .portada__h1 { font-size: clamp(54px, 17vw, 120px); line-height: .88; }
+  .portada__escena { left: -12%; right: -12%; bottom: 30%; }   /* de 38 % a 70 % */
   .portada__pie { flex-direction: column; align-items: flex-start; bottom: 60px; gap: 22px; }
   .portada__lado { width: 100%; }
 }
