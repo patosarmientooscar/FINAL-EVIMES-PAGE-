@@ -414,7 +414,7 @@ const camPos = STOPS[0].pos.clone(), camLook = STOPS[0].look.clone();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function go(i, fromHistory) {
   if (i === cur && !fly) { cerrarPuesto(); return; }   // la zona en la que ya estás (la barra): de cerca de un puesto, vuelve a los cinco
-  yaSabe();
+  yaSabe(); puestoPendiente = -1;
   if (!fromHistory) history.pushState({ z: i }, '', '#zona-' + STOPS[i].n);   // the browser's back button goes to the previous zone
   if (chat.abierto) chat.cerrar();
   mesa(null); software.abierto = -1; webs.abierto = -1;
@@ -431,7 +431,10 @@ function volar(b, lb, dur = 1.1) { const a = camPos.clone(), la = camLook.clone(
   fly = { a, b: b.clone(), mid, la, lb: lb.clone(), t: 0, dur }; yawT = 0; pitchT = 0; }
 // the zones with posts you can go up close to: 01 (the landing) and 03 (the five screens). Same moves for both.
 const PUESTOS_DE = { 1: webs, 3: software }, abiertoAlguno = () => software.abierto >= 0 || webs.abierto >= 0;
-function abrirPuesto(i) { const m = PUESTOS_DE[cur]; if (!m) return; yaSabe(); m.abierto = i; const t = m.puesto(i, cam.aspect); volar(t.pos, t.look); }
+// pedido en pleno vuelo (el título o la etiqueta ya se pueden pulsar): se abre al aterrizar; si no, volar() salía
+// desde donde iba la cámara, en línea recta, y atravesaba las sillas
+let puestoPendiente = -1;
+function abrirPuesto(i) { const m = PUESTOS_DE[cur]; if (!m) return; if (fly) { puestoPendiente = i; return; } yaSabe(); m.abierto = i; const t = m.puesto(i, cam.aspect); volar(t.pos, t.look); }
 function cerrarPuesto() { const m = Object.values(PUESTOS_DE).find(m => m.abierto >= 0); if (!m) return false; m.abierto = -1; volar(STOPS[cur].pos, STOPS[cur].look); return true; }
 const zoneEl = document.getElementById('zone'), nav = document.getElementById('sala-nav');
 const btns = STOPS.map((s, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${s.n}</b>${s.k}`; b.onclick = () => go(i); nav.appendChild(b); return b; });
@@ -448,7 +451,10 @@ function showZone() { document.getElementById('zn').textContent = STOPS[cur].n; 
 // Sin botón "Volver": la barra de zonas de abajo ya lo hace.
 function atras() { if (!cerrarPuesto()) go(Math.max(0, cur - 1)); }
 // solo las entradas de la sala ({ z }): las anclas de la página (#sin-3d, #webs…) no mueven la cámara
-addEventListener('popstate', e => { if (e.state && typeof e.state.z === 'number') go(e.state.z, true); else if (!location.hash) go(0, true); });
+// un #zona-XX escrito a mano en la barra de direcciones (sin state) también mueve la cámara: si no, la URL decía una zona y se veía otra
+addEventListener('popstate', e => { if (e.state && typeof e.state.z === 'number') { go(e.state.z, true); return; }
+  const z = STOPS.findIndex(s => location.hash === '#zona-' + s.n);
+  if (z >= 0) { history.replaceState({ z }, '', location.href); go(z, true); } else if (!location.hash) go(0, true); });
 askEl.onclick = () => go(STOPS.length - 1);
 // la entrada = zona 0; un #zona-XX que se quedó de antes se quita, las anclas del texto (#webs… desde servicios.html) se quedan
 history.replaceState({ z: 0 }, '', /^#zona-/.test(location.hash) ? location.pathname + location.search : location.href);
@@ -465,14 +471,17 @@ cv.addEventListener('pointermove', e => {
     const free = !!panoAt();   // inside a 360° photo: look all the way round
     if (drag.moved > 5) yaSabe();
     yawT = free ? drag.yaw - dx * .004 : THREE.MathUtils.clamp(drag.yaw - dx * .004, -1.1, 1.1); pitchT = THREE.MathUtils.clamp(drag.pitch - dy * .003, free ? -1.1 : -.45, free ? 1.1 : .45); if (drag.moved > 4) cv.classList.add('drag'); return; }
-  cv.classList.toggle('hot', hitZone(e) >= 0 || (cur === 2 && !fly && PIEZAS.some(o => o.pick(e, cam))));
+  cv.classList.toggle('hot', !fly && (hitZone(e) >= 0 || (cur === 2 && PIEZAS.some(o => o.pick(e, cam)))));   // en vuelo el clic no hace nada: sin mano
 });
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; cv.classList.remove('drag'); if (was && was.moved < 5) {
-  if (cur === 2 && !fly) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
+  if (fly) return;   // en vuelo no se elige nada: el rayo salía de la cámara a medio camino y caía en otra zona (tocar la mesa de webs llevaba a software)
+  if (cur === 2) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
     if (hit) { if (hit.focused && hit.click) hit.click(e, cam); else mesa(hit); return; } if (mesaFoco()) { mesa(null); return; } }       // click on the dark around it: back to the table
   if ((cur === 1 || cur === 3) && !fly) { const m = PUESTOS_DE[cur], i = m.pick(e, cam); if (i >= 0) { if (m.abierto !== i) abrirPuesto(i); else m.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post (zone 01 or 03): go up close · its screen, up close: use it · elsewhere: back
   const z = hitZone(e); if (z >= 0) go(z); } });
-function hitZone(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3(); for (const h of HIT) if (ray.ray.intersectBox(h.box, p)) return h.z; return -1; }
+// la caja más cercana, no la primera de la lista: una zona al fondo no gana a la que tienes delante
+function hitZone(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3();
+  let z = -1, dMin = Infinity; for (const h of HIT) if (ray.ray.intersectBox(h.box, p)) { const d = p.distanceToSquared(ray.ray.origin); if (d < dMin) { dMin = d; z = h.z; } } return z; }
 let wheelLock = 0;
 // one zone per scroll gesture: ignore the wheel while flying and until the gesture's inertia has died down
 let wheelQuietUntil = 0;
@@ -555,7 +564,7 @@ renderer.setAnimationLoop(() => {
     fly.t = Math.min(1, fly.t + dt / fly.dur); const k = ease(fly.t), u = 1 - k;
     camPos.set(0, 0, 0).addScaledVector(fly.a, u * u).addScaledVector(fly.mid, 2 * u * k).addScaledVector(fly.b, k * k);
     camLook.lerpVectors(fly.la, fly.lb, ease(Math.min(1, fly.t * 1.15)));
-    if (fly.t >= 1) { fly = null; showZone(); releasePanos(); }
+    if (fly.t >= 1) { fly = null; showZone(); releasePanos(); if (puestoPendiente >= 0) { const i = puestoPendiente; puestoPendiente = -1; abrirPuesto(i); } }
   }
   if (!drag && !panoAt()) { yawT *= .985; pitchT *= .985; }       // the view slowly settles back (not inside a 360° photo)
   yaw += (yawT - yaw) * (1 - Math.exp(-dt * 8)); pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 8));
