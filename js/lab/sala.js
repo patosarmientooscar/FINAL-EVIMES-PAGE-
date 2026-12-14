@@ -36,7 +36,7 @@ import { createOndas } from './ondas3d.js';
 import { createEdificio } from './edificio3d.js';
 import { createCoche } from './coche3d.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createSoftware } from './software-puestos.js';
+import { createSoftware, AJUSTE_03 } from './software-puestos.js';
 import { createWebs } from './webs-puestos.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
@@ -290,9 +290,10 @@ for (const x of [fx, 6.2, XR]) { box(.035, H, .035, x, y0, 0, M.frame, false); b
 box(.035, .035, y1 - y0, fx, (y0 + y1) / 2, H - .035, M.frame, false); box(.035, .035, y1 - y0, fx, (y0 + y1) / 2, 0, M.frame, false);
 box(.035, .035, .8, fx + .4, d1, 2.3, M.frame, false);
 rbox(.8, .04, 4.2, .01, 7.4, 9.4, .72, M.white); for (const y of [7.6, 8.8, 10.0, 11.2]) box(.7, .72, .04, 7.4, y, 0, M.white);
-for (const y of [7.9, 8.6, 10.2, 10.9]) { monitor(7.62, y, -Math.PI / 2, .74, M.code, .6); keyboard(7.2, y, -Math.PI / 2, .74); }
+for (const y of [7.9, 8.6, 10.2, 10.9]) { const a = AJUSTE_03[y];   // placed where the photo has them (see software-puestos.js)
+  monitor(7.62, y + a[0], -Math.PI / 2, .74 + a[1], M.code, .6).scale.set(a[2], a[3], 1); keyboard(7.2, y, -Math.PI / 2, .74); }
 // laptop, open, screen facing the chair
-{ const g = group(7.25, 9.4, -Math.PI / 2, .74);
+{ const g = group(7.25, 9.4 + AJUSTE_03.lap[0], -Math.PI / 2, .74 + AJUSTE_03.lap[1]);
   part(g, new RoundedBoxGeometry(.32, .012, .22, 2, .005), M.steel, 0, .006, 0);
   const lid = new THREE.Group(); lid.position.set(0, .012, -.11); lid.rotation.x = -.28; g.add(lid);
   part(lid, new RoundedBoxGeometry(.32, .21, .008, 2, .004), M.steel, 0, .105, 0);

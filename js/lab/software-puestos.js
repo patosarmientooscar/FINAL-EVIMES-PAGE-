@@ -17,6 +17,10 @@
      en el terminal), El resultado (la fila nueva), Datos (la franja suma uno) y Seguridad (la línea del registro).
    · prueba: una línea opcional por puesto con un proyecto o una cifra REAL ("En producción: …"). Vacía = no se dibuja.
    Datos de ejemplo (reservas de un restaurante inventado); nada de clientes ni cifras reales.        */
+// Where the 360° photo of the zone 03 stop has each screen: [Δ plan y (− = to the right), Δ height, width ×, height ×], measured
+// against the photo at 1440 × 900 (screens edge to edge). The 3D monitors (sala.js) use the same table, so up close the screen
+// still sits in its bezel. Without it every monitor looked doubled: the photo's own peeking out 15–27 px to the right and above.
+export const AJUSTE_03 = { 10.9: [-.052, .034, .94, 1], 10.2: [-.047, .030, 1, 1.01], 8.6: [-.058, .021, 1.11, 1.02], 7.9: [-.079, .014, 1.16, 1.035], lap: [-.034, .023, 1, 1] };
 export function createSoftware({ THREE, renderer, P, RoomEnvironment }) {
   const scene = new THREE.Scene();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -459,13 +463,13 @@ ORDER  BY 1;`;
   PUESTOS.forEach(s => {
     let g, w, h, cx = 0, cy, cz;
     if (s.lap) {      // laptop, open, screen facing the chair (same transform as sala's)
-      const lap = new THREE.Group(); lap.position.copy(P(7.25, 9.4, .74)); lap.rotation.y = -Math.PI / 2; scene.add(lap);
+      const a = AJUSTE_03.lap, lap = new THREE.Group(); lap.position.copy(P(7.25, 9.4 + a[0], .74 + a[1])); lap.rotation.y = -Math.PI / 2; scene.add(lap);
       g = new THREE.Group(); g.position.set(0, .012, -.11); g.rotation.x = -.28; lap.add(g); w = .29; h = .18; cy = .105; cz = .0062;
     } else {          // same transform as sala's monitor(7.62, y, -PI/2, .74, …, .6)
-      g = new THREE.Group(); g.position.copy(P(7.62, s.y, .74)); g.rotation.y = -Math.PI / 2; scene.add(g);
+      const a = AJUSTE_03[s.y]; g = new THREE.Group(); g.position.copy(P(7.62, s.y + a[0], .74 + a[1])); g.scale.set(a[2], a[3], 1); g.rotation.y = -Math.PI / 2; scene.add(g);
       const hh = .6 * .58; w = .58; h = hh - .03; cy = .17 + hh / 2; cz = .0115;
     }
-    s.w = w; s.scr = pantalla(s, 1400, Math.round(1400 * h / w));
+    s.w = w * (s.lap ? 1 : AJUSTE_03[s.y][2]); s.scr = pantalla(s, 1400, Math.round(1400 * h / w));   // s.w: real width, for the close-up distance
     s.mat = new THREE.MeshBasicMaterial({ map: s.scr.tex, toneMapped: false, color: 0xd8d8d8 });
     s.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), s.mat); s.mesh.position.set(cx, cy, cz); g.add(s.mesh);
     s.glow = new THREE.Mesh(new THREE.PlaneGeometry(w + .14 * w / .58, h + .14 * w / .58), new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, map: glowTex }));
