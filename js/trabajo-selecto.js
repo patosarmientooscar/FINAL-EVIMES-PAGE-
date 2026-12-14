@@ -18,6 +18,9 @@
      assets/img/trabajo-portatil.jpg (se rehace con ?ts=captura →
      window.__tsCaptura()).
    · Los datos de PageSpeed salen de js/data/pagespeed.js (reales).
+   · Varias escenas: cada [data-ts-escena] lleva su captura en data-ts-hero
+     (por defecto, el hero de Disco) y el color de la luz de su pantalla en
+     data-ts-tinte. Con ?ts=captura, window.__tsCaptura(i) da la de la i-ésima.
    ========================================================================== */
 const EV = window.EV || {};
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
@@ -26,11 +29,12 @@ const HERO = 'assets/img/disco-hero.jpg';
 const GRADO = Math.PI / 180;
 const G = (window.EV && window.EV.gpu) || { cede: () => new Promise(r => setTimeout(r, 0)), turno: fn => Promise.resolve().then(fn), pmrem: null };
 
-const raiz = document.querySelector('[data-ts-escena]');
 const captura = new URLSearchParams(location.search).get('ts') === 'captura';
+const capturas = [];
+if (captura) window.__tsCaptura = (i = 0) => capturas[i] && capturas[i]();
 
 datosPSI();
-if (raiz) iniciar();
+document.querySelectorAll('[data-ts-escena]').forEach(iniciar);
 
 /* Los 4 datos reales (el HTML ya los lleva; aquí se toman de la misma fuente).
    Los anillos los anima js/para-quien.js, que lee data-v. */
@@ -46,7 +50,7 @@ function datosPSI() {
   });
 }
 
-function iniciar() {
+function iniciar(raiz, n) {
   // Sin sonda de WebGL (un contexto de prueba costaba): si el renderer no se puede crear, se queda la captura fija (con alt).
   if (!captura && EV.mode === 'still') return;
   let creada = false, visible = false, api = null;
@@ -55,21 +59,21 @@ function iniciar() {
     if (api) api.visible(visible);
     if (visible && !creada) {
       creada = true;
-      crear().then(a => { api = a; api.visible(visible); }).catch(err => { console.warn('[trabajo selecto] sin 3D, captura fija', err); });
+      crear(raiz, n).then(a => { api = a; api.visible(visible); }).catch(err => { console.warn('[trabajo selecto] sin 3D, captura fija', err); });
     }
   // a menos de un viewport. Se observa el panel de su público y no la escena: la ventana de #para-quien
   // empieza cerrada (clip-path) y el observador no daría la escena por visible hasta abrirse.
   }, { rootMargin: '100% 0px' }).observe(raiz.closest('[data-aud]') || raiz);
 }
 
-async function crear() {
-  // Red y decodificación fuera del turno: Three.js, RoundedBoxGeometry y el hero de Disco (img.decode, fuera del hilo).
-  const heroImg = new Image(); heroImg.src = HERO;
+async function crear(raiz, n) {
+  // Red y decodificación fuera del turno: Three.js, RoundedBoxGeometry y la captura de su pantalla (img.decode, fuera del hilo).
+  const heroImg = new Image(); heroImg.src = raiz.dataset.tsHero || HERO;
   const [THREE, { RoundedBoxGeometry }] = await Promise.all([import(THREE_URL), import(RB_URL), heroImg.decode()]);
-  return G.turno(() => montar(THREE, RoundedBoxGeometry, heroImg), 0);
+  return G.turno(() => montar(THREE, RoundedBoxGeometry, heroImg, raiz, n), 0);
 }
 
-async function montar(THREE, RoundedBoxGeometry, heroImg) {
+async function montar(THREE, RoundedBoxGeometry, heroImg, raiz, n) {
   const cv = raiz.querySelector('canvas'), img = raiz.querySelector('img');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: captura });
   renderer.debug.checkShaderErrors = false;      // producción: sin esperas síncronas en el primer uso de cada programa
@@ -142,8 +146,8 @@ async function montar(THREE, RoundedBoxGeometry, heroImg) {
   portatil.rotation.y = -0.2;
   raizG.add(portatil);
 
-  // la luz de la pantalla tiñe un poco el teclado (el naranja de Disco), muy suave
-  const brillo = new THREE.PointLight(0xff6a2a, 0.5, 2.6, 2);
+  // la luz de la pantalla tiñe un poco el teclado (el color de su web; por defecto el naranja de Disco), muy suave
+  const brillo = new THREE.PointLight(new THREE.Color(raiz.dataset.tsTinte || '#ff6a2a'), 0.5, 2.6, 2);
   brillo.position.set(0.78, 0.9, 0.15); raizG.add(brillo);
 
   /* ---------- luz de estudio oscura ---------- */
@@ -180,7 +184,7 @@ async function montar(THREE, RoundedBoxGeometry, heroImg) {
   pintar();                                      // primer fotograma (sombras incluidas) y fundido corto sobre la captura (css)
   raiz.classList.add('is-viva');
   if (img) { img.alt = ''; img.setAttribute('aria-hidden', 'true'); }   // la descripción de la escena va en texto (#ts-escena)
-  if (captura) window.__tsCaptura = () => { pintar(); return cv.toDataURL('image/jpeg', 0.9); };
+  if (captura) capturas[n] = () => { pintar(); return cv.toDataURL('image/jpeg', 0.9); };
 
   const quieto = EV.reducedMotion || EV.mode !== 'cine';
   if (!quieto) {

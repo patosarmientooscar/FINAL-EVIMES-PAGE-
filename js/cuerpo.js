@@ -4,8 +4,6 @@
    · Titulares [data-escribe]: las franjas de letras de #lateral
      (EV.recorrido.Bloque), ligadas al scroll.
    · La pila de #trabajo: sticky en CSS; aquí, la card tapada encoge y se apaga.
-   · LOU's: el nombre en franjas que se abren con el ratón (en táctil, con el
-     scroll).
    · #hacemos: la fila activa (ratón, o la que pasa por el centro) y su muestra.
    · #proceso está en js/proceso.js.
    · Posiciones cacheadas y un solo callback en gsap.ticker, que no escribe nada
@@ -90,26 +88,6 @@
     });
   }, { threshold: .9 }).observe(tr.querySelector('.pq-psi'));
 
-  /* ---------- LOU's en franjas ---------- */
-  var cajaL = tr.querySelector('[data-franjas]'), base = cajaL.querySelector('.tr-franjas'), NF = 13, franjas = [];
-  var REPOSO = { 2: 18, 3: -12, 7: -20, 8: 10, 11: 22 };      // quieto, el nombre ya se ve cortado (px)
-  for (i = 0; i < NF; i++) {
-    var f = document.createElement('div');
-    f.className = 'tr-franja';
-    f.style.clipPath = 'inset(' + (i * 100 / NF).toFixed(3) + '% -50% ' + (100 - (i + 1) * 100 / NF - .06).toFixed(3) + '% -50%)';
-    f.appendChild(base.cloneNode(true));
-    cajaL.appendChild(f);
-    franjas.push({ el: f, x: 0, v: 0, u: null });
-  }
-  base.remove();
-  var mL = { on: false, y: .5, x: 0 };
-  cajaL.parentNode.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
-    var r = cajaL.getBoundingClientRect();
-    mL.on = true; mL.y = (e.clientY - r.top) / r.height; mL.x = ((e.clientX - r.left) / r.width - .5) * 2;
-  }, { passive: true });
-  cajaL.parentNode.addEventListener('pointerleave', function () { mL.on = false; });
-
   /* ---------- titulares ---------- */
   var tits = $$('[data-escribe]').map(function (el) { return { el: el, b: null, top: 0 }; });
 
@@ -137,18 +115,6 @@
     if (document.hidden) return;
     var y = scrollY(), vh = M.vh, dt = Math.min(.05, (dms || 16.7) / 1000), k;
     var pos = (y + M.tope - M.pila) / M.paso;          // qué card está arriba del todo (0, 1, 2)
-
-    // LOU's, solo con su card a la vista
-    if (pos > 1 && pos < 3.2) {
-      var d = pos - 2;
-      franjas.forEach(function (s, j) {
-        var c = (j + .5) / NF, cercaR = mL.on ? Math.exp(-Math.pow((c - mL.y) / .13, 2)) : 0;
-        var meta = cercaR * (mL.x >= 0 ? 1 : -1) * (40 + 70 * Math.abs(mL.x)) + ((REPOSO[j] || 0) + Math.sin(j * 1.9) * Math.min(1, Math.abs(d)) * 130) * (ancho.matches ? 1 : .4);
-        s.v += ((meta - s.x) * 130 - s.v * 15) * dt; s.x += s.v * dt;
-        var v = Math.abs(s.x) < .05 && Math.abs(s.v) < .05 ? '0' : s.x.toFixed(1);
-        if (v !== s.u) { s.u = v; s.el.style.transform = 'translate3d(' + v + 'px,0,0)'; }
-      });
-    }
 
     if (y === ultima) return;
     ultima = y;

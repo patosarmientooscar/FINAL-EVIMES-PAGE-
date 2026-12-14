@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
   <link rel="stylesheet" href="css/trabajo-selecto.css?v=fe835c7d">
   <link rel="stylesheet" href="css/para-quien.css?v=bb727c14">
-  <link rel="stylesheet" href="css/cuerpo.css?v=39d0c323">
+  <link rel="stylesheet" href="css/cuerpo.css?v=c79f1013">
   <link rel="stylesheet" href="css/planes-home.css?v=3734cb64">
   <link rel="stylesheet" href="css/contacto.css?v=19b289bf">
 </head>
@@ -168,7 +168,7 @@
             </div>
           </div>
           <!-- El cambio de foco (js/lateral.js): la lista se desenfoca y, en el mismo plano, entra el título de #trabajo. -->
-          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Dos ya hechos y uno a punto de salir. Pocos, y cada uno desde cero.</p></div>
+          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Tres proyectos publicados. Pocos, y cada uno desde cero.</p></div>
           <div class="lat-ui" aria-hidden="true"><span class="lat-bar"><i></i></span><span class="lat-count"><b>00</b> / 100</span></div>
         </div>
       </div>
@@ -176,8 +176,8 @@
 
     <!-- ===== Trabajo selecto (desde backup-pre-trabajo) =====
          El título entra en foco al final de #lateral; los proyectos suben por encima y se apilan: cada uno se queda
-         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Dos hechos y uno listo para lanzar. Para añadir otro, copia un <li>.
-         Estilos: css/cuerpo.css · JS: js/cuerpo.js (y js/trabajo-selecto.js, el portátil de Disco) -->
+         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Para añadir otro, copia un <li>.
+         Estilos: css/cuerpo.css · JS: js/cuerpo.js (y js/trabajo-selecto.js, los portátiles de Disco y LouArte) -->
     <section class="tr" id="trabajo" aria-labelledby="h-trabajo" data-nav="light">
       <h2 class="cu-h tr-h" id="h-trabajo">Trabajo selecto</h2>
 
@@ -232,11 +232,15 @@
 
         <li class="tr-card tr-card--lou">
           <div class="tr-txt">
-            <p class="tr-estado"><i></i>Lista para lanzar</p>
-            <h3 class="sr-only">LOU’s Visuales</h3>
-            <p class="tr-que">Una web en la que la imagen manda y la interfaz se aparta. Falta muy poco para poder enseñarla entera.</p>
+            <p class="tr-estado"><i></i>Publicada<span>Para un fotógrafo deportivo</span></p>
+            <h3 class="tr-nombre">LouArte</h3>
+            <p class="tr-que">La web de Lourenço Duarte, fotógrafo deportivo en New Haven (Connecticut). Sus fotos a pantalla completa, una tras otra, y el titular en oro por encima: la imagen manda y la interfaz se aparta.</p>
+            <a class="tr-ver" href="https://patosarmientooscar.github.io/LouArte/" target="_blank" rel="noopener">Ver la web<span class="sr-only"> de LouArte (se abre en otra pestaña)</span></a>
           </div>
-          <div class="tr-img" data-franjas aria-hidden="true"><p class="tr-franjas"><b>LOU’S</b>VISUALES</p></div>
+          <div class="tr-img"><div class="ts-card__escena" data-ts-escena data-ts-hero="assets/img/lou-hero.jpg" data-ts-tinte="#e0a526">
+                <img class="ts-card__fija" src="assets/img/trabajo-portatil-lou.jpg" alt="Un portátil negro abierto sobre un bloque de hormigón oscuro, con la portada de la web de LouArte en la pantalla: un quarterback lanzando el balón y el titular Built for the moment en oro." width="1450" height="998" loading="lazy" decoding="async">
+                <canvas aria-hidden="true"></canvas>
+              </div></div>
         </li>
 
       </ol>
@@ -252,10 +256,8 @@
         <li class="ha-fila is-activa">
           <div class="ha-txt"><h3>Diseño web</h3><div><p>Cada página se dibuja desde cero para tu marca. Nada de plantillas.</p><p class="ha-det">Landings, webs de empresa, portfolios y tiendas online</p></div></div>
           <div class="ha-ver ha-ver--marcas" aria-hidden="true">
-            <div class="mk mk--pan"><b>Miga</b><p>Pan de verdad, desde las seis.</p><em>Ver el obrador</em><i></i></div>
-            <div class="mk mk--casa"><b>Alero</b><p>Casas que miran al norte</p><em>Proyectos</em><i></i></div>
-            <div class="mk mk--mar"><b>Club Bajamar</b><p>Nadar antes de que amanezca.</p><em>Hazte socio</em><i></i></div>
-            <span class="mk-nota">Marcas de ejemplo</span>
+            <div class="mk mk--disco"><b>discoproduccion.com</b><p>Disco Producción</p><img src="assets/img/disco-hero.jpg" alt="" width="1024" height="640" loading="lazy" decoding="async"></div>
+            <div class="mk mk--lou"><b>LouArte · New Haven</b><p>LouArte</p><img src="assets/img/lou-hero.jpg" alt="" width="1024" height="640" loading="lazy" decoding="async"></div>
           </div>
         </li>
         <li class="ha-fila">
@@ -264,7 +266,7 @@
         </li>
         <li class="ha-fila">
           <div class="ha-txt"><h3>Animación 3D</h3><div><p>Objetos que giran, reaccionan al ratón y cuentan algo mientras bajas.</p><p class="ha-det">Three.js, WebGL, Blender y animación con scroll</p></div></div>
-          <div class="ha-ver ha-ver--tres" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/lab/ondas.webp"><source src="assets/lab/ondas.webm" type="video/webm"><source src="assets/lab/ondas.mp4" type="video/mp4"></video></div>
+          <div class="ha-ver ha-ver--tres" data-destello aria-hidden="true"><span class="ds-suelo"></span><img src="assets/img/destello-disco.webp" alt="" width="904" height="1396" loading="lazy" decoding="async"><canvas></canvas><p class="ha-pie">El destello de discoproduccion.com, en vivo. Tócalo.</p></div>
         </li>
         <li class="ha-fila">
           <div class="ha-txt"><h3>UX/UI</h3><div><p>Primero, que se entienda sin pensar. Después, que dé gusto usarlo.</p><p class="ha-det">Estructura, prototipos e interfaces de web y app</p></div></div>
@@ -539,12 +541,13 @@
   <script defer src="js/recorrido.js?v=bf8069c0"></script>
   <script defer src="js/lateral.js?v=db6995b9"></script>
   <!-- #trabajo, #hacemos, #proceso y #preguntas: la pila de proyectos, los servicios y las cuatro semanas. -->
-  <script defer src="js/cuerpo.js?v=4c68894f"></script>
+  <script defer src="js/cuerpo.js?v=6b7e161b"></script>
   <script defer src="js/proceso.js?v=8bfb0f08"></script>
   <!-- #planes en negro: el titular, la entrada de las columnas y el mensaje del formulario. -->
   <script defer src="js/planes-home.js?v=dea61072"></script>
   <!-- El caso de Disco en #trabajo: el portátil 3D (Three.js 0.160.0, el mismo import map), al entrar en pantalla. -->
-  <script type="module" src="js/trabajo-selecto.js?v=74de9008"></script>
+  <script type="module" src="js/trabajo-selecto.js?v=a9747c02"></script>
+  <script type="module" src="js/destello-disco.js?v=fb7f13e3"></script>
   <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
   <script defer src="js/ui/panel.js?v=f54d0923"></script>
 </body>

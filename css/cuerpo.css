@@ -72,12 +72,12 @@
 .tr-card::after { content: ""; position: absolute; inset: 0; background: var(--gris); opacity: var(--tapa, 0); pointer-events: none; }
 .tr-card--disco { --fondo: #202126; --panel: #141518; --tx: #ecebe7; --tx2: rgb(236 235 231 / .74); }
 .tr-card--reservas { --fondo: #fff; --panel: #e3e0d8; --tx: #121317; --tx2: rgb(18 19 23 / .68); }
-.tr-card--lou { --fondo: #ff7a22; --panel: #121317; --tx: #121317; --tx2: rgb(18 19 23 / .86); }
+.tr-card--lou { --fondo: #ff7a22; --panel: #141518; --tx: #121317; --tx2: rgb(18 19 23 / .86); }
 .tr-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(14px, 1.7vw, 28px) clamp(16px, 2.2vw, 36px) clamp(14px, 1.7vw, 28px) clamp(14px, 1.9vw, 30px); }
 .tr-estado { align-self: stretch; display: flex; align-items: center; gap: 10px; font: 500 15px / 1.2 var(--font-text); }
 .tr-estado span { margin-left: auto; color: var(--tx2); font-weight: 400; }
 .tr-estado i { width: 9px; height: 9px; border-radius: 50%; background: #3ccf6e; }
-.tr-card--lou .tr-estado i { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.tr-card--lou .tr-estado i { background: #121317; }
 .tr-nombre { margin-top: auto !important; font-size: clamp(34px, 3.7vw, 66px); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
 .tr-que { max-width: 36ch; margin-top: 16px !important; font: 400 clamp(16px, 1.1vw, 18px) / 1.5 var(--font-text); color: var(--tx2); }
 .tr .pq-psi { --pq-or: var(--or); align-self: stretch; margin-top: 24px !important; gap: 8px; }
@@ -91,14 +91,9 @@
 .tr .tr-ver:focus-visible { outline-color: var(--tx); }   /* el texto es del color de la card: con currentColor el foco no se veía */
 /* la imagen, en su propio panel redondeado dentro de la card */
 .tr-img { position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; border-radius: calc(var(--R) - var(--hueco)); background: var(--panel); isolation: isolate; }
-.tr-card--disco .ts-card__escena { position: absolute; inset: 0; aspect-ratio: auto; }
+:is(.tr-card--disco, .tr-card--lou) .ts-card__escena { position: absolute; inset: 0; aspect-ratio: auto; }
 .tr-card--reservas .pq-phone { --w: clamp(250px, 25vw, 350px); align-self: start; margin-top: 46px; transform: rotate(-5deg); }
 
-/* LOU's: el nombre cortado en franjas (las mismas de las letras de la web), que se abren con el ratón */
-.tr-franjas { display: grid; justify-items: center; gap: .05em; font-size: min(10.6vw, 172px); font-weight: 800; line-height: .8; letter-spacing: -.06em; color: var(--or); white-space: nowrap; }
-.tr-franjas b { font-size: 1.66em; font-weight: inherit; }
-.tr-franja { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
-.tr-card--lou .tr-que { margin-top: auto !important; }
 
 
 /* ---------- #hacemos ---------- */
@@ -112,33 +107,20 @@
 .ha-txt .ha-det { margin-top: 8px; font-size: 14px; opacity: .72; }
 .ha-ver { position: relative; overflow: hidden; border-radius: var(--R); background: #1b1c21; }
 .ha-ver video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* diseño web: tres marcas inventadas, tres webs que no se parecen; se relevan con un círculo que se abre */
-.mk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2.1vw, 36px); box-sizing: border-box; overflow: hidden; container-type: inline-size; }
-.mk b { position: relative; z-index: 1; font-size: 17px; }
-.mk p { position: relative; z-index: 1; margin-top: 26px; font-size: clamp(36px, 14cqi, 74px); line-height: .98; text-wrap: balance; }
-.mk em { position: relative; z-index: 1; margin-top: 24px; padding: 12px 20px; border-radius: 99px; font: 600 15px / 1 var(--font-text); }
-.mk--pan { background: #f6cf6b; color: #54200f; }
-.mk--pan :is(b, p) { font-family: "Fraunces", serif; font-weight: 560; letter-spacing: -.03em; }
-.mk--pan em { background: #54200f; color: #f6cf6b; }
-.mk--pan i { position: absolute; left: 8%; bottom: -24%; width: 112%; aspect-ratio: 1.35; border-radius: 50% 50% 46% 46%; transform: rotate(-9deg); background: repeating-linear-gradient(64deg, transparent 0 15%, #fbe3ae 15.3% 17.6%, transparent 18% 22%), radial-gradient(80% 90% at 42% 18%, #d98a3d, #a9501d 62%, #74300f); }
-.mk--casa { background: #dde3e6; color: #16202a; }
-.mk--casa :is(b, p) { font-weight: 800; letter-spacing: -.05em; }
-.mk--casa em { background: #fff; }
-.mk--casa i { position: absolute; right: 0; bottom: 0; width: 100%; height: 46%; background: linear-gradient(#8fa39a, #8fa39a) 0 100% / 100% 24% no-repeat, linear-gradient(#f2b25c, #f2b25c) 72% 62% / 13% 26% no-repeat, linear-gradient(#24323d, #24323d) 40% 62% / 22% 26% no-repeat, linear-gradient(#fff, #fff) 100% 60% / 82% 46% no-repeat, linear-gradient(#b85c3c, #b85c3c) 100% 25% / 92% 9% no-repeat; }
-.mk--mar { background: #1d4ed8; color: #eef4ff; }
-.mk--mar :is(b, p) { font-family: "Libre Baskerville", serif; font-weight: 400; letter-spacing: -.04em; }
-.mk--mar p { font-size: clamp(32px, 12cqi, 62px); line-height: 1.06; }
-.mk--mar em { background: #ffd9c7; color: #15348f; }
-.mk--mar i { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; background: radial-gradient(circle at 50% 46%, #ff9d7a 0 23cqi, transparent 23.2cqi); }
-.mk--mar i::after { content: ""; position: absolute; inset: 46% 0 0; background: repeating-linear-gradient(#15348f 0 14px, #1d4ed8 14px 22px); }
-.mk-nota { position: absolute; right: 20px; top: 22px; z-index: 5; padding: 7px 12px; border-radius: 99px; background: rgb(18 19 23 / .82); color: #fff; font: 400 12px / 1 var(--font-text); }
+/* diseño web: dos webs nuestras, publicadas (Disco Producción y LouArte), que no se parecen en nada; se relevan con un círculo que se abre.
+   Arriba el dominio y el nombre; abajo, su portada real saliéndose por la derecha. */
+.mk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2.1vw, 36px); box-sizing: border-box; overflow: hidden; container-type: inline-size; isolation: isolate; }
+.mk b { position: relative; z-index: 1; font: 500 14px / 1.2 var(--font-text); letter-spacing: .01em; opacity: .74; }
+.mk p { position: relative; z-index: 1; margin-top: 18px; font-size: clamp(36px, 15cqi, 80px); font-weight: 800; line-height: .94; letter-spacing: -.05em; text-wrap: balance; }
+.mk img { position: absolute; left: clamp(20px, 2.1vw, 36px); bottom: 9%; width: 150%; max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 50%; border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 40px 80px -30px rgb(0 0 0 / .8); transform: rotate(-4deg); transform-origin: 0 100%; transition: transform 1.2s var(--suave); }
+.cu-viva .is-corre .mk img { transform: rotate(-2deg) translate3d(-2%, 0, 0); }
+.mk--disco { background: #202126; color: #ecebe7; }
+.mk--disco p { color: #ff7a22; }
+.mk--lou { background: #0d0d0f; color: #f4efe4; }
+.mk--lou p { color: #e3a92a; font-stretch: 80%; text-transform: uppercase; letter-spacing: -.02em; }
 .mk + .mk { clip-path: circle(0 at 50% 62%); }
-.cu-viva .is-corre .mk--casa { animation: mk-casa 9s cubic-bezier(.65, 0, .35, 1) infinite; }
-.cu-viva .is-corre .mk--mar { animation: mk-mar 9s cubic-bezier(.65, 0, .35, 1) infinite; }
-.cu-viva .is-corre .mk--pan { animation: mk-pan 9s cubic-bezier(.65, 0, .35, 1) infinite; }
-@keyframes mk-casa { 0%, 24% { clip-path: circle(0 at 50% 62%); } 35%, 78% { clip-path: circle(120% at 50% 62%); } 79%, 100% { clip-path: circle(0 at 50% 62%); } }
-@keyframes mk-mar { 0%, 57% { clip-path: circle(0 at 50% 62%); z-index: 3; } 68%, 90% { clip-path: circle(120% at 50% 62%); z-index: 3; } 100% { clip-path: circle(120% at 50% 62%); z-index: 3; } }
-@keyframes mk-pan { 0%, 70% { clip-path: none; z-index: 0; } 70.1%, 89% { clip-path: circle(0 at 50% 62%); z-index: 4; } 100% { clip-path: circle(120% at 50% 62%); z-index: 4; } }
+.cu-viva .is-corre .mk--lou { animation: mk-relevo 9s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes mk-relevo { 0%, 38% { clip-path: circle(0 at 50% 62%); } 50%, 88% { clip-path: circle(120% at 50% 62%); } 100% { clip-path: circle(0 at 50% 62%); } }
 .ha-ver--codigo { display: flex; flex-direction: column; justify-content: center; padding: clamp(20px, 2.4vw, 40px); box-sizing: border-box; color: #ecebe7; }
 .ha-ver--codigo pre { overflow: hidden; font: 500 clamp(13px, 1.18vw, 20px) / 1.75 ui-monospace, "Cascadia Code", Consolas, monospace; }
 .ha-ver--codigo pre span { display: block; white-space: pre; }
@@ -146,6 +128,14 @@
 .ha-ver--codigo i { font-style: normal; color: #8fe0ab; }
 .ha-ver--codigo p, .ha-pie { font: 400 13px / 1.4 var(--font-text); opacity: .72; }
 .ha-ver--codigo p { position: absolute; left: clamp(20px, 2.4vw, 40px); bottom: 24px; }
+/* animación 3D: el destello de Disco, vivo (js/destello-disco.js); debajo, su luz en el suelo */
+.ha-ver--tres { background: #16171b; cursor: pointer; }
+.ha-ver--tres :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: opacity .5s var(--suave); }
+.ha-ver--tres canvas { opacity: 0; }
+.ha-ver--tres.is-viva canvas { opacity: 1; }
+.ha-ver--tres.is-viva img { opacity: 0; }
+.ds-suelo { position: absolute; left: 50%; bottom: 11%; width: 62%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 92 34 / .62), rgb(255 92 34 / .2) 52%, transparent); transform: translateX(-50%); }
+.ha-ver--tres .ha-pie { color: #ecebe7; }
 .ha-ver--ux { display: grid; place-items: center; background: #cfccc4; }
 .ha-ver--ux .pq-phone { --w: min(17vw, 270px, 30vh); transform: none; }
 .ha-capas { position: relative; width: 100%; height: 100%; }
@@ -169,9 +159,9 @@
   /* una sola pastilla que se desliza de una fila a otra */
   .ha-pastilla { position: absolute; top: 0; left: 0; display: block; width: calc(66% - clamp(24px, 3vw, 56px)); border-radius: var(--R); background: var(--claro); transition: transform .7s cubic-bezier(.3, 1.25, .4, 1), height .4s var(--suave); }
   .ha-fila.is-activa .ha-txt > * { transform: translate3d(clamp(16px, 1.8vw, 32px), 0, 0); }
-  /* la muestra entra en foco sobre la anterior, como el título de #trabajo */
-  .ha-ver { position: absolute; top: 0; bottom: 0; right: 0; width: 34%; z-index: 0; opacity: 0; filter: blur(16px); transform: scale(1.03); transition: opacity .45s var(--suave), filter .55s var(--suave), transform .7s var(--suave); }
-  .ha-fila.is-activa .ha-ver { z-index: 2; opacity: 1; filter: none; transform: none; }
+  /* la muestra se funde sobre la anterior */
+  .ha-ver { position: absolute; top: 0; bottom: 0; right: 0; width: 34%; z-index: 0; opacity: 0; transform: scale(1.04); transition: opacity .4s var(--suave), transform .7s var(--suave); }
+  .ha-fila.is-activa .ha-ver { z-index: 2; opacity: 1; transform: none; }
 }
 /* lo que pasa dentro de cada muestra al activarse (.is-corre) */
 .cu-viva .ha-ver--codigo pre span { clip-path: inset(0 100% 0 0); }
@@ -280,19 +270,18 @@
   .tr .pq-psi { margin-top: 14px !important; }
   .tr-ver { margin-top: 14px; }
   .tr-card--reservas .pq-phone { --w: min(58vw, 230px); margin-top: 26px; }
-  .tr-card--lou .tr-que { margin-top: 14px !important; }
-  .tr-franjas { font-size: 15.6vw; }
 
   .ha-lista { padding-right: 0 !important; }
   .ha-txt { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; padding-block: 20px 18px; }
   .ha-txt h3 { font-size: 12vw; }
   .ha-ver { aspect-ratio: 4 / 3.6; margin-bottom: 44px; }
-  .ha-ver--tres { aspect-ratio: 16 / 10; }
-  .ha-ver--marcas { aspect-ratio: 4 / 4.8; }
+  .ha-ver--tres { aspect-ratio: 4 / 4.4; }
+  .ha-ver--marcas { aspect-ratio: 4 / 4.4; }
+  .mk img { width: 112%; bottom: 8%; }
   .ha-ver--ux .pq-phone { --w: 200px; align-self: start; margin-top: 24px; }
   .ha-ver--codigo pre { font-size: 14px; }
   .ha-ver--soft { aspect-ratio: auto; padding-block: 24px 20px; }
-  .ha-pie { position: static; margin-top: 6px !important; }
+  .ha-ver--soft .ha-pie { position: static; margin-top: 6px !important; }
 
   .pr-cab { grid-template-columns: minmax(0, 1fr); }
   .pr-viva .pr-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 20px; padding-block: 78px 14px; }
