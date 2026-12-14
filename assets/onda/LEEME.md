@@ -16,3 +16,7 @@ captura sobre #0b0c0f con las líneas, opaca.
 Si cambian la forma, la posición o el material de las bandas (js/fondo/onda.js)
 hay que volver a sacarlos. (Los rayos ya no existen: v-pre-negro.)
 - `grano.png` — tesela de ruido 200×200 (ffmpeg, geq random) para el grano de película.
+- `ondas-hero-escritorio.webp` (1554×720) y `ondas-hero-movil.webp` (780×484) — el primer fotograma de las dos ondas del hero
+  (js/ondas.js, helice-cara en su arranque), con alfa, recortado a la caja de .portada__poster a 1440×900 y 390×844 (x2).
+  Se sacan congelando gsap.ticker en el evento ondas:listo, ocultando todo menos #ondas y haciendo captura sin fondo;
+  luego ffmpeg -c:v libwebp -pix_fmt yuva420p -quality 82. Si cambian las ondas o la composición del hero, se rehacen.

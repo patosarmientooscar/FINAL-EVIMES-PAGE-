@@ -105,13 +105,13 @@
 .portada {
   --hg: clamp(16px, 4vw, 56px);                 /* el margen de la cabecera */
   --h-ink: #ecebe7;
-  --h-muted: rgb(236 235 231 / .56);
-  --h-soft: rgb(236 235 231 / .5);              /* prototipo .36 → .5: AA en 12 px (4,6:1) */
+  --h-muted: rgb(236 235 231 / .74);            /* desde backup-hero-cromo: .56 → .74, el texto se lee sin esfuerzo */
+  --h-soft: rgb(236 235 231 / .62);             /* prototipo .36 → .5 → .62 (6,4:1) */
   /* Composición (desde backup-pre-hero-ondas-grandes; medida a 1440 × 900): H1 al 31 %, ondas de 51 % a 91 %.
      --h1-alto = el alto de la caja del H1 (etiqueta 12 × 1,4 + su margen + dos líneas de .84 em). En pantallas
      bajas (1366 × 768) el 31 % metería la etiqueta bajo el logo: nunca sube de 78 px. Y las ondas empiezan
      siempre 20 px por debajo de la frase (data-ondas-caber las encoge a su caja). */
-  --h1-alto: calc(16.8px + clamp(18px, 2.2vw, 34px) + 1.68 * clamp(60px, 12.8vw, 214px));
+  --h1-alto: calc(18.2px + clamp(18px, 2.2vw, 34px) + 1.68 * clamp(60px, 12.8vw, 214px));
   --h1-top: max(31%, calc(78px + .56 * var(--h1-alto)));
   --esc-top: max(51%, calc(var(--h1-top) + .44 * var(--h1-alto) + 20px));
   position: relative;                           /* sin z-index: no atrapa al H1 bajo el canvas */
@@ -173,7 +173,7 @@
   margin-bottom: clamp(18px, 2.2vw, 34px);
   font-family: var(--font-text);
   font-variation-settings: normal;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: .14em;
@@ -192,6 +192,11 @@
    cuando llega la Fraunces cursiva (CLS). */
 .portada__h1 .punto { display: inline-block; width: .139em; font-style: italic; font-weight: 420; color: rgb(236 235 231 / .42); }
 .portada__escena { position: absolute; left: 20%; right: 26%; top: var(--esc-top); bottom: 9%; pointer-events: none; }
+/* El primer fotograma de las ondas, en la misma caja (desde backup-hero-cromo): está desde el principio (sin hueco negro
+   mientras carga Three.js) y se funde a la vez que entra el canvas en vivo (#ondas.is-viva, .8 s). Si no llegan, se queda. */
+.portada__poster { position: absolute; z-index: 3; left: 20%; right: 26%; top: var(--esc-top); bottom: 9%; pointer-events: none; transition: opacity .8s cubic-bezier(.2, .75, .15, 1); }
+.portada__poster img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+body:has(#ondas.is-viva) .portada__poster { opacity: 0; }
 .portada__pie {
   position: absolute;
   z-index: 6;
@@ -203,7 +208,15 @@
   align-items: end;
   gap: 32px;
 }
+.portada__texto { display: grid; gap: 6px; }
 .portada__lede { max-width: 30ch; margin: 0; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.5; color: var(--h-muted); }
+/* La oferta y el trabajo, a mano (desde backup-hero-cromo): el precio en naranja (7:1 sobre el negro) y 44 px de alto para el dedo */
+.portada__oferta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; margin: 0; font: 500 15px / 1.2 var(--font-text); }
+.portada__oferta span { color: rgb(236 235 231 / .3); }
+.portada__oferta a { display: inline-block; padding: 13px 0; color: var(--h-ink); text-decoration: underline 1px rgb(236 235 231 / .32); text-underline-offset: 6px; transition: text-decoration-color .3s; }
+.portada__oferta a:first-child { color: #ff7a22; text-decoration-color: rgb(255 122 34 / .4); }
+@media (hover: hover) { .portada__oferta a:hover { text-decoration-color: currentColor; } }
+.portada__oferta a:focus-visible { outline: 2px solid #ff7a22; outline-offset: 2px; }
 .portada__lado { display: flex; align-items: end; }
 /* El CTA (desde backup-pre-ajustes-ondas; sustituye a la prueba de Disco y a "Hablemos"): como los cierres de
    #para-quien (.pq-cta), en blanco y más pequeño. Subrayado de .05em de izquierda a derecha y la flecha avanza. */
@@ -233,14 +246,15 @@
 @media (prefers-reduced-motion: reduce) { .portada__cta::after, .portada__cta-f { transition: none; } }
 /* Entrada (como el prototipo): datos, texto y prueba suben y aparecen. El H1, no: es el LCP. */
 .is-cine .portada__entra { opacity: 0; transform: translateY(14px); animation: portada-entra 1.1s cubic-bezier(.2, .75, .15, 1) forwards; }
-.is-cine .portada__lede.portada__entra { animation-delay: .5s; }
+.is-cine .portada__texto.portada__entra { animation-delay: .5s; }
 .is-cine .portada__lado.portada__entra { animation-delay: .6s; }
 @keyframes portada-entra { to { opacity: 1; transform: none; } }
 @media (max-width: 860px) {
-  .portada { --h1-alto: calc(16.8px + clamp(18px, 2.2vw, 34px) + 1.76 * clamp(54px, 17vw, 120px)); --h1-top: max(27%, calc(78px + .56 * var(--h1-alto))); --esc-top: max(38%, calc(var(--h1-top) + .44 * var(--h1-alto) + 20px)); }
-  .portada__h1 { font-size: clamp(54px, 17vw, 120px); line-height: .88; }
-  .portada__escena { left: -12%; right: -12%; bottom: 30%; }   /* de 38 % a 70 % */
-  .portada__pie { flex-direction: column; align-items: flex-start; bottom: 60px; gap: 22px; }
+  .portada { --h1-alto: calc(18.2px + clamp(18px, 2.2vw, 34px) + 1.76 * clamp(54px, 19.5vw, 120px)); --h1-top: max(27%, calc(78px + .56 * var(--h1-alto))); --esc-top: max(38%, calc(var(--h1-top) + .44 * var(--h1-alto) + 20px)); }
+  .portada__h1 { font-size: clamp(54px, 19.5vw, 120px); line-height: .88; }
+  .portada__escena { left: -12%; right: -12%; bottom: 33%; }   /* de 38 % a 67 % */
+  .portada__poster { left: 0; right: 0; bottom: 33%; }          /* el ancho de la pantalla: la caja de las ondas, centrada */
+  .portada__pie { flex-direction: column; align-items: flex-start; bottom: 40px; gap: 10px; }
   .portada__lado { width: 100%; }
 }
 

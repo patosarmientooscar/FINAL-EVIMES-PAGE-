@@ -83,7 +83,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=876195f2">
   <link rel="stylesheet" href="css/base.css?v=167b6749">
   <link rel="stylesheet" href="css/fondo.css?v=24c220a1">
-  <link rel="stylesheet" href="css/home.css?v=ffba820d">
+  <link rel="stylesheet" href="css/home.css?v=9492dbc6">
   <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
   <link rel="stylesheet" href="css/trabajo-selecto.css?v=fe835c7d">
   <link rel="stylesheet" href="css/para-quien.css?v=bb727c14">
@@ -124,8 +124,14 @@
     <section class="portada" id="inicio" aria-labelledby="h1" data-red data-red-foco>
       <h1 class="portada__h1" id="h1"><span class="portada__k">Diseño web en Madrid</span><span class="portada__l portada__l1">Imposible</span><span class="portada__l portada__l2 r">de confundir<span class="punto">.</span></span></h1>
       <div class="portada__escena" id="heroStage" data-ondas="helice-cara" data-ondas-scale="1.45" data-ondas-scale-movil="1.4" data-ondas-caber data-ondas-tempo=".4" aria-hidden="true"></div>
+      <!-- El primer fotograma de las ondas (assets/onda/ondas-hero-*.webp, sacado del propio render): se ve desde el principio
+           y se funde cuando llega el canvas en vivo. Sin WebGL, versión fija o ahorro de datos, se queda. -->
+      <picture class="portada__poster" aria-hidden="true"><source media="(max-width: 860px)" srcset="assets/onda/ondas-hero-movil.webp"><img src="assets/onda/ondas-hero-escritorio.webp" alt="" width="1554" height="720" decoding="async" fetchpriority="high"></picture>
       <div class="portada__pie">
-        <p class="portada__lede portada__entra" data-c="inicio.hero.lede">Webs que no se parecen a ninguna otra: rápidas, a medida y con 3D de verdad, para agencias creativas y negocios locales.</p>
+        <div class="portada__texto portada__entra">
+          <p class="portada__lede" data-c="inicio.hero.lede">Webs que no se parecen a ninguna otra: rápidas, a medida y con 3D de verdad, para agencias creativas y negocios locales.</p>
+          <p class="portada__oferta"><a href="planes.html">Webs desde 150&nbsp;€</a><span aria-hidden="true">/</span><a href="#trabajo">Ver el trabajo publicado</a></p>
+        </div>
         <div class="portada__lado portada__entra">
           <a class="portada__cta" href="#contacto"><span data-c="inicio.hero.cta">Cuéntanos tu idea</span><span class="portada__cta-f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
         </div>
