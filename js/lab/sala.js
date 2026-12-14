@@ -329,7 +329,7 @@ const PIEZAS = [ondas, edificio, coche];
 const getCtx = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (t, o) { return getCtx.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); };
 const software = createSoftware({ THREE, renderer, P, RoomEnvironment });
-// zona 01: la landing de producto (CÍTRICA, marca inventada) viva en el monitor de la izquierda, con sus cards al lado
+// zona 01: las webs reales (Disco Producción y LouArte, js/lab/webs-reales.js) en el monitor de la izquierda, con su panel al lado
 const webs = createWebs({ THREE, renderer, P, RoomEnvironment });
 HTMLCanvasElement.prototype.getContext = getCtx;
 software.onPick = i => abrirPuesto(i); software.onCerrar = () => cerrarPuesto();

@@ -221,6 +221,9 @@ body.soft-hot .sala canvas { cursor: pointer; }
 .sala .web-panel__acc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 18px; border-top: 1px solid var(--gp-l); }
 .sala .web-panel__cta { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 22px; border-radius: 999px; background: var(--gp-t); color: var(--gris, #e6e4df); font-size: 15px; font-weight: 700; text-decoration: none; transition: transform .25s; }
 .sala .web-panel__cta:hover { transform: translateY(-2px); } .sala .web-panel__cta span { transition: transform .25s; } .sala .web-panel__cta:hover span { transform: translateX(3px); }
+/* zona 01: el enlace a la web real (desde backup-lab-webs-reales), secundario junto al botón */
+.sala .web-panel__ver { display: inline-flex; align-items: center; min-height: 44px; color: var(--gp-t); font-size: 15px; font-weight: 600; text-decoration: underline 1px; text-underline-offset: 5px; }
+.sala .web-panel__ver:hover { text-decoration-color: #ff7a22; }
 .sala .web-panel__otra { border: 0; background: none; padding: 8px 0; cursor: pointer; color: var(--gp-t); font: 600 14px "Schibsted Lateral", "Schibsted Grotesk", sans-serif; text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--gp-l); }
 .sala .web-panel__otra:hover { text-decoration-color: currentColor; }
 .sala .web-panel__pista { margin: 16px 0 0; font-size: 12.5px; color: var(--gp-2); }

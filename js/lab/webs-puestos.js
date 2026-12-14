@@ -1,47 +1,41 @@
 /* ==========================================================================
    lab/webs-puestos.js — zona 01 · Páginas web: las landings viven DENTRO del monitor de la izquierda.
-   · Dos landings de marcas inventadas (js/lab/landings-pantalla.js): CÍTRICA (soda, con la lata en 3D de
-     js/lab/lata3d.js) y PULSO (zapatilla de competición, con la foto de campaña de la zapatilla). Se pintan en una textura
+   · Dos webs nuestras, publicadas (js/lab/webs-reales.js, desde backup-lab-webs-reales; antes, dos landings de marcas
+     inventadas): Disco Producción y LouArte, con capturas reales que se recorren con scroll. Se pintan en una textura
      (render target) cada fotograma, solo cuando el monitor está a la vista (también desde la puerta).
    · El monitor entero va en esta capa (marco, carcasa, cuello y pie, con las medidas del de la sala), así la
      pantalla queda dentro de su marco y tapa el de la foto 360°: nunca «sobresale».
-   · Encima del monitor, siempre a la vista en la zona 01: el título grande «LANDING PAGES» (entra letra a letra)
-     y un punto por landing; a los lados del monitor, dos flechas para pasar de una a otra (también de cerca).
+   · Encima del monitor, siempre a la vista en la zona 01: el título grande «WEBS REALES» (entra letra a letra)
+     y un punto por web; a los lados del monitor, dos flechas para pasar de una a otra (también de cerca).
    · Al tocarlo, la cámara se pone de frente (como en la zona 03) y a la derecha sale el panel gris de la home
-     (en vertical, abajo). Dentro de la pantalla se hace scroll (rueda o arrastrar) y se toca todo: sabores, tallas,
-     comprar. El puntero se lleva a la landing por la UV de la propia pantalla: lo que tocas es lo que ves.
+     (en vertical, abajo). Dentro de la pantalla se hace scroll (rueda o arrastrar) y «Abrir la web real» la abre en
+     otra pestaña. El puntero se lleva a la página por la UV de la propia pantalla: lo que tocas es lo que ves.
    · El monitor de la DERECHA es «Tu web, aquí mismo» (js/lab/tuweb-pantalla.js): de cerca, en el panel gris se escribe
      el nombre del negocio y se elige sector y color, y en la pantalla se monta su web en vivo. Encima, «TU WEB».
    API: { scene, render, pick, click, rueda, arrastrar, donde, puesto, total, onPick, onCerrar, abierto }
      puesto 0 = landings (izquierda) · puesto 1 = tu web (derecha)
    ========================================================================== */
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createLata, SABORES } from './lata3d.js';
-import { crearCitrica, crearPulso, W, H } from './landings-pantalla.js';
+import { crearWebReal, WEBS, W, H } from './webs-reales.js';
 import { crearTuWeb, SECTORES, COLORES } from './tuweb-pantalla.js';
-
-// la foto de PULSO: la zapatilla flotando sobre el degradado de estudio (Higgsfield, 1400 px, inventada y sin marcas)
-const FOTO_PULSO = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/6bc03c97-5e03-4650-a9b9-a267236455d7.jpg';
 
 export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
   const scene = new THREE.Scene(), ac = renderer.autoClear;
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(renderer), .04).texture; pm.dispose();
   scene.add(new THREE.HemisphereLight(0xfff3e6, 0x1a1512, .4));
 
-  /* ---------- the landings, into one texture: back layer (canvas) · the can (3D, CÍTRICA only) · front layer (canvas) ---------- */
+  /* ---------- the real webs, into one texture: back layer (the page) · front layer (the pill) ---------- */
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
-  const lata = createLata({ THREE, renderer, RoomEnvironment }); lata.tam(W, H);
   const capa = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, g: c.getContext('2d'), t }; };
   const fondo = capa(), frente = capa();
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = t => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }))); return s; };
   const fondoS = quad(fondo.t), frenteS = quad(frente.t);
-  const foto = new Image(); foto.crossOrigin = 'anonymous'; foto.decoding = 'async';
-  const LANDINGS = [crearCitrica({ SABORES, lata }), crearPulso({ foto })];
+  const LANDINGS = WEBS.map(crearWebReal); LANDINGS[0].cargar();
   let cual = 0, s = 0, sT = 0, hov = '', R = [];
   const reg = (id, x, y, w, h) => { if (y + h > 0 && y < H) R.push({ id, x, y, w, h }); };
   const max = () => LANDINGS[cual].alto - H;
-  function cambiar(i) { cual = (i + LANDINGS.length) % LANDINGS.length; s = sT = 0; hov = ''; if (cual === 1 && !foto.src) foto.src = FOTO_PULSO; contar(); }
+  function cambiar(i) { cual = (i + LANDINGS.length) % LANDINGS.length; s = sT = 0; hov = ''; LANDINGS[cual].cargar(); contar(); }
   function pintar() { R = []; LANDINGS[cual].pintar(fondo.g, frente.g, s, hov, reg); fondo.t.needsUpdate = frente.t.needsUpdate = true; }
   const enZona = (x, y) => R.slice().reverse().find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
   function hit(x, y) { const r = enZona(x, y); return !!(r && LANDINGS[cual].click(r.id)); }
@@ -69,27 +63,27 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
   const letrasDe = txt => [...txt].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   const titulo = document.createElement('div'); titulo.className = 'mon-titulo';
   // the letters come up one by one when you arrive (CSS: .mon-titulo.is-on); under them, one dot per landing
-  titulo.innerHTML = `<button class="mon-titulo__k" type="button" aria-label="Landing pages: ver de cerca">${letrasDe('Landing pages')}</button>
+  titulo.innerHTML = `<button class="mon-titulo__k" type="button" aria-label="Webs reales: ver de cerca">${letrasDe('Webs reales')}</button>
     <span class="mon-titulo__puntos" aria-hidden="true">${LANDINGS.map(() => '<i></i>').join('')}</span>`;
   const titulo2 = document.createElement('div'); titulo2.className = 'mon-titulo mon-titulo--tuweb';
   titulo2.innerHTML = `<button class="mon-titulo__k" type="button" aria-label="Tu web: escribe tu negocio y mira cómo nace">${letrasDe('Tu web')}</button>
     <span class="mon-titulo__sub">Escribe tu negocio</span>`;
   // the two arrows, one each side of the left monitor: the landing before / after
   const flechas = [-1, 1].map(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mon-flecha mon-flecha--' + (d < 0 ? 'izq' : 'der');
-    b.setAttribute('aria-label', d < 0 ? 'Landing anterior' : 'Landing siguiente');
+    b.setAttribute('aria-label', d < 0 ? 'Web anterior' : 'Web siguiente');
     b.innerHTML = `<svg viewBox="0 0 12 24" aria-hidden="true" focusable="false"><path d="${d < 0 ? 'M10 2L2 12l8 10' : 'M2 2l8 10-8 10'}"/></svg>`;
     b.onclick = e => { e.stopPropagation(); cambiar(cual + d); }; return b; });
-  const panel = document.createElement('aside'); panel.className = 'web-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Landing pages: qué son y qué llevan');
-  panel.innerHTML = `<div class="web-panel__top"><span>Landing pages</span><span class="web-panel__n">01 / 02</span></div>
-    <h3>Visitas que se convierten en clientes.</h3>
+  const panel = document.createElement('aside'); panel.className = 'web-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Webs reales: dos webs nuestras, publicadas');
+  panel.innerHTML = `<div class="web-panel__top"><span>Webs reales</span><span class="web-panel__n">01 / 02</span></div>
+    <h3>Esto ya está en internet.</h3>
     <p class="web-panel__ej"></p>
     <dl>
-      <div><dt>Para quién</dt><dd>Marcas y negocios con algo que vender: un producto, una reserva, una cita.</dd></div>
-      <div><dt>Qué lleva</dt><dd><ul><li>Tu marca y tus colores, a medida</li><li>Una sola acción: comprar, reservar o escribir</li><li>El producto como protagonista</li><li>Rápida en el móvil y con SEO</li></ul></dd></div>
+      <div><dt>Para quién</dt><dd>Marcas y negocios que no quieren parecerse a nadie: de una landing a una web entera.</dd></div>
+      <div><dt>Qué lleva</dt><dd><ul><li>Diseño desde cero, con tu marca</li><li>Animación y 3D donde suma</li><li>Rápida en el móvil y con SEO</li><li>Lista para crecer contigo</li></ul></dd></div>
       <div><dt>Precio</dt><dd class="web-panel__precio">desde 150 €</dd></div>
     </dl>
-    <div class="web-panel__acc"><a class="web-panel__cta" href="contacto.html?plan=fundamento">Quiero una landing así <span aria-hidden="true">→</span></a></div>
-    <p class="web-panel__pista">Haz scroll dentro de la pantalla y toca lo que quieras. Con las flechas, la otra landing.</p>
+    <div class="web-panel__acc"><a class="web-panel__cta" href="contacto.html">Quiero una web así <span aria-hidden="true">→</span></a><a class="web-panel__ver" href="#" target="_blank" rel="noopener">Abrir la web real</a></div>
+    <p class="web-panel__pista">Haz scroll dentro de la pantalla: es la web tal cual. Con las flechas, la otra.</p>
     <button class="web-panel__x" type="button" aria-label="Volver a la mesa">×</button>`;
   // «tu web»: the visitor's controls (what they write here is built on the screen; it goes nowhere until they press the button)
   const panel2 = document.createElement('aside'); panel2.className = 'web-panel web-panel--tuweb'; panel2.hidden = true; panel2.setAttribute('aria-label', 'Tu web: escribe tu negocio');
@@ -106,7 +100,8 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
   let onPick = null, onCerrar = null, abierto = -1, mx = -1, my = -1;
   function contar() { titulo.querySelectorAll('.mon-titulo__puntos i').forEach((p, i) => p.classList.toggle('on', i === cual));
     panel.querySelector('.web-panel__n').textContent = `0${cual + 1} / 0${LANDINGS.length}`;
-    panel.querySelector('.web-panel__ej').textContent = `Ejemplo ${cual + 1}: ${LANDINGS[cual].nombre} (marca inventada).`; }
+    panel.querySelector('.web-panel__ej').textContent = `${LANDINGS[cual].nombre} · ${LANDINGS[cual].dominio}`;
+    const ver = panel.querySelector('.web-panel__ver'); ver.href = LANDINGS[cual].url; ver.setAttribute('aria-label', `Abrir ${LANDINGS[cual].nombre} (se abre en otra pestaña)`); }
   const campo = panel2.querySelector('#tw-nombre'), cta2 = panel2.querySelector('.tw-cta');
   function marcarTw() { const e = tuweb.estado;
     panel2.querySelectorAll('[data-sector]').forEach(b => b.setAttribute('aria-pressed', String(e.propio && +b.dataset.sector === e.sector)));
@@ -180,10 +175,10 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     if (mx >= 0) { const ev = { clientX: mx, clientY: my };
       if (!abiertoYa) { sobreMon = activo && pick(ev, cam) >= 0; hov = tHov = ''; }
       else { const p = enLanding(golpe(ev, cam));
-        if (abierto === 0) { const r = p && enZona(p.x, p.y), id = r ? r.id : ''; usa = !!r; hov = id; if (p && LANDINGS[cual].usa3D) lata.puntero(p.x / W * 2 - 1, p.y / H * 2 - 1); }
+        if (abierto === 0) { const r = p && enZona(p.x, p.y), id = r ? r.id : ''; usa = !!r; hov = id; }
         else { const r = p && tZona(p.x, p.y); usa = !!r; tHov = r ? r.id : ''; } } }
     if (activo) document.body.classList.toggle('soft-hot', sobreMon || usa);
-    // scroll: towards the target; a page can ask to go up (CÍTRICA, after picking a flavour) or down (PULSO, to the size; tu web, to its band)
+    // scroll: towards the target; a page can ask to go up or down (tu web, to its band)
     const L = LANDINGS[cual]; if (L.irArriba) sT = 0; const ir = L.irA; if (ir >= 0) sT = Math.min(max(), ir);
     s += (sT - s) * (1 - Math.exp(-dt * 9)); if (Math.abs(sT - s) < .5) s = sT;
     const ir2 = tuweb.irA; if (ir2 >= 0) tST = Math.min(tMax(), ir2);
@@ -193,7 +188,6 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     const prev = renderer.getRenderTarget(), tm = renderer.toneMapping, ex = renderer.toneMappingExposure;
     renderer.setRenderTarget(rt); renderer.autoClear = true; renderer.clear(); renderer.autoClear = false;
     renderer.render(fondoS, ortho);
-    if (L.usa3D && s < H) { lata.step(dt); if (s > 0) lata.camera.setViewOffset(W, H, 0, s, W, H); else lata.camera.clearViewOffset(); renderer.render(lata.scene, lata.camera); }
     renderer.render(frenteS, ortho);
     renderer.toneMapping = tm; renderer.toneMappingExposure = ex; renderer.setRenderTarget(prev);
     // «tu web», into its canvas
