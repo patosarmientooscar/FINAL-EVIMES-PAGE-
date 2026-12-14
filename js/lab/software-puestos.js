@@ -12,6 +12,9 @@
      En vertical (móvil) la pantalla no da para el texto: la pantalla enseña la demostración y el texto va en una hoja
      oscura abajo (.puesto-info).
    · Esc, la rueda, un clic fuera o la barra de zonas vuelven a los cinco; ← → pasan al puesto de al lado (sala.js).
+   · EL FLUJO (desde backup-antes-flujo-software): cada reserva nueva de 01 Interfaz viaja por la mesa en un punto naranja
+     y cada pantalla enseña su paso al recibirla (cartela grande de lejos; de cerca, en su propia demo): Código (la petición
+     en el terminal), El resultado (la fila nueva), Datos (la franja suma uno) y Seguridad (la línea del registro).
    · prueba: una línea opcional por puesto con un proyecto o una cifra REAL ("En producción: …"). Vacía = no se dibuja.
    Datos de ejemplo (reservas de un restaurante inventado); nada de clientes ni cifras reales.        */
 export function createSoftware({ THREE, renderer, P, RoomEnvironment }) {
@@ -24,6 +27,7 @@ export function createSoftware({ THREE, renderer, P, RoomEnvironment }) {
   const OR = '#ff7a22', INK = '#f1efea', MONO = "500 {s}px 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
   const mono = s => MONO.replace('{s}', s);
   const SANS = (w, px) => `${w} ${px}px 'Schibsted Lateral', 'Schibsted Grotesk', system-ui, sans-serif`;
+  let emitir = () => {};   // a new booking leaves 01 Interfaz: the flow (below) carries it to the other screens
   const clamp01 = v => Math.max(0, Math.min(1, v)), ease = v => 1 - Math.pow(1 - clamp01(v), 3);
 
   /* ---------- real-looking content ---------- */
@@ -108,7 +112,7 @@ ORDER  BY 1;`;
   /* ---------- the screens. Each one: { c (its canvas), tex, step(dt), reset() } — reset() = the demo starts from zero ---------- */
   // 02 Código: VS Code-like editor; up close the code is written from the first line
   function editor(src, file, lang) {
-    const T = canvasTex(1024, 562), lines = src.split('\n'); let shown = 20, scroll = 0, acc = 0;
+    const T = canvasTex(1024, 562), lines = src.split('\n'); let shown = 20, scroll = 0, acc = 0; const reqs = [];
     const draw = () => {
       const g = T.g, W = 1024, H = 562, lh = 19, top = 52;
       g.fillStyle = '#14151a'; g.fillRect(0, 0, W, H);
@@ -128,17 +132,25 @@ ORDER  BY 1;`;
       for (let i = 0; i < lines.length; i++) { const L = lines[i].length; if (!L) continue; g.fillStyle = i < shown ? 'rgba(201,196,186,.35)' : 'rgba(201,196,186,.12)';
         g.fillRect(930 + (lines[i].search(/\S/) * 1.2), 40 + i * 6, Math.min(80, L * 1.1), 3); }
       g.fillStyle = 'rgba(255,122,34,.18)'; g.fillRect(920, 40 + scroll * 6, 104, 26 * 6);
+      // the terminal: each booking that arrives is a request the server answers
+      const ty = H - 24 - 112; g.fillStyle = '#0f1014'; g.fillRect(0, ty, 920, 112); g.fillStyle = 'rgba(241,239,234,.08)'; g.fillRect(0, ty, 920, 1);
+      g.font = '700 11px ' + MONO.split('px ')[1]; g.fillStyle = '#8d8a84'; g.fillText('TERMINAL · servidor en marcha', 18, ty + 22);
+      if (!reqs.length) { g.font = mono(13); g.fillStyle = '#4a4d55'; g.fillText('esperando reservas…', 18, ty + 50); }
+      reqs.slice(-3).forEach((q, i, a) => { const y = ty + 50 + i * 22; if (i === a.length - 1 && q.t < 1.6) { g.fillStyle = `rgba(255,122,34,${.22 * (1 - q.t / 1.6)})`; g.fillRect(8, y - 15, 904, 21); }
+        g.font = mono(13); g.fillStyle = '#7bd88f'; g.fillText('201', 18, y); g.fillStyle = INK; g.fillText('POST /api/reservas', 62, y); g.fillStyle = '#8d8a84'; g.fillText(`${q.ms} ms    ${q.r.h} · mesa ${q.r.m} · ${q.r.p} personas · confirmada`, 236, y); });
       g.font = mono(12); g.fillStyle = '#8d8a84'; g.fillText(`Ln ${shown}, Col ${Math.floor(acc * 40) + 1}   UTF-8   TypeScript`, 18, H - 8);
       g.fillStyle = OR; g.fillText('● main', W - 90, H - 8);
     };
     return { c: T.c, tex: T.t,
       reset() { shown = 1; scroll = 0; acc = 0; },
-      step(dt) { acc += dt * 2.2; if (acc >= 1) { acc = 0; shown++; if (shown > lines.length + 6) { shown = 1; scroll = 0; } }
-        const target = Math.max(0, Math.min(shown, lines.length) - 20); scroll += (target - scroll) * Math.min(1, dt * 3); draw(); } };
+      recibir(r) { reqs.push({ r, t: 0, ms: 24 + Math.floor(Math.random() * 40) }); if (reqs.length > 3) reqs.shift(); },
+      step(dt) { reqs.forEach(q => { q.t += dt; }); acc += dt * 2.2; if (acc >= 1) { acc = 0; shown++; if (shown > lines.length + 6) { shown = 1; scroll = 0; } }
+        const target = Math.max(0, Math.min(shown, lines.length) - 18); scroll += (target - scroll) * Math.min(1, dt * 3); draw(); } };
   }
   // 03 Datos: the query is written, then the result fills row by row
   function sqlPanel() {
-    const T = canvasTex(1024, 562), q = SQL.split('\n'), total = SQL.length; let hi = 0, acc = 0, escrito = 1, filas = SQL_ROWS.length, accF = 0; const barra = SQL_ROWS.map(() => 1);
+    const T = canvasTex(1024, 562), q = SQL.split('\n'), total = SQL.length; let hi = 0, acc = 0, escrito = 1, filas = SQL_ROWS.length, accF = 0, nuevo = null; const barra = SQL_ROWS.map(() => 1);
+    const rows = SQL_ROWS.map(r => r.slice());   // this screen's copy: each booking that arrives adds to its slot
     const draw = () => { const g = T.g; g.fillStyle = '#121317'; g.fillRect(0, 0, 1024, 562);
       let quedan = Math.floor(escrito * total);
       q.forEach((l, i) => { if (quedan <= 0) return; const t = l.slice(0, quedan); quedan -= l.length + 1; paintCode(g, 22, 34 + i * 19, t, 14, true); });
@@ -147,16 +159,19 @@ ORDER  BY 1;`;
         g.fillStyle = '#1b1c22'; g.fillRect(14, y0 - 22, 996, 30); g.font = '700 13px ' + MONO.split('px ')[1];
         cols.forEach(([c, x]) => { g.fillStyle = '#8d8a84'; g.fillText(c, x, y0); });
       }
-      SQL_ROWS.slice(0, filas).forEach((r, i) => { const y = y0 + 30 + i * 27; if (filas === SQL_ROWS.length && i === hi) { g.fillStyle = 'rgba(255,122,34,.12)'; g.fillRect(14, y - 18, 996, 26); }
+      rows.slice(0, filas).forEach((r, i) => { const y = y0 + 30 + i * 27; if (filas === SQL_ROWS.length && i === hi) { g.fillStyle = nuevo && nuevo.i === i ? `rgba(255,122,34,${.12 + .22 * Math.max(0, 1 - nuevo.t / 2)})` : 'rgba(255,122,34,.12)'; g.fillRect(14, y - 18, 996, 26); }
         g.font = mono(14); r.forEach((v, j) => { g.fillStyle = j === 0 ? INK : filas === SQL_ROWS.length && i === hi ? OR : '#c9c4ba'; g.fillText(v, cols[j][1], y); });
         g.fillStyle = 'rgba(255,122,34,.55)'; g.fillRect(820, y - 12, +r[1] * 6 * ease(barra[i]), 10); });
       g.font = mono(12);
       if (escrito < 1) { g.fillStyle = '#8d8a84'; g.fillText('escribiendo la consulta…', 22, 548); }
       else if (filas < SQL_ROWS.length) { g.fillStyle = '#e9c38a'; g.fillText(`ejecutando… ${filas} de ${SQL_ROWS.length} filas`, 22, 548); }
+      else if (nuevo && nuevo.t < 2.6) { g.fillStyle = OR; g.fillText(`INSERT INTO reservas · ${nuevo.r.h} · mesa ${nuevo.r.m} → la franja ${rows[nuevo.i][0]} suma una`, 22, 548); }
       else { g.fillStyle = '#7bd88f'; g.fillText('8 filas · 14 ms', 22, 548); } };
     return { c: T.c, tex: T.t,
       reset() { escrito = 0; filas = 0; accF = 0; barra.fill(0); },
-      step(dt) { if (escrito < 1) escrito = Math.min(1, escrito + dt / 2.2);
+      recibir(r) { const [hh, mm] = r.h.split(':'), i = rows.findIndex(x => x[0] === `${hh}:${+mm >= 30 ? '30' : '00'}`); if (i < 0) return;
+        const x = rows[i]; x[1] = String(+x[1] + 1); x[2] = String(+x[2] + r.p); x[3] = (+x[2] / +x[1]).toFixed(1); nuevo = { r, i, t: 0 }; hi = i; acc = -1.6; },
+      step(dt) { if (nuevo) nuevo.t += dt; if (escrito < 1) escrito = Math.min(1, escrito + dt / 2.2);
         else if (filas < SQL_ROWS.length) { accF += dt; if (accF > .32) { accF = 0; filas++; } }
         else { acc += dt; if (acc > .7) { acc = 0; hi = (hi + 1) % SQL_ROWS.length; } }
         for (let i = 0; i < filas; i++) barra[i] = Math.min(1, barra[i] + dt * 2.5); draw(); } };
@@ -179,8 +194,9 @@ ORDER  BY 1;`;
         g.fillStyle = '#14161b'; g.font = '700 15px system-ui, sans-serif'; g.fillText(f[0], 40, y + 27); g.font = '500 14px system-ui, sans-serif'; g.fillText(f[1], 112, y + 27);
         g.fillStyle = f[2] === 'WhatsApp' ? '#1f9d55' : '#8a857c'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(f[2], 472, y + 27); g.textAlign = 'left'; g.globalAlpha = 1; });
       g.restore(); T.t.needsUpdate = true; };
-    return { c: T.c, tex: T.t, reset() { t = 4.2; }, step(dt) { t += dt; nueva += dt * 1.5; if (t > 5) { t = 0; nueva = 0; ocup[Math.floor(Math.random() * 8)] ^= 1;
-      const h2 = 21 + Math.floor(Math.random() * 3), mm = ['00', '15', '30', '45'][Math.floor(Math.random() * 4)]; filas.unshift([`${h2}:${mm}`, `Mesa ${1 + Math.floor(Math.random() * 8)} · ${2 + Math.floor(Math.random() * 4)} personas`, Math.random() < .5 ? 'WhatsApp' : 'Web']); filas.length = 4; } draw(); } };
+    return { c: T.c, tex: T.t, reset() {},
+      recibir(r) { nueva = 0; ocup[(r.m - 1) % 8] = 1; filas.unshift([r.h, `Mesa ${r.m} · ${r.p} personas`, r.c]); filas.length = 4; },
+      step(dt) { t += dt; nueva += dt * 1.5; draw(); } };
   }
   // 01 Interfaz: the admin of a reservations app (example data, invented restaurant). From afar it lives on its own.
   // Up close it builds itself (first the dashed outline of each piece, then the piece) and then it WORKS: the menu changes
@@ -205,8 +221,8 @@ ORDER  BY 1;`;
     const libres = () => ocup.filter(o => !o).length;
     const aviso = txt => { toast = { txt, t: 0 }; };
     const nuevaReserva = () => { const libre = ocup.map((o, i) => o ? -1 : i).filter(i => i >= 0); const m = (libre[0] ?? 0) + 1;
-      const h = `${21 + Math.floor(Math.random() * 3)}:${['00', '15', '30', '45'][Math.floor(Math.random() * 4)]}`;
-      filas.unshift({ h, m, p: Math.min(PLAZAS[m - 1], 2 + (filas.length % 3)), c: 'Web', llego: false, k: 0 }); filas.length = Math.min(filas.length, 5); nueva = 0; aviso(`Reserva añadida · ${h} · Mesa ${m}`); };
+      const h = `${21 + Math.floor(Math.random() * 2)}:${['00', '15', '30', '45'][Math.floor(Math.random() * 4)]}`;
+      filas.unshift({ h, m, p: Math.min(PLAZAS[m - 1], 2 + (filas.length % 3)), c: 'Web', llego: false, k: 0 }); filas.length = Math.min(filas.length, 5); nueva = 0; aviso(`Reserva añadida · ${h} · Mesa ${m}`); emitir({ h, m, p: filas[0].p, c: 'Web' }); };
 
     function hit(x, y) {
       if (hecho < 1) return false;
@@ -340,12 +356,12 @@ ORDER  BY 1;`;
         nueva += dt * 1.6; filas.forEach(f => { f.k = Math.min(1, f.k + dt * 2.2); }); AJUSTES.forEach(a => { a.k += ((a.v ? 1 : 0) - a.k) * Math.min(1, dt * 12); });
         if (toast) { toast.t += dt; if (toast.t > 2.4) toast = null; }
         // from afar it lives on its own; up close (manual) it only changes when you touch it
-        if (!manual) { t += dt; if (t > 4.5) { t = 0; ocup[Math.floor(Math.random() * 12)] ^= 1; if (vista === 'hoy') nuevaReserva(), toast = null; } }
+        if (!manual) { t += dt; if (t > 6.5) { t = 0; ocup[Math.floor(Math.random() * 12)] ^= 1; nuevaReserva(); toast = null; } }
         draw(); } };
   }
   // 04 Seguridad: up close the lock closes, then the protections switch on one by one and the live log starts
   function seguridad() {
-    const T = canvasTex(1024, 562); let t = 30, acc = 0; const log = [];
+    const T = canvasTex(1024, 562); let t = 30, acc = 0, ultimo = null; const log = [];
     const evts = [['BLOQUEADO', 'demasiadas peticiones · 185.***.***.12', 'warn'], ['OK', 'login con 2FA · panel', 'ok'], ['BLOQUEADO', 'inyección SQL en /api/reservas', 'warn'], ['OK', 'copia de seguridad cifrada · 3,2 GB', 'ok'],
       ['OK', 'certificado TLS renovado · 89 días', 'ok'], ['BLOQUEADO', 'origen no permitido (CORS)', 'warn'], ['OK', 'dependencias auditadas · 0 vulnerabilidades', 'ok'], ['BLOQUEADO', 'bot sin user-agent · /contacto', 'warn']];
     for (let i = 0; i < 8; i++) log.push(evts[i]);
@@ -371,29 +387,36 @@ ORDER  BY 1;`;
       checks.forEach((c, i) => { const p = ease((t - 1.1 - i * .22) / .25), y = 72 + i * 30; g.globalAlpha = .25 + .75 * p;
         g.fillStyle = p >= 1 ? '#7bd88f' : '#4a4d55'; g.font = mono(15); g.fillText(p >= 1 ? '✓' : '·', 430, y); g.fillStyle = '#e7e3da'; g.font = '500 15px system-ui, sans-serif'; g.fillText(c, 456, y); g.globalAlpha = 1; });
       g.font = '700 12px system-ui, sans-serif'; g.fillStyle = '#8d8a84'; g.fillText('REGISTRO EN DIRECTO', 430, 278);
-      log.slice(-8).forEach(([k, m, s], i) => { const y = 306 + i * 30; g.fillStyle = s === 'warn' ? OR : '#7bd88f'; g.font = '700 12px ' + MONO.split('px ')[1];
+      log.slice(-8).forEach((e, i) => { const [k, m, s] = e, y = 306 + i * 30; if (ultimo && e === ultimo.e && ultimo.t < 2) { g.fillStyle = `rgba(123,216,143,${.16 * (1 - ultimo.t / 2)})`; g.fillRect(420, y - 20, 596, 28); } g.fillStyle = s === 'warn' ? OR : '#7bd88f'; g.font = '700 12px ' + MONO.split('px ')[1];
         g.fillText(k, 430, y); g.fillStyle = '#c9c4ba'; g.font = mono(13); g.fillText(m, 540, y); });
     };
     return { c: T.c, tex: T.t,
       reset() { t = 0; acc = 0; log.length = 0; },
-      step(dt) { t += dt; if (t > 2.6) { acc += dt; if (acc > 1.1) { acc = 0; log.push(evts[Math.floor(Math.random() * evts.length)]); if (log.length > 30) log.shift(); } } draw(); } };
+      recibir(r) { const e = ['OK', `reserva ${r.h} · mesa ${r.m}: datos validados`, 'ok']; log.push(e); if (log.length > 30) log.shift(); ultimo = { e, t: 0 }; acc = -1; },
+      step(dt) { if (ultimo) ultimo.t += dt; t += dt; if (t > 2.6) { acc += dt; if (acc > 2.2) { acc = 0; log.push(evts[Math.floor(Math.random() * evts.length)]); if (log.length > 30) log.shift(); } } draw(); } };
   }
 
   /* ---------- the five posts, left to right as you look at the desk ---------- */
   const PUESTOS = [
-    { y: 10.9, n: '01', k: 'Interfaz', d: 'Lo que ves y tocas.', p: ['Diseño de pantallas a medida', 'Experiencia de usuario', 'Animación e interacción'], prueba: '', app: appWide(), demo: .62, pista: 'Pruébala: funciona de verdad' },
-    { y: 10.2, n: '02', k: 'Código', d: 'Lo que lo hace funcionar.', p: ['Programación a medida', 'Rápido y fácil de mantener', 'Webs, apps y software'], prueba: '', app: editor(CODE_API, 'route.ts', 'app/api/reservas'), vel: 2.6 },
-    { lap: true, n: '', k: 'El resultado', d: 'Todo junto, funcionando.', p: ['Interfaz, código, datos y seguridad', 'Una sola pieza, hecha a medida', 'Lista para tus clientes'], prueba: '', app: appUI(1024, 636) },
-    { y: 8.6, n: '03', k: 'Datos', d: 'Donde se guarda todo.', p: ['Bases de datos', 'Paneles y métricas', 'Automatizaciones'], prueba: '', app: sqlPanel() },
-    { y: 7.9, n: '04', k: 'Seguridad', d: 'Lo que lo protege.', p: ['Cifrado de extremo a extremo', 'Copias de seguridad', 'Protección frente a ataques'], prueba: '', app: seguridad() },
+    { y: 10.9, n: '01', k: 'Interfaz', d: 'Lo que ves y tocas.', p: ['Diseño de pantallas a medida', 'Experiencia de usuario', 'Animación e interacción'], paso: 'Nueva reserva', prueba: '', app: appWide(), demo: .62, pista: 'Pruébala: funciona de verdad' },
+    { y: 10.2, n: '02', k: 'Código', d: 'Lo que lo hace funcionar.', p: ['Programación a medida', 'Rápido y fácil de mantener', 'Webs, apps y software'], paso: 'Petición recibida', flujo: 'Cada reserva nueva llega aquí: mira el terminal.', prueba: '', app: editor(CODE_API, 'route.ts', 'app/api/reservas'), vel: 2.6 },
+    { lap: true, n: '', k: 'El resultado', d: 'Todo junto, funcionando.', p: ['Interfaz, código, datos y seguridad', 'Una sola pieza, hecha a medida', 'Lista para tus clientes'], paso: 'Confirmada al cliente', flujo: 'Cada reserva nueva aparece aquí al momento.', prueba: '', app: appUI(1024, 636) },
+    { y: 8.6, n: '03', k: 'Datos', d: 'Donde se guarda todo.', p: ['Bases de datos', 'Paneles y métricas', 'Automatizaciones'], paso: 'Guardada en la base', flujo: 'Cada reserva nueva suma en su franja.', prueba: '', app: sqlPanel() },
+    { y: 7.9, n: '04', k: 'Seguridad', d: 'Lo que lo protege.', p: ['Cifrado de extremo a extremo', 'Copias de seguridad', 'Protección frente a ataques'], paso: 'Revisada: sin riesgos', flujo: 'Cada reserva nueva pasa por aquí: mira el registro.', prueba: '', app: seguridad() },
   ];
 
   // what each screen shows: from afar, its app; up close (o → 1), the explanation and the demo
   function pantalla(s, W, H) {
     const T = canvasTex(W, H), u = W / 1400; let o = 0, k = 0, espera = 0; const rect = { x: 0, y: 0, w: W, h: H };   // where the app is drawn on this screen (canvas px)
     const lineas = (g, txt, ancho) => { const out = []; let l = ''; for (const w of txt.split(' ')) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > ancho && l) { out.push(l); l = w; } else l = t; } if (l) out.push(l); return out; };
+    // the flow's banner: big, at the top, so it reads from the desk; it goes as you come close (the demo shows it there)
+    const banda = g => { const v = s.aviso; if (!v || o > .5) return; const a = Math.min(1, v.t * 5, (3 - v.t) * 2.5) * (1 - o * 2); if (a <= 0) return;
+      const bh = H * .26, y = -(1 - Math.min(1, v.t * 5)) * bh * .35;
+      g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(12,13,16,.95)'; g.fillRect(0, y, W, bh); g.fillStyle = OR; g.fillRect(0, y, W * .014, bh);
+      g.font = SANS(800, bh * .38); g.fillStyle = INK; g.fillText(s.paso, W * .05, y + bh * .52);
+      g.font = SANS(600, bh * .2); g.fillStyle = OR; g.fillText(`${v.r.h} · mesa ${v.r.m} · ${v.r.p} personas`, W * .05, y + bh * .84); g.restore(); };
     const draw = vertical => { const g = T.g; g.globalAlpha = 1;
-      if (o === 0 || vertical) { g.drawImage(s.app.c, 0, 0, W, H); Object.assign(rect, { x: 0, y: 0, w: W, h: H }); return; }   // from afar the app; in portrait the text goes in the sheet below (DOM)
+      if (o === 0 || vertical) { g.drawImage(s.app.c, 0, 0, W, H); Object.assign(rect, { x: 0, y: 0, w: W, h: H }); if (!vertical) banda(g); return; }   // from afar the app; in portrait the text goes in the sheet below (DOM)
       g.fillStyle = '#0c0d10'; g.fillRect(0, 0, W, H);
       if (o < 1) { g.globalAlpha = 1 - o; g.drawImage(s.app.c, 0, 0, W, H); }
       g.save(); g.globalAlpha = o;
@@ -410,11 +433,14 @@ ORDER  BY 1;`;
       items.push(() => { g.font = SANS(500, 27 * u); g.fillStyle = 'rgba(241,239,234,.66)'; lineas(g, s.d, ancho).forEach(l => { g.fillText(l, x, y); y += 36 * u; }); y += 34 * u; });
       s.p.forEach(t => items.push(() => { g.font = SANS(500, 23 * u); g.fillStyle = 'rgba(241,239,234,.42)'; g.fillRect(x, y - 8 * u, 14 * u, 1.5 * u);
         g.fillStyle = 'rgba(241,239,234,.9)'; lineas(g, t, ancho - 28 * u).forEach(l => { g.fillText(l, x + 28 * u, y); y += 31 * u; }); y += 12 * u; }));
+      if (s.flujo) items.push(() => { y += 26 * u; g.fillStyle = OR; g.fillRect(x, y - 8 * u, 16 * u, 2 * u); g.font = SANS(600, 20 * u); g.fillStyle = 'rgba(241,239,234,.78)';
+        lineas(g, s.flujo, ancho - 28 * u).forEach(l => { g.fillText(l, x + 28 * u, y); y += 28 * u; }); });   // the flow: what to watch on this screen
       if (s.prueba) items.push(() => { y += 26 * u; g.font = SANS(600, 15 * u); g.fillStyle = 'rgba(241,239,234,.5)'; g.fillText('EN PRODUCCIÓN', x, y); y += 32 * u;
         g.font = SANS(600, 22 * u); g.fillStyle = INK; lineas(g, s.prueba, ancho).forEach(l => { g.fillText(l, x, y); y += 30 * u; }); });
       if (s.pista && s.app.interactivo) items.push(() => { y += 30 * u; g.fillStyle = OR; g.beginPath(); g.arc(x + 6 * u, y - 7 * u, 6 * u, 0, Math.PI * 2); g.fill();
         g.font = SANS(600, 20 * u); g.fillText(s.pista, x + 24 * u, y); });   // orange: it's something you can touch
       items.forEach((fn, i) => { const p = a(i); if (p <= 0) return; g.save(); g.globalAlpha = o * p; g.translate(0, (1 - p) * 14 * u); fn(); g.restore(); });
+      if (o < .5) { g.restore(); g.save(); banda(g); g.restore(); g.save(); g.globalAlpha = o; }
       g.globalAlpha = o * a(items.length); g.font = SANS(500, 16 * u); g.fillStyle = 'rgba(241,239,234,.4)'; g.fillText('Esc · volver        ← →  otro puesto', x, H - H * .08);
       g.restore();
     };
@@ -424,7 +450,8 @@ ORDER  BY 1;`;
     return { tex: T.t, enApp, rect, W, H, abrir() { k = 0; s.app.reset(); },
       // the open one and the one under the cursor at full speed; the rest, 8 times a second (each upload is a 1400 px texture)
       step(dt, abierto, vertical, prisa) { o += ((abierto ? 1 : 0) - o) * (1 - Math.exp(-dt * 6)); if (o < .002) o = 0; if (o > .995) o = 1;
-        k += dt; espera += dt; if (!prisa && o === 0 && espera < .125) return; s.app.manual = abierto; s.app.step(abierto ? espera * (s.vel || 1) : espera); espera = 0; draw(vertical); T.t.needsUpdate = true; } };
+        k += dt; espera += dt; if (s.aviso) { s.aviso.t += dt; if (s.aviso.t > 3) s.aviso = null; }
+        if (!prisa && !s.aviso && o === 0 && espera < .125) return; s.app.manual = abierto; s.app.step(abierto ? espera * (s.vel || 1) : espera); espera = 0; draw(vertical); T.t.needsUpdate = true; } };
   }
 
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 18, 32, 32, 32);
@@ -447,6 +474,33 @@ ORDER  BY 1;`;
     s.h = 0;
   });
   scene.updateMatrixWorld(true);
+
+  /* ---------- the flow: a booking leaves 01 Interfaz and travels the desk, left to right, as an orange point with a
+     tail along a thin line; each screen it passes gets it (its banner from afar; in its demo up close). Only in the office.
+     Movimiento reducido: no point; every screen gets it at once. ---------- */
+  const Y0 = 10.9, Y1 = 7.9, XL = 7.5, ZL = .765, VEL = 1.25;   // plan coords: the line runs in front of the stands
+  const yDe = s => s.lap ? 9.4 : s.y;
+  const linea = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(XL, Y0, ZL), P(XL, Y1, ZL)]),
+    new THREE.LineBasicMaterial({ color: 0xff7a22, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  scene.add(linea);
+  const puntoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const cola = Array.from({ length: 8 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puntoTex, color: i ? 0xff7a22 : 0xffe0c4, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    sp.scale.setScalar(.055 * (1 - i * .1)); sp.visible = false; scene.add(sp); return sp; });
+  let viaje = null;   // { r, y, hecho: Set of posts already reached }
+  const llegar = (i, r) => { const s = PUESTOS[i]; s.aviso = { r, t: 0 }; s.flash = 1; if (s.app.recibir) s.app.recibir(r); };
+  emitir = r => { PUESTOS[0].aviso = { r, t: 0 }; PUESTOS[0].flash = 1;
+    if (reduce) { PUESTOS.forEach((s, i) => { if (i) llegar(i, r); }); return; }
+    viaje = { r, y: Y0, hecho: new Set([0]) }; };
+  function flujo(dt, near) {
+    if (!near) viaje = null; const ver = near && abierto < 0;   // up close the line and the point would cross the screen
+    if (viaje) { viaje.y -= dt * VEL;
+      PUESTOS.forEach((s, i) => { if (!viaje.hecho.has(i) && viaje.y <= yDe(s)) { viaje.hecho.add(i); llegar(i, viaje.r); } });
+      if (viaje.y < Y1 - .35) viaje = null; }
+    linea.material.opacity += ((!ver ? 0 : viaje ? .5 : .14) - linea.material.opacity) * Math.min(1, dt * 5);
+    cola.forEach((sp, i) => { const y = viaje ? Math.min(Y0, viaje.y + i * .05) : 0, on = ver && !!viaje && y >= Y1;
+      sp.visible = on; if (!on) return; sp.position.copy(P(XL, y, ZL + .006)); sp.material.opacity = 1 - i / cola.length; });
+  }
 
   /* ---------- the label of the post under the cursor (DOM, solid dark) and, on phones, the sheet with the text ---------- */
   const tactil = matchMedia('(hover: none)').matches;
@@ -483,7 +537,7 @@ ORDER  BY 1;`;
     return { pos: c0.clone().addScaledVector(nrm, d).add(baja), look: c0.clone().add(baja) };
   }
   function pintarInfo(i) { const s = PUESTOS[i]; infoDe = i;
-    info.innerHTML = `<button class="puesto-info__x" type="button" aria-label="Volver a los puestos">×</button>${s.n ? `<span class="puesto-info__n">${s.n}</span>` : ''}<b>${s.k}</b><p>${s.d}</p><ul>${s.p.map(x => `<li>${x}</li>`).join('')}</ul>${s.prueba ? `<p class="puesto-info__prueba"><span>En producción</span>${s.prueba}</p>` : ''}${s.pista ? `<p class="puesto-info__pista">${s.pista}: toca la pantalla</p>` : ''}`;
+    info.innerHTML = `<button class="puesto-info__x" type="button" aria-label="Volver a los puestos">×</button>${s.n ? `<span class="puesto-info__n">${s.n}</span>` : ''}<b>${s.k}</b><p>${s.d}</p><ul>${s.p.map(x => `<li>${x}</li>`).join('')}</ul>${s.prueba ? `<p class="puesto-info__prueba"><span>En producción</span>${s.prueba}</p>` : ''}${s.pista ? `<p class="puesto-info__pista">${s.pista}: toca la pantalla</p>` : ''}${s.flujo ? `<p class="puesto-info__flujo">${s.flujo}</p>` : ''}`;
     info.querySelector('.puesto-info__x').onclick = e => { e.stopPropagation(); onCerrar && onCerrar(); }; }
 
   let activeK = 0; const v = new THREE.Vector3();
@@ -494,10 +548,12 @@ ORDER  BY 1;`;
     let hov = hoverTag >= 0 ? hoverTag : focoTag; if (hov < 0 && activo && abierto < 0 && mx >= 0) hov = pick({ clientX: mx, clientY: my }, cam);
     let usa = false;   // up close to a screen you can use: the pointer works the app
     if (abierto >= 0) { hov = -1; if (mx >= 0 && PUESTOS[abierto].app.hover) { const r = enPantalla({ clientX: mx, clientY: my }, cam); usa = PUESTOS[abierto].app.hover(r && r.p ? r.p.x : -1, r && r.p ? r.p.y : -1); } }
-    if (near) PUESTOS.forEach((s, i) => s.scr.step(dt, abierto === i, vertical, hov === i));   // the screens only work when you're in the office
+    if (near) PUESTOS.forEach((s, i) => s.scr.step(dt, abierto === i, vertical, hov === i));
+    flujo(dt, near);   // the screens only work when you're in the office
     document.body.classList.toggle('soft-hot', activo && (hov >= 0 || usa));
     PUESTOS.forEach((s, i) => { const on = abierto === i || hov === i; s.h += ((on ? 1 : 0) - s.h) * (1 - Math.exp(-dt * 7));
-      s.mat.color.setScalar(.8 + .2 * s.h); s.glow.material.opacity = abierto === i ? 0 : .5 * s.h; });
+      s.flash = Math.max(0, (s.flash || 0) - dt * 1.4);   // the screen the booking just reached lights up a moment
+      s.mat.color.setScalar(.8 + .2 * Math.max(s.h, s.flash)); s.glow.material.opacity = abierto === i ? 0 : .5 * Math.max(s.h, s.flash * .7); });
     document.body.classList.toggle('puesto-on', abierto >= 0);
     renderer.autoClear = false; renderer.render(scene, cam); renderer.autoClear = ac;
     // the label: only the post under the cursor (on touch screens, all five, small); none up close

@@ -175,7 +175,10 @@ body.soft-hot .sala canvas { cursor: pointer; }
 .sala .puesto-info ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
 .sala .puesto-info li { position: relative; padding-left: 20px; font-size: 15px; } .sala .puesto-info li::before { content: ''; position: absolute; left: 0; top: .66em; width: 10px; height: 1px; background: var(--mut); }
 .sala .puesto-info__prueba { margin-top: 16px !important; color: var(--ink) !important; } .sala .puesto-info__prueba span { display: block; font-size: 12px; color: var(--mut); margin-bottom: 2px; }
-.sala .puesto-info__pista { margin-top: 14px !important; color: var(--or) !important; font-weight: 600; font-size: 14px !important; }   /* naranja: se puede tocar */
+.sala .puesto-info__pista { margin-top: 14px !important; color: #a8460a !important; font-weight: 600; font-size: 14px !important; }   /* naranja oscuro (4,7:1 sobre el gris): se puede tocar */
+/* zona 03, el flujo: qué mirar en esta pantalla cuando llega una reserva (tinta, con la raya naranja de la mesa) */
+.sala .puesto-info__flujo { display: flex; gap: 10px; align-items: baseline; margin-top: 14px !important; font-weight: 600; font-size: 14px !important; }
+.sala .puesto-info__flujo::before { content: ''; flex: none; width: 14px; height: 2px; background: var(--or); transform: translateY(-4px); }
 .sala .puesto-info__x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
 @media (min-aspect-ratio: 1/1) { .sala .puesto-info { display: none; } }
 
