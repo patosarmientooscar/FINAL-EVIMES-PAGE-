@@ -110,12 +110,14 @@ export function createHolomesa({ THREE, renderer, P, scene }) {
     g.fillStyle = TINTA + '.35)'; g.fillRect(X(7.485), Y(11.0), 2, (11.0 - 7.8) * ppm); g.fillRect(X(7.515), Y(11.0), 2, (11.0 - 7.8) * ppm);
     // each post: a node on the rail, its box under the glass and its name, written to be read from the chair
     g.font = `800 ${Math.round(.068 * ppm)}px 'Schibsted Lateral', 'Schibsted Grotesk', system-ui, sans-serif`;
+    const ultimo = Math.min(...nodos.map(n => n.y));   // the right-most post: its name would run off the view, so it ends at its node instead
     nodos.forEach(n => {
       g.strokeStyle = TINTA + '.75)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(X(7.4), Y(n.y + .15), .26 * ppm, .3 * ppm, 10); g.stroke();
       g.fillStyle = NARANJA; g.beginPath(); g.arc(X(7.5), Y(n.y), 9, 0, Math.PI * 2); g.fill();
       g.strokeStyle = TINTA + '.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(7.36), Y(n.y)); g.lineTo(X(7.4), Y(n.y)); g.stroke();
       // lying on the desk: the text runs to the viewer's right (plan y down) and its top points away (plan x up)
-      g.save(); g.translate(X(7.3), Y(n.y + .14)); g.rotate(Math.PI / 2);
+      const fin = n.y === ultimo, largo = n.n ? g.measureText(n.n + ' ').width + 6 + g.measureText(n.k).width : g.measureText(n.k).width;
+      g.save(); g.translate(X(7.3), Y(fin ? n.y - .14 : n.y + .14)); g.rotate(Math.PI / 2); if (fin) g.translate(-largo, 0);
       if (n.n) { g.fillStyle = NARANJA; g.fillText(n.n, 0, 0); g.translate(g.measureText(n.n + ' ').width + 6, 0); }
       g.fillStyle = 'rgba(241, 239, 234, .92)'; g.fillText(n.k, 0, 0); g.restore();
     });
