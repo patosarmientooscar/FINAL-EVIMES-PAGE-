@@ -50,12 +50,14 @@
 .sala.guiado .top > * { opacity: 0; transform: translateY(-6px); }
 .sala.guiado .top .sala-leer:focus-visible { opacity: 1; transform: none; }
 .sala .zone { position: absolute; left: var(--sala-l); bottom: calc(96px + var(--sala-bottom)); pointer-events: none; }
-.sala .zone .n { font-size: 13px; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+.sala .zone .n { font-size: 13px; font-weight: 500; color: rgba(241, 239, 234, .76); text-shadow: 0 1px 10px rgba(0, 0, 0, .65), 0 0 2px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums; }   /* over the light floor: AA */
 .sala .zone h2 { margin: 6px 0 0; max-width: 14ch; font-size: clamp(28px, 4vw, 56px); font-weight: 800; line-height: .94; letter-spacing: -.015em; word-spacing: .14em; text-transform: uppercase; text-wrap: balance; transition: opacity .5s, transform .6s; }
 .sala .zone.out h2, .sala .zone.out .n { opacity: 0; transform: translateY(12px); }
 .sala-nav { position: absolute; left: var(--sala-l); right: var(--sala-r); bottom: calc(24px + var(--sala-bottom)); display: flex; border-top: 1px solid rgba(255, 255, 255, .18); }
 .sala-nav button { flex: 1; min-height: 44px; background: none; border: 0; color: var(--mut); padding: 14px 0 0; text-align: left; cursor: pointer; position: relative; font: 500 13px/1.2 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; transition: color .3s; }
 .sala-nav button:hover { color: var(--ink); }
+/* over the photo the muted numbers fell to 3.7–4.4:1 where the floor is light: a touch brighter and a soft dark halo (AA) */
+.sala-nav button { color: rgba(241, 239, 234, .76); text-shadow: 0 1px 10px rgba(0, 0, 0, .65), 0 0 2px rgba(0, 0, 0, .35); }
 .sala-nav button b { display: block; font-weight: 500; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
 .sala-nav button::before { content: ''; position: absolute; top: -1px; left: 0; height: 1px; width: 0; background: var(--or); transition: width .8s cubic-bezier(.6, 0, .2, 1); }
 .sala-nav button.on { color: var(--ink); } .sala-nav button.on b { color: var(--or); } .sala-nav button.on::before { width: 100%; }
@@ -386,3 +388,88 @@ body.puesto-on .sala .mon-titulo { opacity: 0; pointer-events: none; }
 /* ---------- sin JS o sin WebGL: solo el texto ---------- */
 html:not(.js) .sala, .sala-sin-3d .sala { display: none; }
 html:not(.js) .sala-texto, .sala-sin-3d .sala-texto { padding-top: calc(64px + clamp(48px, 10vh, 120px)); }
+
+/* ---------- el plano (desde backup-antes-holomesa; js/lab/mapa.js) ----------
+   Tinta de plano: azul frío #a9c9ff en líneas finas, solo aquí, en el barrido y en la holomesa de la zona 03.
+   Mini plano abajo a la derecha (un botón: abre el plano completo, también con M); el plano completo, un diálogo
+   de cristal sobre la sala con la planta acotada y la lista de zonas. */
+.sala { --plano: 169, 201, 255; }
+.sala .mapa-mini { position: absolute; right: var(--sala-r); bottom: calc(100px + var(--sala-bottom)); width: 118px; padding: 6px 6px 8px; border-radius: 10px; cursor: pointer;
+  background: rgba(10, 17, 32, .46); border: 1px solid rgba(var(--plano), .22); color: var(--mut); transition: border-color .3s, opacity .4s, transform .4s; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .sala .mapa-mini { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); } }
+.sala .mapa-mini svg { display: block; width: 100%; height: auto; }
+.sala .mapa-mini__k { display: block; margin-top: 4px; text-align: center; font: 500 11px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; }
+.sala .mapa-mini:hover { border-color: rgba(var(--plano), .55); color: var(--ink); }
+.sala .mapa-mini:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+body.puesto-on .sala .mapa-mini, .movs-on .sala .mapa-mini { opacity: 0; transform: translateY(8px); pointer-events: none; }
+
+/* the plan's drawing (both sizes): strokes stay hairline whatever the scale */
+.sala :is(.mapa-mini, .mapa) svg * { vector-effect: non-scaling-stroke; }
+.sala .m-muro { fill: none; stroke: rgba(var(--plano), .8); stroke-width: 1.4; stroke-linejoin: round; }
+.sala .m-fino { fill: none; stroke: rgba(var(--plano), .34); stroke-width: .8; }
+.sala .m-mueble { fill: rgba(var(--plano), .05); stroke: rgba(var(--plano), .55); stroke-width: 1; }
+.sala .m-silla { fill: none; stroke: rgba(var(--plano), .28); stroke-width: .8; }
+.sala .m-col { fill: rgba(var(--plano), .5); }
+.sala .m-vidrio { fill: none; stroke: rgba(var(--plano), .62); stroke-width: 1; stroke-dasharray: 3 2; }
+.sala .m-mesa-luz { fill: rgba(var(--plano), .2); stroke: rgba(var(--plano), .95); stroke-width: 1; }
+.sala .m-planta { fill: none; stroke: rgba(var(--plano), .26); stroke-width: .8; stroke-dasharray: 1.5 1.5; }
+.sala .m-ruta { fill: none; stroke: rgba(241, 239, 234, .32); stroke-width: 1; stroke-dasharray: 2 4; }
+.sala .m-zona circle { fill: #0a1120; stroke: rgba(241, 239, 234, .6); stroke-width: 1; transition: fill .3s, stroke .3s; }
+.sala .m-zona.on circle { fill: var(--or); stroke: var(--or); }
+.sala .m-zona text { fill: var(--ink); font: 600 .32px "Schibsted Lateral", "Schibsted Grotesk", sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sala .m-zona.on text { fill: #fff; }
+.sala .m-yo circle { fill: var(--or); stroke: #0a1120; stroke-width: 1.5; }
+.sala .m-cono { fill: rgba(255, 122, 34, .22); stroke: rgba(255, 122, 34, .5); stroke-width: .8; }
+.sala .m-cota line { stroke: rgba(var(--plano), .5); stroke-width: .8; }
+.sala .m-cota text, .sala .m-espacio { font: 500 .34px "Schibsted Lateral", "Schibsted Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.sala .m-cota text { fill: rgba(var(--plano), .85); }
+.sala .m-espacio { fill: rgba(241, 239, 234, .5); }
+
+/* the full plan */
+.sala .mapa { position: absolute; inset: 0; z-index: calc(var(--z-header, 20) + 5); display: grid; place-items: center; padding: calc(var(--sala-top) + 12px) var(--sala-r) calc(24px + var(--sala-bottom)) var(--sala-l);
+  background-color: rgba(6, 10, 18, .72);
+  background-image: linear-gradient(rgba(var(--plano), .05) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--plano), .05) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: 0; transition: opacity .3s ease; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .sala .mapa { -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); } }
+.sala .mapa.is-on { opacity: 1; }
+.sala .mapa[hidden] { display: none; }
+.sala .mapa__caja { display: grid; grid-template-columns: auto minmax(240px, 320px); grid-template-rows: auto 1fr; gap: 20px clamp(32px, 5vw, 72px); align-items: start; max-height: 100%;
+  transform: translateY(10px) scale(.985); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.sala .mapa.is-on .mapa__caja { transform: none; }
+.sala .mapa__cab { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 20px; padding-right: 56px; position: relative; }
+.sala .mapa__cab h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.01em; }
+.sala .mapa__cab p { margin: 0; font-size: 14px; color: var(--mut); }
+.sala .mapa__x { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(241, 239, 234, .06); border: 1px solid rgba(241, 239, 234, .18); color: var(--ink); transition: background .3s, border-color .3s; }
+.sala .mapa__x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.sala .mapa__x:hover { background: rgba(241, 239, 234, .12); border-color: rgba(241, 239, 234, .4); }
+.sala .mapa__dibujo svg { display: block; height: min(74vh, 720px); height: min(74dvh, 720px); width: auto; max-width: 100%; }
+.sala .mapa .m-zona { cursor: pointer; }
+.sala .mapa .m-zona:hover circle { stroke: var(--or); }
+.sala .mapa__lista { list-style: none; margin: 0; padding: 0; align-self: center; border-top: 1px solid rgba(241, 239, 234, .14); }
+.sala .mapa__lista button { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; width: 100%; padding: 16px 0; text-align: left; cursor: pointer; background: none; border: 0;
+  border-bottom: 1px solid rgba(241, 239, 234, .14); color: var(--ink); font-family: "Schibsted Lateral", "Schibsted Grotesk", sans-serif; }
+.sala .mapa__lista b { grid-row: span 2; font-size: 13px; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.sala .mapa__lista span { font-size: 18px; font-weight: 700; line-height: 1.15; transition: transform .3s; }
+.sala .mapa__lista small { font-size: 13px; line-height: 1.4; color: var(--mut); }
+.sala .mapa__lista button:hover span { transform: translateX(4px); }
+.sala .mapa__lista button[aria-current] b { color: var(--or); }
+.sala .mapa :is(button, .m-zona):focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .sala .mapa { place-items: start center; overflow-y: auto; }
+  .sala .mapa__caja { grid-template-columns: 1fr; width: 100%; max-width: 520px; }
+  .sala .mapa__cab { flex-direction: column; gap: 6px; }
+  .sala .mapa__dibujo { justify-self: center; }
+  .sala .mapa__dibujo svg { height: min(46vh, 460px); height: min(46dvh, 460px); }
+}
+@media (max-width: 720px) {
+  .sala .mapa-mini { width: 72px; padding: 4px 4px 6px; bottom: calc(92px + var(--sala-bottom)); }
+  .chat-on .sala .mapa-mini { opacity: 0; pointer-events: none; }
+}
+
+/* the zone bar while you walk with the wheel: one orange segment that slides with the camera */
+.sala-nav::after { content: ''; position: absolute; top: -1px; left: calc(var(--p, 0) * 20%); width: 20%; height: 1px; background: var(--or); opacity: 0; }
+.sala-nav.paseo::after { opacity: 1; }
+.sala-nav.paseo button::before { width: 0; transition: none; }
+.sala .mapa__caja:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .sala .mapa, .sala .mapa__caja, .sala .mapa-mini { transition: opacity .2s; transform: none; } }

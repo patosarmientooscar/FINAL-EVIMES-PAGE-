@@ -20,6 +20,7 @@
 // Where the 360° photo of the zone 03 stop has each screen: [Δ plan y (− = to the right), Δ height, width ×, height ×], measured
 // against the photo at 1440 × 900 (screens edge to edge). The 3D monitors (sala.js) use the same table, so up close the screen
 // still sits in its bezel. Without it every monitor looked doubled: the photo's own peeking out 15–27 px to the right and above.
+import { createHolomesa } from './holomesa.js';   // desde backup-antes-holomesa: cristal, mesa de luz y haces (js/lab/holomesa.js)
 export const AJUSTE_03 = { 10.9: [-.052, .034, .94, 1], 10.2: [-.047, .030, 1, 1.01], 8.6: [-.058, .021, 1.11, 1.02], 7.9: [-.079, .014, 1.16, 1.035], lap: [-.034, .023, 1, 1] };
 export function createSoftware({ THREE, renderer, P, RoomEnvironment }) {
   const scene = new THREE.Scene();
@@ -28,6 +29,7 @@ export function createSoftware({ THREE, renderer, P, RoomEnvironment }) {
   scene.environmentIntensity = .7;
   scene.add(new THREE.HemisphereLight(0xfff3e6, 0x1a1512, .5));
   const ac = renderer.autoClear;
+  const holo = createHolomesa({ THREE, renderer, P, scene });
   const OR = '#ff7a22', INK = '#f1efea', MONO = "500 {s}px 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
   const mono = s => MONO.replace('{s}', s);
   const SANS = (w, px) => `${w} ${px}px 'Schibsted Lateral', 'Schibsted Grotesk', system-ui, sans-serif`;
@@ -470,13 +472,15 @@ ORDER  BY 1;`;
       const hh = .6 * .58; w = .58; h = hh - .03; cy = .17 + hh / 2; cz = .0115;
     }
     s.w = w * (s.lap ? 1 : AJUSTE_03[s.y][2]); s.scr = pantalla(s, 1400, Math.round(1400 * h / w));   // s.w: real width, for the close-up distance
-    s.mat = new THREE.MeshBasicMaterial({ map: s.scr.tex, toneMapped: false, color: 0xd8d8d8 });
+    s.mat = holo.pantalla(s.scr.tex);   // the holomesa's screen: glass wherever the app is dark
     s.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), s.mat); s.mesh.position.set(cx, cy, cz); g.add(s.mesh);
+    holo.panel(g, s, w, h, cx, cy, cz);
     s.glow = new THREE.Mesh(new THREE.PlaneGeometry(w + .14 * w / .58, h + .14 * w / .58), new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, map: glowTex }));
     s.glow.position.set(cx, cy, cz - .005); g.add(s.glow);
     s.top = new THREE.Object3D(); s.top.position.set(cx, cy + h / 2 + .012, cz); g.add(s.top);   // where the label sits
     s.h = 0;
   });
+  holo.mesa(PUESTOS.map(s => ({ y: s.lap ? 9.4 : s.y, n: s.n, k: s.k })));
   scene.updateMatrixWorld(true);
 
   /* ---------- the flow: a booking leaves 01 Interfaz and travels the desk, left to right, as an orange point with a
@@ -545,7 +549,7 @@ ORDER  BY 1;`;
     info.querySelector('.puesto-info__x').onclick = e => { e.stopPropagation(); onCerrar && onCerrar(); }; }
 
   let activeK = 0; const v = new THREE.Vector3();
-  function render(cam, dt, activo) {
+  function render(cam, dt, activo, holoK = 0) {
     activo = activo || abierto >= 0;                                   // flying to or from a post keeps it on
     activeK += ((activo ? 1 : 0) - activeK) * (1 - Math.exp(-dt * 4));
     const near = cam.position.distanceTo(P(7.2, 9.4, 1)) < 4.2, vertical = innerWidth < innerHeight;
@@ -559,6 +563,7 @@ ORDER  BY 1;`;
       s.flash = Math.max(0, (s.flash || 0) - dt * 1.4);   // the screen the booking just reached lights up a moment
       s.mat.color.setScalar(.8 + .2 * Math.max(s.h, s.flash)); s.glow.material.opacity = abierto === i ? 0 : .5 * Math.max(s.h, s.flash * .7); });
     document.body.classList.toggle('puesto-on', abierto >= 0);
+    if (near) holo.antes(cam, holoK, PUESTOS, dt, abierto);   // copies the frame for the glass to blur, then the glass is drawn with the rest
     renderer.autoClear = false; renderer.render(scene, cam); renderer.autoClear = ac;
     // the label: only the post under the cursor (on touch screens, all five, small); none up close
     PUESTOS.forEach((s, i) => {
