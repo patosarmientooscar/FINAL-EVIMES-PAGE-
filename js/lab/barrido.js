@@ -43,21 +43,30 @@ export function createBarrido({ THREE, renderer, scene, excluir = () => false, s
   const res = new THREE.Vector2();
   const U = { uRes: { value: res }, uA: { value: INICIO }, uB: { value: INICIO }, uK: { value: 0 } };
 
-  // the room's edges, in world coordinates, as one line set
+  // the room's edges, in world coordinates, as one line set. The pieces are noted now (sala.js merges them right after:
+  // their data stays here); the edges are worked out in 8 ms slices while the page is idle (all at once froze the load ~0,6 s)
   scene.updateMatrixWorld(true);
-  const pos = [], v = new THREE.Vector3();
+  const pos = [], v = new THREE.Vector3(), piezas = [];
   scene.traverse(o => {
     if (!o.isMesh || excluir(o)) return;
     const g = o.geometry; if (!g || !g.attributes.position || g.attributes.position.count > 8000) return;
-    const e = new THREE.EdgesGeometry(g, 30), p = e.attributes.position;
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); }
-    e.dispose();
+    piezas.push([g, o.matrixWorld.clone()]);
   });
+  let listo = false;
+  const luego = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 16));
+  function aristas() {
+    const t0 = performance.now();
+    while (piezas.length && performance.now() - t0 < 8) { const [g, mw] = piezas.shift(); const e = new THREE.EdgesGeometry(g, 30), p = e.attributes.position;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mw); pos.push(v.x, v.y, v.z); }
+      e.dispose(); }
+    if (piezas.length) { luego(aristas); return; }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeBoundingSphere(); listo = true;
+  }
   const lineaMat = (alfa) => new THREE.ShaderMaterial({ vertexShader: VERT_LINEA, fragmentShader: FRAG_LINEA, transparent: true, depthWrite: false,
     uniforms: { ...U, uColor: { value: new THREE.Vector3(...TINTA) }, uAlfa: { value: alfa } } });
   const plano = new THREE.Scene();
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  plano.add(new THREE.LineSegments(geo, lineaMat(.92)));
+  const geo = new THREE.BufferGeometry();
+  plano.add(new THREE.LineSegments(geo, lineaMat(.92))); luego(aristas);
 
   // the floor grid: a line every 50 cm (the plan's module), fainter than the furniture
   if (suelo) {
@@ -84,7 +93,7 @@ export function createBarrido({ THREE, renderer, scene, excluir = () => false, s
       else if (tB > INICIO) { tA = Math.min(FIN, tA + dt * VEL); if (tA >= FIN) { tA = INICIO; tB = INICIO; } }
     }
     const visible = reduce ? k > .003 : tB > INICIO && tA < FIN;
-    if (!visible) return;
+    if (!visible || !listo) return;   // in the first second, before its edges are ready, there's no sweep
     renderer.getDrawingBufferSize(res);
     U.uA.value = tA; U.uB.value = tB; U.uK.value = k;
     const a = renderer.autoClear; renderer.autoClear = false;

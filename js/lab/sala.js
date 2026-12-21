@@ -19,11 +19,9 @@
    · desde antes-coche: el superdeportivo en el sitio de la derecha (js/lab/coche3d.js, el
      modelo GLB de Higgsfield con GLTFLoader; se descarga al acercarse a la mesa): en foco,
      la rueda o deslizar en vertical lo desmonta y lo monta; arrastrar a los lados lo gira.
-   · desde backup-antes-pantallas: la zona 03 en cinco puestos (js/lab/software-puestos.js): sin cards; al
-     tocar uno, la cámara se acerca (volar, sin cambiar de zona) hasta que el monitor llena la vista y la
-     pantalla se convierte en la explicación; Esc, la rueda, tocar fuera o la barra vuelven a los cinco;
-     ← → pasan al de al lado. Sin minimapa ni botón Volver; la guía ("Arrastra para mirar") solo hasta
-     el primer gesto.
+   · desde backup-antes-caos: la zona 03 es «Del caos a tu herramienta» (js/lab/caos.js): sin ordenadores; la
+     pared del fondo es una ciudad de neón y delante flotan los papeles de un negocio, que «Automatízalo» junta
+     en una herramienta. Sin minimapa ni botón Volver; la guía ("Arrastra para mirar") solo hasta el primer gesto.
    Las paradas, los vuelos, las fotos 360° y Farol (js/lab/farol.js), igual.
    Estilos: css/lab-sala.css
    ========================================================================== */
@@ -36,10 +34,12 @@ import { createOndas } from './ondas3d.js';
 import { createEdificio } from './edificio3d.js';
 import { createCoche } from './coche3d.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createSoftware, AJUSTE_03 } from './software-puestos.js';
+import { createCaos } from './caos.js';
 import { createWebs } from './webs-puestos.js';
 import { createBarrido } from './barrido.js';
 import { createMapa } from './mapa.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fusionar } from './fusionar.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -53,10 +53,12 @@ catch (e) { document.documentElement.classList.add('sala-sin-3d'); console.warn(
 sala3d: {   // todo lo que sigue necesita WebGL
 if (!renderer) break sala3d;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.debug.checkShaderErrors = false;   // asking each shader for its log made the browser wait for it (1,5 s on load); the scenes compile in the background (compileAsync, below)
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // nothing in the room moves: its shadows are drawn in the first frames only (the loop asks for them), not 60 times a second
 sala.prepend(renderer.domElement);   // dentro de la sala (la página sigue debajo)
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0c12);
 scene.fog = new THREE.Fog(0x0a0c12, 22, 40);
@@ -99,12 +101,6 @@ const city = canvasTex(2048, 512, (g, w, h) => {
     }
   }
 });
-const codeTex = canvasTex(512, 320, (g, w, h) => {
-  g.fillStyle = '#0b0e14'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 26; i++) { const ind = (i % 5) * 14; let x = 16 + ind; const y = 16 + i * 11.5;
-    for (let k = 0; k < 4 + rnd() * 5; k++) { const len = 12 + rnd() * 50; g.fillStyle = ['#e9e7e2', '#ff8a3d', '#8a8f98', '#c9b28a'][Math.floor(rnd() * 4)]; g.globalAlpha = .75; g.fillRect(x, y, len, 4); x += len + 6; } }
-  g.globalAlpha = 1;
-});
 const leafTex = canvasTex(256, 256, (g) => { g.fillStyle = '#2f5a2a'; g.beginPath(); g.ellipse(128, 128, 70, 120, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#4c7a3e'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 20); g.lineTo(128, 236); g.stroke(); });
 
 /* ---------- materials ---------- */
@@ -117,7 +113,6 @@ const M = {
   frame: new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .4, metalness: .6 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .12, envMapIntensity: 1.6, depthWrite: false }),
   screen: new THREE.MeshStandardMaterial({ color: 0x050507, roughness: .25, metalness: .2, envMapIntensity: 1.2 }),
-  code: new THREE.MeshBasicMaterial({ map: codeTex, toneMapped: false }),
   black: new THREE.MeshStandardMaterial({ color: 0x111215, roughness: .5, metalness: .4 }),
   orange: new THREE.MeshStandardMaterial({ color: 0xc8541c, roughness: .7 }),
   lampShade: new THREE.MeshStandardMaterial({ color: 0xff7a22, roughness: .35, emissive: 0xff6a10, emissiveIntensity: .25 }),
@@ -291,19 +286,11 @@ for (const y of [y0, 7.8, d0, d1, 11.0, y1]) box(.035, H, .035, fx, y, 0, M.fram
 for (const x of [fx, 6.2, XR]) { box(.035, H, .035, x, y0, 0, M.frame, false); box(.035, H, .035, x, y1, 0, M.frame, false); }
 box(.035, .035, y1 - y0, fx, (y0 + y1) / 2, H - .035, M.frame, false); box(.035, .035, y1 - y0, fx, (y0 + y1) / 2, 0, M.frame, false);
 box(.035, .035, .8, fx + .4, d1, 2.3, M.frame, false);
+// the desk stays (its depth hides what is behind it); no computers on it any more: zone 03 is js/lab/caos.js
 rbox(.8, .04, 4.2, .01, 7.4, 9.4, .72, M.white); for (const y of [7.6, 8.8, 10.0, 11.2]) box(.7, .72, .04, 7.4, y, 0, M.white);
-for (const y of [7.9, 8.6, 10.2, 10.9]) { const a = AJUSTE_03[y];   // placed where the photo has them (see software-puestos.js)
-  monitor(7.62, y + a[0], -Math.PI / 2, .74 + a[1], M.code, .6).scale.set(a[2], a[3], 1); keyboard(7.2, y, -Math.PI / 2, .74); }
-// laptop, open, screen facing the chair
-{ const g = group(7.25, 9.4 + AJUSTE_03.lap[0], -Math.PI / 2, .74 + AJUSTE_03.lap[1]);
-  part(g, new RoundedBoxGeometry(.32, .012, .22, 2, .005), M.steel, 0, .006, 0);
-  const lid = new THREE.Group(); lid.position.set(0, .012, -.11); lid.rotation.x = -.28; g.add(lid);
-  part(lid, new RoundedBoxGeometry(.32, .21, .008, 2, .004), M.steel, 0, .105, 0);
-  const ls = part(lid, new THREE.PlaneGeometry(.29, .18), M.code, 0, .105, .0045); ls.castShadow = false; }
 mug(7.5, 11.6, .74); mug(7.45, 7.2, .74, M.lampShade);
 chair(6.7, 9.4, -Math.PI / 2, M.fabricBk); chair(6.85, 8.0, -Math.PI / 2 - .3, M.fabricBk); chair(6.85, 10.9, -Math.PI / 2 + .25, M.fabricBk);
 const softL = new THREE.PointLight(0xffd2a8, 3, 5, 2); softL.position.copy(P(6.6, 9.4, 2.6)); scene.add(softL);
-const codeGlow = new THREE.PointLight(0x9fb4ff, .6, 2.5, 2); codeGlow.position.copy(P(7.1, 9.4, 1.2)); scene.add(codeGlow);
 
 /* ---------- 04 agent: platform under the orange spot ---------- */
 cyl(1.35, 1.4, .18, 0, 16.2, 0, M.dark, 96);
@@ -325,32 +312,13 @@ const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceT
 const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/3477a770-4c66-42fd-b542-abcaff8eeae4.glb';
 const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
 const PIEZAS = [ondas, edificio, coche];
-// zona 03: los cuatro puestos (Interfaz, Código, Datos y Seguridad), uno por monitor, con su card de cristal
-// Sus pantallas (5 lienzos, 4 de 1024×562) se redibujan cada fotograma: subirlas todas a la GPU dejaba la zona 03 a 3 fps.
-// Desde aquí, sin tocar el módulo: los lienzos, en CPU (subir a WebGL un lienzo 2D acelerado lo lee de vuelta) y, en
-// el bucle, subirPantallas() sube como mucho 2 por fotograma, por turnos (≤ 24/s cada una; con movimiento reducido, 2/s).
+// zona 01: sus lienzos, en CPU (subir a WebGL un lienzo 2D acelerado lo lee de vuelta)
 const getCtx = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (t, o) { return getCtx.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); };
-const software = createSoftware({ THREE, renderer, P, RoomEnvironment });
 // zona 01: las webs reales (Disco Producción y LouArte, js/lab/webs-reales.js) en el monitor de la izquierda, con su panel al lado
 const webs = createWebs({ THREE, renderer, P, RoomEnvironment });
 HTMLCanvasElement.prototype.getContext = getCtx;
-software.onPick = i => abrirPuesto(i); software.onCerrar = () => cerrarPuesto();
 webs.onPick = i => abrirPuesto(i); webs.onCerrar = () => cerrarPuesto();
-const subirPantallas = (() => {
-  const hueco = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1000 / 24, cola = [], vistos = new Set();
-  software.scene.traverse(o => { const t = o.material && (o.material.map || (o.material.uniforms && o.material.uniforms.map && o.material.uniforms.map.value));   /* the glass screens keep theirs in a uniform */ if (!t || !t.isCanvasTexture || t.image.width < 512 || vistos.has(t)) return; vistos.add(t);
-    const c = { t, sucio: false, ultima: -1e9 }; Object.defineProperty(t, 'needsUpdate', { set(v) { if (v === true) c.sucio = true; }, configurable: true }); cola.push(c); });
-  // el módulo solo las dibuja cerca del despacho: lejos salían en negro encima de los monitores de la foto; ahí, ocultas
-  const pantallas = software.scene.children.filter(g => g.isGroup), centro = P(7.2, 9.4, 1); let cercaAntes = null;
-  return () => {
-    const cerca = cam.position.distanceTo(centro) < 4.2;
-    if (cerca !== cercaAntes) { cercaAntes = cerca; pantallas.forEach(g => { g.visible = cerca; }); }
-    const ahora = performance.now(); let n = 0;
-    cola.filter(c => c.sucio && ahora - c.ultima >= hueco).sort((a, b) => a.ultima - b.ultima).forEach(c => {
-      if (n++ >= 2) return; c.sucio = false; c.ultima = ahora; c.t.version++; c.t.source.needsUpdate = true; });
-  };
-})();
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -358,7 +326,7 @@ const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, 
 veloS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veloM)); let veloK = 0;
 // sus cards (.movs), la etiqueta del piso y el fundido los crean los módulos en <body>: a la sala, como el chat
 // (absolutos, no fijos a la ventana; la sala mide una pantalla y empieza arriba: las coordenadas son las mismas)
-document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .puesto-tag, body > .puesto-info, body > .mon-titulo, body > .web-panel, body > .mon-flecha').forEach(el => sala.insertBefore(el, document.getElementById('load')));
+document.querySelectorAll('body > .movs, body > .piso-tag, body > .fundido, body > .piezas-svg, body > .pieza-tag, body > .mon-titulo, body > .web-panel, body > .mon-flecha').forEach(el => sala.insertBefore(el, document.getElementById('load')));
 
 /* ---------- plants ---------- */
 // fiddle-leaf fig: broad violin-shaped leaves with veins, a few branches, matte ceramic pot with rim and soil
@@ -403,7 +371,7 @@ const STOPS = [
   { n: '00', h: 'La sala', k: 'Entrada', pos: P(.4, .4, 1.6), look: P(.6, 12, 1.0), d: 'La puerta. Desde aquí se ve todo el laboratorio.' },
   { n: '01', h: 'Páginas web', k: 'Webs', pos: P(2.1, 2.55, 1.45), look: P(2.1, 4.6, 1.0), d: 'Dos webs reales y la tuya, montada en vivo.' },
   { n: '02', h: 'Animaciones 3D', k: '3D', pos: P(.4, 8.6, 1.2), look: P(-1.95, 8.6, .75), d: 'Piezas en 3D que se giran, se desmontan y se recorren.' },
-  { n: '03', h: 'Desarrollo y software', k: 'Software', pos: P(5.4, 9.4, 1.5), look: P(8, 9.4, 1.0), d: 'La mesa de luz: una reserva cruza el sistema, capa a capa.' },
+  { n: '03', h: 'Desarrollo y software', k: 'Software', pos: P(5.4, 9.4, 1.5), look: P(8, 9.4, 1.0), d: 'Del caos a tu herramienta: elige un negocio y automatízalo.' },
   { n: '04', h: 'Agente IA', k: 'Agente', pos: P(.1, 11.5, 1.5), look: P(0, 16.2, .8), d: 'Farol, el agente de IA del laboratorio. Pregúntale.' },
 ];
 const HIT = [ // clickable objects in the room → zone
@@ -420,7 +388,7 @@ function go(i, fromHistory) {
   yaSabe(); puestoPendiente = -1; paseo = null;
   if (!fromHistory && i !== cur) history.pushState({ z: i }, '', '#zona-' + STOPS[i].n);   // the browser's back button goes to the previous zone (a jump back to the zone of a walk under way isn't a new step)
   if (chat.abierto) chat.cerrar();
-  mesa(null); software.abierto = -1; webs.abierto = -1;
+  mesa(null); webs.abierto = -1;
   const a = camPos.clone(), b = STOPS[i].pos.clone(), la = camLook.clone(), lb = STOPS[i].look.clone();
   // one curve over the open centre of the room, slightly raised, so the camera never cuts through furniture
   const mid = a.clone().lerp(b, .5); mid.x = THREE.MathUtils.lerp(mid.x, .6, .6); mid.y = Math.max(a.y, b.y) + .35;
@@ -429,11 +397,11 @@ function go(i, fromHistory) {
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));   // after a full 360° look, return the short way
   cur = i; yawT = 0; pitchT = 0; ui(); ensurePano(i);   // start loading the destination's photo during the flight
 }
-// zone 03: fly up close to one post (and back to the four) without changing zone
+// zone 01: fly up close to its monitor (and back) without changing zone
 function volar(b, lb, dur = 1.1) { const a = camPos.clone(), la = camLook.clone(), mid = a.clone().lerp(b, .5); mid.y += .06;
   fly = { a, b: b.clone(), mid, la, lb: lb.clone(), t: 0, dur }; yawT = 0; pitchT = 0; }
-// the zones with posts you can go up close to: 01 (the landing) and 03 (the five screens). Same moves for both.
-const PUESTOS_DE = { 1: webs, 3: software }, abiertoAlguno = () => software.abierto >= 0 || webs.abierto >= 0;
+// the zone with a post you can go up close to: 01 (the webs). Zone 03 (js/lab/caos.js) is used from where you stand.
+const PUESTOS_DE = { 1: webs }, abiertoAlguno = () => webs.abierto >= 0;
 // pedido en pleno vuelo (el título o la etiqueta ya se pueden pulsar): se abre al aterrizar; si no, volar() salía
 // desde donde iba la cámara, en línea recta, y atravesaba las sillas
 let puestoPendiente = -1;
@@ -454,7 +422,7 @@ function colocarPaseo(p) { const i = Math.min(STOPS.length - 2, Math.floor(p)), 
 function pasear(d) {
   if (!paseo) {
     if (fly) return;   // a flight (or going up close) is under way: it finishes first
-    yaSabe(); puestoPendiente = -1; if (chat.abierto) chat.cerrar(); mesa(null); software.abierto = -1; webs.abierto = -1;
+    yaSabe(); puestoPendiente = -1; if (chat.abierto) chat.cerrar(); mesa(null); webs.abierto = -1;
     paseo = { p: cur, tgt: cur, ultima: 0, dir: 0, iman: false }; fly = { paseo: true }; yawT = 0; pitchT = 0; ui();
   }
   paseo.tgt = THREE.MathUtils.clamp(paseo.tgt + d / RUEDA_ZONA, 0, STOPS.length - 1);
@@ -511,13 +479,14 @@ cv.addEventListener('pointermove', e => {
     const free = !!panoAt();   // inside a 360° photo: look all the way round
     if (drag.moved > 5) yaSabe();
     yawT = free ? drag.yaw - dx * .004 : THREE.MathUtils.clamp(drag.yaw - dx * .004, -1.1, 1.1); pitchT = THREE.MathUtils.clamp(drag.pitch - dy * .003, free ? -1.1 : -.45, free ? 1.1 : .45); if (drag.moved > 4) cv.classList.add('drag'); return; }
-  cv.classList.toggle('hot', !fly && (hitZone(e) >= 0 || (cur === 2 && PIEZAS.some(o => o.pick(e, cam)))));   // en vuelo el clic no hace nada: sin mano
+  cv.classList.toggle('hot', !fly && ((cur === 3 && caos.pick(e, cam)) || hitZone(e) >= 0 || (cur === 2 && PIEZAS.some(o => o.pick(e, cam)))));   // en vuelo el clic no hace nada: sin mano
 });
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; cv.classList.remove('drag'); if (was && was.moved < 5) {
   if (fly) return;   // en vuelo no se elige nada: el rayo salía de la cámara a medio camino y caía en otra zona (tocar la mesa de webs llevaba a software)
   if (cur === 2) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
     if (hit) { if (hit.focused && hit.click) hit.click(e, cam); else mesa(hit); return; } if (mesaFoco()) { mesa(null); return; } }       // click on the dark around it: back to the table
-  if ((cur === 1 || cur === 3) && !fly) { const m = PUESTOS_DE[cur], i = m.pick(e, cam); if (i >= 0) { if (m.abierto !== i) abrirPuesto(i); else m.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post (zone 01 or 03): go up close · its screen, up close: use it · elsewhere: back
+  if (cur === 1) { const m = PUESTOS_DE[cur], i = m.pick(e, cam); if (i >= 0) { if (m.abierto !== i) abrirPuesto(i); else m.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post (zone 01): go up close · its screen, up close: use it · elsewhere: back
+  if (cur === 3 && caos.click(e, cam)) return;   // zone 03: a loose piece (automate it) or a module of the tool
   const z = hitZone(e); if (z >= 0) go(z); } });
 // la caja más cercana, no la primera de la lista: una zona al fondo no gana a la que tienes delante
 function hitZone(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3();
@@ -545,7 +514,6 @@ addEventListener('keydown', e => {
   if (!enSala() || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .cabecera'))) return;
   if (e.key === 'Backspace' || e.key === 'Escape') { if (abiertoAlguno() || cur > 0) { e.preventDefault(); atras(); } return; }   // de cerca de un puesto: primero, a los cinco
   if (webs.abierto >= 0 && e.key.startsWith('Arrow')) { e.preventDefault(); return; }   // up close to the landing the arrows don't change zone
-  if (software.abierto >= 0 && ['ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); if (!fly) abrirPuesto((software.abierto + (e.key === 'ArrowRight' ? 1 : -1) + software.total) % software.total); return; }   // de cerca: el puesto de al lado
   if (cur === STOPS.length - 1 && e.key === 'ArrowDown') return;   // al final, la flecha baja al texto
   if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); go(Math.min(STOPS.length - 1, cur + 1)); }
   if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); go(Math.max(0, cur - 1)); } });
@@ -554,12 +522,15 @@ addEventListener('keydown', e => {
 // built now, before the 360° spheres: its lines are the room's own edges (no city, no leaves) and a 50 cm floor grid
 const barrido = createBarrido({ THREE, renderer, scene, excluir: o => o === cityPlane || o.material === M.fig || o.material === M.leaf,
   suelo: { x0: XL, x1: XR, z0: -D, z1: 0, y: .003 } });
+fusionar({ THREE, scene, merge: mergeGeometries });   // the room, one mesh per material (after the sweep has read each piece's edges)
 const enPlanta = v => [v.x, -v.z];
 const ruta = []; for (let i = 0; i < STOPS.length - 1; i++) { const t = tramo(i), v = new THREE.Vector3();
   for (let s = i ? 1 : 0; s <= 16; s++) ruta.push(enPlanta(enCurva(t, s / 16, v))); }
 const mapa = createMapa({ sala, ruta, zonas: STOPS.map(s => { const [x, y] = enPlanta(s.pos); return { n: s.n, h: s.h, k: s.k, d: s.d, x, y }; }), onIr: i => go(i) });
-const TINTE_03 = new THREE.Color(.085, .12, .23);   // linear: ~#4f6187 on the white wall   // zona 03, la holomesa: the office goes night-blue around the light table
-let holoK = 0, veloAzul = 0;
+const TINTE_03 = new THREE.Color(.05, .068, .13);   // linear: the glass office goes deep night-blue around the city (zona 03)
+let holoK = 0;
+// zona 03: la ciudad, la mesa oscura, los papeles y la herramienta (its own scene, drawn after the room, with the room's depth)
+const caos = createCaos({ THREE, renderer, P, stop: STOPS[3], sala });
 
 const HF = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/';
 
@@ -585,14 +556,49 @@ Object.entries(PANOS).forEach(([z, url]) => {
   scene.add(s); panos.push({ z: +z, s, m, url, ready: false, loading: false });
 });
 // one 8K panorama is ~180 MB of GPU memory: load a zone's photo only when you go there, free the others once you've left
+// an 8K JPEG decoded on the main thread froze the page on every arrival: createImageBitmap decodes it off the main thread
+// (same check as three's GLTFLoader: old Safari and Firefox get the plain loader)
+const UA = navigator.userAgent, verSafari = /Safari\//.test(UA) && !/Chrome|Chromium|Android/.test(UA) ? +(UA.match(/Version\/(\d+)/) || [0, 0])[1] : -1,
+  verFirefox = /Firefox\//.test(UA) ? +(UA.match(/Firefox\/(\d+)/) || [0, 0])[1] : -1;
+const enBitmap = typeof createImageBitmap === 'function' && !(verSafari >= 0 && verSafari < 17) && !(verFirefox >= 0 && verFirefox < 98);
+const bitmaps = enBitmap ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' }) : null;
+if (bitmaps) bitmaps.setCrossOrigin('anonymous');
 function ensurePano(z) {
   const p = panos.find(q => q.z === z); if (!p || p.ready || p.loading) return; p.loading = true;
-  new THREE.TextureLoader().load(p.url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    if (!p.loading) { t.dispose(); return; } p.m.map = t; p.m.needsUpdate = true; p.ready = true; p.loading = false; }, undefined, () => { p.loading = false; });
+  const lista = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (!p.loading) { suelta(t); return; } p.m.map = t; p.m.needsUpdate = true; p.ready = true; p.loading = false; };
+  const falla = () => { p.loading = false; };
+  if (bitmaps) bitmaps.load(p.url, bmp => porTiras(bmp, p).then(t => t && lista(t)), undefined, falla);
+  else new THREE.TextureLoader().load(p.url, lista, undefined, falla);
+}
+const suelta = t => { const im = t.image; t.dispose(); if (im && typeof im.close === 'function') im.close(); if (t.userData.gl) renderer.getContext().deleteTexture(t.userData.gl); };
+// an 8K photo went to the GPU in one go: ~540 ms frozen on arrival at every zone. Now it goes up in 128-row strips,
+// a few per frame (~8 ms each), into a texture we make ourselves; three only binds it (version 0: it never uploads it)
+const TIRA = 128, tiras = [];
+async function porTiras(bmp, p) {
+  const W = bmp.width, H = bmp.height, lista = [];
+  for (let y = 0; y < H; y += TIRA) lista.push(y);   // rows of the one bitmap (cutting it into bitmaps ran on the main thread)
+  if (!p.loading) { bmp.close(); return null; }
+  const gl = renderer.getContext(), tex = gl.createTexture(); renderer.state.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.SRGB8_ALPHA8, W, H);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return new Promise(fin => tiras.push({ tex, lista, p, fin, W, H, bmp }));
+}
+function subeTiras() {   // in the loop: ~6 ms of strips per frame
+  const job = tiras[0]; if (!job) return;
+  if (!job.p.loading) { job.bmp.close(); renderer.getContext().deleteTexture(job.tex); tiras.shift(); job.fin(null); return; }
+  const gl = renderer.getContext(), t0 = performance.now(); renderer.state.bindTexture(gl.TEXTURE_2D, job.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  while (job.lista.length && performance.now() - t0 < 6) { const y = job.lista.shift(), h = Math.min(TIRA, job.H - y);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, job.W, h, gl.RGBA, gl.UNSIGNED_BYTE, job.bmp); }
+  gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);   // three never sets it: leave it as it found it
+  if (job.lista.length) return;
+  tiras.shift(); job.bmp.close(); const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.userData.gl = job.tex;
+  const pr = renderer.properties.get(t); pr.__webglTexture = job.tex; job.fin(t);
 }
 function releasePanos() {
   panos.forEach(p => { if (p.z === cur || p.m.opacity > .01) return;
-    if (p.m.map) { p.m.map.dispose(); p.m.map = null; p.m.needsUpdate = true; } p.ready = false; p.loading = false; });
+    if (p.m.map) { suelta(p.m.map); p.m.map = null; p.m.needsUpdate = true; } p.ready = false; p.loading = false; });
 }
 ensurePano(0);
 const panoAt = () => panos.find(p => p.z === cur && p.ready && !fly);
@@ -608,7 +614,7 @@ function updatePanos(dt) {
 /* ---------- loop ---------- */
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 const clock = new THREE.Clock(); const look = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-let breathe = 0, respira = 1;
+let breathe = 0, respira = 1, sombras = 30; const listo = new Set();   // listo: scenes whose shaders are compiled   // sombras: frames left in which the shadows are drawn again
 let salaVisible = true;
 new IntersectionObserver(es => { salaVisible = es[0].isIntersecting; }).observe(sala);
 renderer.setAnimationLoop(() => {
@@ -624,7 +630,7 @@ renderer.setAnimationLoop(() => {
   yaw += (yawT - yaw) * (1 - Math.exp(-dt * 8)); pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 8));
   fwd.subVectors(camLook, camPos); const dist = fwd.length(); fwd.normalize();
   fwd.applyAxisAngle(up, yaw); const right = new THREE.Vector3().crossVectors(fwd, up).normalize(); fwd.applyAxisAngle(right, pitch);
-  // zonas 01 y 03 en vertical: la cámara abre el plano (en 58° no entraba ningún monitor, ni de cerca el puesto entero)
+  // zonas 01 y 03 en vertical: la cámara abre el plano (en 58° no entraba ningún monitor; en la 03, los papeles y la herramienta: caos.js hace la misma cuenta)
   const fovT = (cur === 3 || cur === 1) && cam.aspect < 1 ? Math.min(96, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / cam.aspect))) : 58;
   if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * (1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix(); }
   // tiny hand-held breathing; up close to a post it fades out: the screen stays still under the pointer (square to the camera)
@@ -634,19 +640,24 @@ renderer.setAnimationLoop(() => {
   const moviendo = !!(fly && (fly.zona || fly.paseo));   // between zones (not going up close to a post)
   holoK += ((cur === 3 && !moviendo ? 1 : 0) - holoK) * (1 - Math.exp(-dt * 2.4));
   const p3 = panos[3]; if (p3) p3.m.color.setRGB(1, 1, 1).lerp(TINTE_03, holoK);
+  if (sombras > 0) { sombras--; renderer.shadowMap.needsUpdate = true; }
+  subeTiras();
+  if (!listo.has(scene)) return;   // the room's shaders are still compiling (the loading screen is up)
   updatePanos(dt); if (!edificio.dentro) { renderer.render(scene, cam); barrido.render(cam, dt, moviendo); } const foc = mesaFoco();
   mapa.update(cam.position.x, -cam.position.z, Math.atan2(fwd.x, -fwd.z), moviendo ? -1 : cur);
   if (paseo) { nav.classList.add('paseo'); nav.style.setProperty('--p', paseo.p.toFixed(4)); } else nav.classList.remove('paseo'); if (!foc) PIEZAS.forEach(o => o.setAway(false));
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
-  // zona 03 up close: the room behind the open screen goes night-blue too (away from the photo, the 3D room shows)
-  veloAzul += ((cur === 3 && software.abierto >= 0 ? .8 * holoK : 0) - veloAzul) * (1 - Math.exp(-dt * 4));
-  if (veloAzul > .003 && veloK <= .002) { veloM.color.setHex(0x081224); veloM.opacity = veloAzul; const a = renderer.autoClear; renderer.autoClear = false; renderer.render(veloS, veloC); renderer.autoClear = a; veloM.color.setHex(0x07080a); }
+  if (listo.has(caos)) caos.render(cam, dt, holoK);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
-  if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
-  if (veloK < .5) { subirPantallas(); software.render(cam, dt, cur === 3 && !fly, holoK); webs.render(cam, dt, cur === 1 && !fly); }
+  if (veloK < .5 && listo.has(farol)) farol.render(cam, dt);
+  if (listo.has(ondas)) ondas.render(cam, dt); if (listo.has(edificio)) edificio.render(cam, dt); if (listo.has(coche)) coche.render(cam, dt);
+  if (veloK < .5 && listo.has(webs)) webs.render(cam, dt, cur === 1 && !fly);
   document.body.classList.toggle('puesto-on', abiertoAlguno());
 });
-document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
-window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, software, webs, mesa, cam };
+// every scene compiles its shaders in the background (no frozen first frame); each one is drawn once it's ready.
+// The room first, and the loading screen goes once it can be drawn.
+const quitaCarga = () => { const l = document.getElementById('load'); if (!l) return; l.style.opacity = 0; setTimeout(() => l.remove(), 900); };
+const compila = (clave, sc) => (renderer.compileAsync ? renderer.compileAsync(sc, cam) : Promise.resolve()).catch(e => console.warn('[sala] compilar', e)).then(() => listo.add(clave));
+compila(scene, scene).then(() => { quitaCarga(); for (const m of [farol, ondas, edificio, coche, webs, caos]) compila(m, m.scene); });
+window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, caos, webs, mesa, cam };
 }   // sala3d

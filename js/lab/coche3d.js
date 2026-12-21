@@ -154,14 +154,16 @@ export function createCoche({ THREE, renderer, at, faceTo, center, url, GLTFLoad
     let rnd = 1234567; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < N; i++) { const r = rand() * tot; let lo = 0, hi = nt - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < r) lo = mid + 1; else hi = mid; }
       seeds.set(cen.subarray(lo * 3, lo * 3 + 3), i * 3); }
-    const cell = Math.sqrt(tot / N) * 1.2, key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`, grid = new Map();
+    // numeric cell keys (they were strings: one per lookup, ~1 s on arrival at the zone); same cells, same order, same result
+    const cell = Math.sqrt(tot / N) * 1.2, celda = (i, j, k) => ((i + 512) * 1024 + (j + 512)) * 1024 + (k + 512),
+      key = (x, y, z) => celda(Math.floor(x / cell), Math.floor(y / cell), Math.floor(z / cell)), grid = new Map();
     for (let i = 0; i < N; i++) { const k = key(seeds[i * 3], seeds[i * 3 + 1], seeds[i * 3 + 2]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
     const own = new Int32Array(nt);
     for (let t = 0; t < nt; t++) {
       const x = cen[t * 3], y = cen[t * 3 + 1], z = cen[t * 3 + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
       let best = -1, bd = 1e9;
       for (let r = 1; best < 0 && r < 8; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) {
-        const l = grid.get(`${cx + i},${cy + j},${cz + k}`); if (!l) continue;
+        const l = grid.get(celda(cx + i, cy + j, cz + k)); if (!l) continue;
         for (const s of l) { const dx = seeds[s * 3] - x, dy = seeds[s * 3 + 1] - y, dz = seeds[s * 3 + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = s; } } }
       own[t] = best;
     }

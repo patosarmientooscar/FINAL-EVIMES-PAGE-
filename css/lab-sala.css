@@ -473,3 +473,34 @@ body.puesto-on .sala .mapa-mini, .movs-on .sala .mapa-mini { opacity: 0; transfo
 .sala-nav.paseo button::before { width: 0; transition: none; }
 .sala .mapa__caja:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .sala .mapa, .sala .mapa__caja, .sala .mapa-mini { transition: opacity .2s; transform: none; } }
+
+/* ---------- zona 03 «Del caos a tu herramienta» (desde backup-antes-caos; js/lab/caos.js) ----------
+   La ficha de los controles: el negocio (la palabra activa en tinta con la raya naranja, como el interruptor de
+   #para-quien), la frase de lo que se ve (aria-live) y «Automatízalo». Sólida, sin cristal: va sobre la ciudad. */
+.sala .caos-ui { position: absolute; z-index: 3; left: var(--sala-l); top: calc(var(--sala-top) + 28px); width: min(352px, calc(100% - var(--sala-l) - var(--sala-r)));
+  padding: 20px 22px 22px; border-radius: 14px; background: rgba(6, 10, 20, .82); border: 1px solid rgba(169, 201, 255, .2); color: var(--ink);
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.sala .caos-ui.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.sala .caos-ui__q { margin: 0; font-size: 13px; font-weight: 500; color: rgba(241, 239, 234, .72); }
+.sala .caos-ui__negs { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 6px; }
+.sala .caos-ui__negs button { position: relative; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; color: rgba(241, 239, 234, .52);
+  font: 800 22px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; letter-spacing: -.02em; transition: color .3s; }
+.sala .caos-ui__negs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
+.sala .caos-ui__negs button:hover { color: rgba(241, 239, 234, .8); }
+.sala .caos-ui__negs button[aria-checked="true"] { color: var(--ink); } .sala .caos-ui__negs button[aria-checked="true"]::after { transform: scaleX(1); }
+.sala .caos-ui__negs button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: 2px; }
+.sala .caos-ui__txt { margin: 12px 0 0; min-height: 5.8em; font-size: 15px; line-height: 1.45; color: rgba(241, 239, 234, .88); text-wrap: pretty; }
+.sala .caos-ui__go { margin-top: 16px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--or); color: #0b0c0f; cursor: pointer;
+  font: 700 16px/1 "Schibsted Lateral", "Schibsted Grotesk", sans-serif; transition: background .2s, transform .15s; }
+.sala .caos-ui__go:hover { background: #ff9147; } .sala .caos-ui__go:active { transform: scale(.97); }
+.sala .caos-ui__go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .sala .caos-ui { top: calc(var(--sala-top) + 8px); left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; padding: 12px 16px 14px; border-radius: 12px; }
+  .sala .caos-ui__q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the radiogroup keeps its name */
+  .sala .caos-ui__negs { flex-wrap: nowrap; justify-content: space-between; gap: 0 8px; margin-top: 0; } .sala .caos-ui__negs button { font-size: 15px; min-height: 40px; } .sala .caos-ui__negs button::after { bottom: 7px; }
+  .sala .caos-ui__txt { margin-top: 6px; min-height: 0; font-size: 13px; line-height: 1.4; }
+  .sala .caos-ui__go { margin-top: 10px; min-height: 44px; font-size: 15px; }
+  /* zone 03 on a phone: the room needs the space for the pieces; the plan and Farol stay in the zone bar */
+  .caos-on .sala .zone, .caos-on .sala .ask, .caos-on .sala .mapa-mini { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sala .caos-ui { transition: opacity .2s; transform: none; } .sala .caos-ui__negs button::after { transition: none; } }
