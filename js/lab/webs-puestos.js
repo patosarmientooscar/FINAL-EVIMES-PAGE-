@@ -26,7 +26,7 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
 
   /* ---------- the real webs, into one texture: back layer (the page) · front layer (the pill) ---------- */
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
-  const capa = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, g: c.getContext('2d'), t }; };
+  const capa = (k = 1) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, g: c.getContext('2d'), t }; };
   const fondo = capa(), frente = capa();
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = t => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }))); return s; };
@@ -55,6 +55,11 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     m.top = new THREE.Object3D(); m.top.position.set(0, .17 + hh + .03, 0); gm.add(m.top); return m; }
   // «tu web»: a plain 2D canvas (no 3D inside), into its own texture
   const tuweb = crearTuWeb(), tw = capa();
+  // it goes to the GPU several times a second: premultiplied and unflipped it uploads in about half the time (the page is opaque);
+  // the flip is done by the texture's own transform, so the plane's UV (what the pointer reads) stays the same
+  // and while it isn't open it's a small thing on the desk: painted at half size (a quarter of the pixels to upload)
+  const twS = capa(.5); twS.g.setTransform(.5, 0, 0, .5, 0, 0);
+  for (const c of [tw, twS]) { c.t.premultiplyAlpha = true; c.t.flipY = false; c.t.repeat.y = -1; c.t.offset.y = 1; }
   const mons = [monitor(1.5, rt.texture), monitor(2.6, tw.t)], mon = mons[0];
   scene.updateMatrixWorld(true);
   const caja = new THREE.Box3().setFromObject(g0);
@@ -161,7 +166,7 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     el.style.fontSize = Math.max(22, Math.min(80, anchoPx * k)) + 'px';
     el.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -100%)`; }
 
-  let activeK = 0, t = 0, flPos = null; const v = new THREE.Vector3(), v2 = new THREE.Vector3(), frustum = new THREE.Frustum(), mat = new THREE.Matrix4();
+  let activeK = 0, t = 0, flPos = null, clave = '', twT = 9; const v = new THREE.Vector3(), v2 = new THREE.Vector3(), frustum = new THREE.Frustum(), mat = new THREE.Matrix4();
   function render(cam, dt, activo) {
     const abiertoYa = abierto >= 0, quieta = activo; activo = activo || abiertoYa; t += dt;
     activeK += ((activo ? 1 : 0) - activeK) * (1 - Math.exp(-dt * 4));
@@ -183,15 +188,21 @@ export function createWebs({ THREE, renderer, P, RoomEnvironment }) {
     s += (sT - s) * (1 - Math.exp(-dt * 9)); if (Math.abs(sT - s) < .5) s = sT;
     const ir2 = tuweb.irA; if (ir2 >= 0) tST = Math.min(tMax(), ir2);
     tS += (tST - tS) * (1 - Math.exp(-dt * 9)); if (Math.abs(tST - tS) < .5) tS = tST;
-    L.step(dt); pintar();
-    // the landing, into its texture
-    const prev = renderer.getRenderTarget(), tm = renderer.toneMapping, ex = renderer.toneMappingExposure;
-    renderer.setRenderTarget(rt); renderer.autoClear = true; renderer.clear(); renderer.autoClear = false;
-    renderer.render(fondoS, ortho);
-    renderer.render(frenteS, ortho);
-    renderer.toneMapping = tm; renderer.toneMappingExposure = ex; renderer.setRenderTarget(prev);
-    // «tu web», into its canvas
-    tuweb.step(dt); TR = []; tuweb.pintar(tw.g, tS, tHov, tReg); tw.t.needsUpdate = true;
+    L.step(dt);   // clave: what the landing showed last time · twT: time since «tu web» was painted
+    // the landing, into its texture: only when what it shows changes (two 1400×768 canvases to the GPU were most of the frame)
+    const ahora = cual + '|' + Math.round(s) + '|' + hov + '|' + L.alto;
+    if (ahora !== clave) { clave = ahora; pintar();
+      const prev = renderer.getRenderTarget(), tm = renderer.toneMapping, ex = renderer.toneMappingExposure;
+      renderer.setRenderTarget(rt); renderer.autoClear = true; renderer.clear(); renderer.autoClear = false;
+      renderer.render(fondoS, ortho);
+      renderer.render(frenteS, ortho);
+      renderer.toneMapping = tm; renderer.toneMappingExposure = ex; renderer.setRenderTarget(prev); }
+    renderer.autoClear = false;
+    // «tu web», into its canvas: it moves on its own, so it's painted at a pace that depends on how close you are
+    tuweb.step(dt); twT += dt;
+    const cada = abierto === 1 ? 1 / 30 : (quieta && activeK > .5) ? 1 / 15 : 1 / 6;
+    if (twT >= cada) { twT = 0; TR = []; const c = abierto === 1 ? tw : twS; tuweb.pintar(c.g, tS, tHov, tReg); c.t.needsUpdate = true;
+      if (mons[1].mesh.material.map !== c.t) { mons[1].mesh.material.map = c.t; } }
     renderer.render(scene, cam); renderer.autoClear = ac;
     // the titles over the monitors (from the desk; up close the panel says it)
     const verTit = activeK > .5 && !abiertoYa;

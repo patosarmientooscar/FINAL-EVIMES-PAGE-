@@ -38,6 +38,8 @@ import { createCaos } from './caos.js';
 import { createWebs } from './webs-puestos.js';
 import { createBarrido } from './barrido.js';
 import { createMapa } from './mapa.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fusionar } from './fusionar.js';
 
 /* Same plan as the 3D maquette (metres). x: left windows (-3.2) → right wall (8); y in the plan = depth = -z here. Floor at 0. */
 const XL = -3.2, XR = 8, D = 18, H = 3.2;
@@ -51,10 +53,12 @@ catch (e) { document.documentElement.classList.add('sala-sin-3d'); console.warn(
 sala3d: {   // todo lo que sigue necesita WebGL
 if (!renderer) break sala3d;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.debug.checkShaderErrors = false;   // asking each shader for its log made the browser wait for it (1,5 s on load); the scenes compile in the background (compileAsync, below)
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // nothing in the room moves: its shadows are drawn in the first frames only (the loop asks for them), not 60 times a second
 sala.prepend(renderer.domElement);   // dentro de la sala (la página sigue debajo)
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0c12);
 scene.fog = new THREE.Fog(0x0a0c12, 22, 40);
@@ -518,6 +522,7 @@ addEventListener('keydown', e => {
 // built now, before the 360° spheres: its lines are the room's own edges (no city, no leaves) and a 50 cm floor grid
 const barrido = createBarrido({ THREE, renderer, scene, excluir: o => o === cityPlane || o.material === M.fig || o.material === M.leaf,
   suelo: { x0: XL, x1: XR, z0: -D, z1: 0, y: .003 } });
+fusionar({ THREE, scene, merge: mergeGeometries });   // the room, one mesh per material (after the sweep has read each piece's edges)
 const enPlanta = v => [v.x, -v.z];
 const ruta = []; for (let i = 0; i < STOPS.length - 1; i++) { const t = tramo(i), v = new THREE.Vector3();
   for (let s = i ? 1 : 0; s <= 16; s++) ruta.push(enPlanta(enCurva(t, s / 16, v))); }
@@ -551,14 +556,49 @@ Object.entries(PANOS).forEach(([z, url]) => {
   scene.add(s); panos.push({ z: +z, s, m, url, ready: false, loading: false });
 });
 // one 8K panorama is ~180 MB of GPU memory: load a zone's photo only when you go there, free the others once you've left
+// an 8K JPEG decoded on the main thread froze the page on every arrival: createImageBitmap decodes it off the main thread
+// (same check as three's GLTFLoader: old Safari and Firefox get the plain loader)
+const UA = navigator.userAgent, verSafari = /Safari\//.test(UA) && !/Chrome|Chromium|Android/.test(UA) ? +(UA.match(/Version\/(\d+)/) || [0, 0])[1] : -1,
+  verFirefox = /Firefox\//.test(UA) ? +(UA.match(/Firefox\/(\d+)/) || [0, 0])[1] : -1;
+const enBitmap = typeof createImageBitmap === 'function' && !(verSafari >= 0 && verSafari < 17) && !(verFirefox >= 0 && verFirefox < 98);
+const bitmaps = enBitmap ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' }) : null;
+if (bitmaps) bitmaps.setCrossOrigin('anonymous');
 function ensurePano(z) {
   const p = panos.find(q => q.z === z); if (!p || p.ready || p.loading) return; p.loading = true;
-  new THREE.TextureLoader().load(p.url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    if (!p.loading) { t.dispose(); return; } p.m.map = t; p.m.needsUpdate = true; p.ready = true; p.loading = false; }, undefined, () => { p.loading = false; });
+  const lista = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (!p.loading) { suelta(t); return; } p.m.map = t; p.m.needsUpdate = true; p.ready = true; p.loading = false; };
+  const falla = () => { p.loading = false; };
+  if (bitmaps) bitmaps.load(p.url, bmp => porTiras(bmp, p).then(t => t && lista(t)), undefined, falla);
+  else new THREE.TextureLoader().load(p.url, lista, undefined, falla);
+}
+const suelta = t => { const im = t.image; t.dispose(); if (im && typeof im.close === 'function') im.close(); if (t.userData.gl) renderer.getContext().deleteTexture(t.userData.gl); };
+// an 8K photo went to the GPU in one go: ~540 ms frozen on arrival at every zone. Now it goes up in 128-row strips,
+// a few per frame (~8 ms each), into a texture we make ourselves; three only binds it (version 0: it never uploads it)
+const TIRA = 128, tiras = [];
+async function porTiras(bmp, p) {
+  const W = bmp.width, H = bmp.height, lista = [];
+  for (let y = 0; y < H; y += TIRA) lista.push(y);   // rows of the one bitmap (cutting it into bitmaps ran on the main thread)
+  if (!p.loading) { bmp.close(); return null; }
+  const gl = renderer.getContext(), tex = gl.createTexture(); renderer.state.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.SRGB8_ALPHA8, W, H);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return new Promise(fin => tiras.push({ tex, lista, p, fin, W, H, bmp }));
+}
+function subeTiras() {   // in the loop: ~6 ms of strips per frame
+  const job = tiras[0]; if (!job) return;
+  if (!job.p.loading) { job.bmp.close(); renderer.getContext().deleteTexture(job.tex); tiras.shift(); job.fin(null); return; }
+  const gl = renderer.getContext(), t0 = performance.now(); renderer.state.bindTexture(gl.TEXTURE_2D, job.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  while (job.lista.length && performance.now() - t0 < 6) { const y = job.lista.shift(), h = Math.min(TIRA, job.H - y);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, job.W, h, gl.RGBA, gl.UNSIGNED_BYTE, job.bmp); }
+  gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);   // three never sets it: leave it as it found it
+  if (job.lista.length) return;
+  tiras.shift(); job.bmp.close(); const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.userData.gl = job.tex;
+  const pr = renderer.properties.get(t); pr.__webglTexture = job.tex; job.fin(t);
 }
 function releasePanos() {
   panos.forEach(p => { if (p.z === cur || p.m.opacity > .01) return;
-    if (p.m.map) { p.m.map.dispose(); p.m.map = null; p.m.needsUpdate = true; } p.ready = false; p.loading = false; });
+    if (p.m.map) { suelta(p.m.map); p.m.map = null; p.m.needsUpdate = true; } p.ready = false; p.loading = false; });
 }
 ensurePano(0);
 const panoAt = () => panos.find(p => p.z === cur && p.ready && !fly);
@@ -574,7 +614,7 @@ function updatePanos(dt) {
 /* ---------- loop ---------- */
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 const clock = new THREE.Clock(); const look = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-let breathe = 0, respira = 1;
+let breathe = 0, respira = 1, sombras = 30; const listo = new Set();   // listo: scenes whose shaders are compiled   // sombras: frames left in which the shadows are drawn again
 let salaVisible = true;
 new IntersectionObserver(es => { salaVisible = es[0].isIntersecting; }).observe(sala);
 renderer.setAnimationLoop(() => {
@@ -600,17 +640,24 @@ renderer.setAnimationLoop(() => {
   const moviendo = !!(fly && (fly.zona || fly.paseo));   // between zones (not going up close to a post)
   holoK += ((cur === 3 && !moviendo ? 1 : 0) - holoK) * (1 - Math.exp(-dt * 2.4));
   const p3 = panos[3]; if (p3) p3.m.color.setRGB(1, 1, 1).lerp(TINTE_03, holoK);
+  if (sombras > 0) { sombras--; renderer.shadowMap.needsUpdate = true; }
+  subeTiras();
+  if (!listo.has(scene)) return;   // the room's shaders are still compiling (the loading screen is up)
   updatePanos(dt); if (!edificio.dentro) { renderer.render(scene, cam); barrido.render(cam, dt, moviendo); } const foc = mesaFoco();
   mapa.update(cam.position.x, -cam.position.z, Math.atan2(fwd.x, -fwd.z), moviendo ? -1 : cur);
   if (paseo) { nav.classList.add('paseo'); nav.style.setProperty('--p', paseo.p.toFixed(4)); } else nav.classList.remove('paseo'); if (!foc) PIEZAS.forEach(o => o.setAway(false));
   veloK += ((foc ? 1 : 0) - veloK) * (1 - Math.exp(-dt * 5)); document.body.classList.toggle('movs-on', !!foc);
-  caos.render(cam, dt, holoK);
+  if (listo.has(caos)) caos.render(cam, dt, holoK);
   if (veloK > .002) { veloM.opacity = veloK; const a = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(veloS, veloC); renderer.autoClear = a; }
-  if (veloK < .5) farol.render(cam, dt);
-  ondas.render(cam, dt); edificio.render(cam, dt); coche.render(cam, dt);
-  if (veloK < .5) webs.render(cam, dt, cur === 1 && !fly);
+  if (veloK < .5 && listo.has(farol)) farol.render(cam, dt);
+  if (listo.has(ondas)) ondas.render(cam, dt); if (listo.has(edificio)) edificio.render(cam, dt); if (listo.has(coche)) coche.render(cam, dt);
+  if (veloK < .5 && listo.has(webs)) webs.render(cam, dt, cur === 1 && !fly);
   document.body.classList.toggle('puesto-on', abiertoAlguno());
 });
-document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 900);
+// every scene compiles its shaders in the background (no frozen first frame); each one is drawn once it's ready.
+// The room first, and the loading screen goes once it can be drawn.
+const quitaCarga = () => { const l = document.getElementById('load'); if (!l) return; l.style.opacity = 0; setTimeout(() => l.remove(), 900); };
+const compila = (clave, sc) => (renderer.compileAsync ? renderer.compileAsync(sc, cam) : Promise.resolve()).catch(e => console.warn('[sala] compilar', e)).then(() => listo.add(clave));
+compila(scene, scene).then(() => { quitaCarga(); for (const m of [farol, ondas, edificio, coche, webs, caos]) compila(m, m.scene); });
 window.__go = go; window.__lab = { THREE, scene, renderer, STOPS, panos, farol, ondas, edificio, coche, caos, webs, mesa, cam };
 }   // sala3d
