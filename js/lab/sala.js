@@ -313,6 +313,8 @@ const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxf
 const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
 const PIEZAS = [ondas, edificio, coche];
 const mesaFoco = () => PIEZAS.find(o => o.focused) || null;
+// the piece under the pointer: with one in focus, only that one (inside the building the waves on the table were still under the finger)
+const piezaBajo = e => { const fo = mesaFoco(); return fo ? (fo.pick(e, cam) ? fo : null) : PIEZAS.find(o => o.pick(e, cam)) || null; };
 function mesa(obj) { PIEZAS.forEach(o => { o.focus(o === obj); o.setAway(!!obj && o !== obj); }); }
 const veloS = new THREE.Scene(), veloC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const veloM = new THREE.MeshBasicMaterial({ color: 0x07080a, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
@@ -474,11 +476,11 @@ cv.addEventListener('pointermove', e => {
     const free = !!panoAt();   // inside a 360° photo: look all the way round
     if (drag.moved > 5) yaSabe();
     yawT = free ? drag.yaw - dx * .004 : THREE.MathUtils.clamp(drag.yaw - dx * .004, -1.1, 1.1); pitchT = THREE.MathUtils.clamp(drag.pitch - dy * .003, free ? -1.1 : -.45, free ? 1.1 : .45); if (drag.moved > 4) cv.classList.add('drag'); return; }
-  cv.classList.toggle('hot', !fly && ((cur === 3 && plataforma.pick(e, cam)) || hitZone(e) >= 0 || (cur === 2 && PIEZAS.some(o => o.pick(e, cam)))));   // en vuelo el clic no hace nada: sin mano
+  cv.classList.toggle('hot', !fly && ((cur === 3 && plataforma.pick(e, cam)) || hitZone(e) >= 0 || (cur === 2 && !!piezaBajo(e))));   // en vuelo el clic no hace nada: sin mano
 });
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; cv.classList.remove('drag'); if (was && was.moved < 5) {
   if (fly) return;   // en vuelo no se elige nada: el rayo salía de la cámara a medio camino y caía en otra zona (tocar la mesa de webs llevaba a software)
-  if (cur === 2) { const hit = PIEZAS.find(o => o.pick(e, cam));        // a piece on the table: bring it into focus
+  if (cur === 2) { const hit = piezaBajo(e);        // a piece on the table: bring it into focus
     if (hit) { if (hit.focused && hit.click) hit.click(e, cam); else mesa(hit); return; } if (mesaFoco()) { mesa(null); return; } }       // click on the dark around it: back to the table
   if (cur === 1) { const m = PUESTOS_DE[cur], i = m.pick(e, cam); if (i >= 0) { if (m.abierto !== i) abrirPuesto(i); else m.click(e, cam); return; } if (cerrarPuesto()) return; }   // a post (zone 01): go up close · its screen, up close: use it · elsewhere: back
   if (cur === 3 && plataforma.click(e, cam)) return;   // zone 03: with a program open, a click on the room takes it back
