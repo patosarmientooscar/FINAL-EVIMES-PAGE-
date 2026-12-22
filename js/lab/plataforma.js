@@ -199,9 +199,10 @@ export function createPlataforma({ THREE, renderer, P, stop, sala }) {
   const suaviza = (a, b, r) => a + (b - a) * r;
   let kR = 0, kAntes = 0, ancho = 0, altoPx = 0;
   function render(cam, dt, kZona) {
-    const subiendo = kZona > kAntes; kAntes = kZona;
-    k = subiendo ? kZona : Math.max(0, Math.min(kZona, k - dt * 3));   // leaving: gone in a third of a second (they float over the sweep)
-    if (subiendo) kR = QUIETO ? 1 : Math.min(1, kR + dt / 1.2); else if (k < .02) kR = 0;
+    // only a real drop is leaving: once the zone has settled (kZona stops changing) the panels stay, with no time limit
+    const bajando = kZona < kAntes - 1e-5; kAntes = kZona;
+    k = bajando ? Math.max(0, k - dt * 3) : Math.max(k, kZona);   // leaving: gone in a third of a second (they float over the sweep)
+    if (!bajando && kZona > .01) kR = QUIETO ? 1 : Math.min(1, kR + dt / 1.2); else if (k < .02) kR = 0;
     const on = k > .6; css.domElement.classList.toggle('is-on', on); document.body.classList.toggle('pf-on', on);
     paneles.forEach(p => { p.el.tabIndex = on ? 0 : -1; });
     if (k < .002) { if (foco >= 0) cerrar(); css.domElement.style.display = 'none'; primera = true; return; }

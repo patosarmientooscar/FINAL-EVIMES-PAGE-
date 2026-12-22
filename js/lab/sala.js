@@ -308,7 +308,7 @@ sala.insertBefore(chat.el, document.getElementById('load'));   // dentro de la s
 // centre, the room fades to black and it floats on its own.
 const MESA = P(-1.95, 8.6, .45), CAM2 = P(.4, 8.6, 1.2);
 const ondas = createOndas({ THREE, renderer, at: P(-1.95, 8.32, .45), faceTo: CAM2, center: MESA });
-const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceTo: CAM2, center: MESA, RoomEnvironment, GLTFLoader });
+const edificio = createEdificio({ THREE, renderer, at: P(-2.22, 8.6, .45), faceTo: CAM2, center: MESA, RoomEnvironment, GLTFLoader, alSalir: () => mesa(null) });
 const COCHE_GLB = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3DRpbWuEuplaly3lxfOiPDXfuS9/3477a770-4c66-42fd-b542-abcaff8eeae4.glb';
 const coche = createCoche({ THREE, renderer, at: P(-1.95, 8.9, .45), faceTo: CAM2, center: MESA, url: COCHE_GLB, GLTFLoader });
 const PIEZAS = [ondas, edificio, coche];
